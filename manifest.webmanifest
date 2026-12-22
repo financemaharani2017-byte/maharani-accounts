@@ -1,7 +1,7 @@
 {
   "name": "Lekha – Maharani Accounts",
   "short_name": "Lekha",
-  "description": "Accounts Department – daily KPIs, Weekly Work Review, finance reports and HOD presentation – Maharani Wedding Collections",
+  "description": "Lekha – Accounts Department app: daily KPIs, PFD / EOD, finance reviews and HOD presentation – Maharani Wedding Collections",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

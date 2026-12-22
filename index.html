@@ -2083,7 +2083,7 @@ function hodSubmit(t){
       const r = await rpc("submit_report",{p_staff_id:session.id,p_pin:session.pin,p_note:t.querySelector("#hodNote").value});
       const link = location.origin + location.pathname + "?report=" + r.token;
       const delayed = board.kpis.filter(k=>["Delayed","On hold"].includes(k.status));
-      const msg = `*Accounts Department – Work Status*\nMaharani Wedding Collections Pvt Ltd\nAs of ${fmtD(r.as_of)}\n\n`+
+      const msg = `*Lekha · Accounts Department – Work Status*\nMaharani Wedding Collections Pvt Ltd\nAs of ${fmtD(r.as_of)}\n\n`+
         `KPIs: ${S.total} | Completed: ${S.c["Completed"]} | On track: ${S.c["On track"]} | In progress: ${S.c["In progress"]} | Delayed/Hold: ${S.c["Delayed"]+S.c["On hold"]} | Not started: ${S.c["Not started"]}\n`+
         `Team updated today: ${updated.length}/${team.length}\n`+
         (delayed.length?`\nNeeds attention:\n${delayed.map(k=>`• ${k.id} ${k.kpi} (${ownTxt(k)}) – ${k.status}`).join("\n")}\n`:"")+
@@ -4052,7 +4052,7 @@ async function showReport(token){
   const updatedNames = new Set(today.map(u=>u.staff));
   const attention = kpis.filter(k=>["Delayed","On hold"].includes(k.status));
   const pending = kpis.filter(k=>k.status==="Not started");
-  document.title = `Accounts Work Status – ${fmtD(r.as_of)}`;
+  document.title = `Lekha – Work Status – ${fmtD(r.as_of)}`;
   app.innerHTML = `<div class="row noprint" style="justify-content:flex-end;max-width:960px;margin:0 auto 10px"><button class="btn gold" id="rpSlides">▶ Presentation</button><button class="btn" id="rpPptx">⬇ PowerPoint</button><button class="btn primary" onclick="window.print()">Print / Save as PDF</button></div>
   <div class="report">
     <div class="rhead"><div><div class="co">Maharani Wedding Collections Pvt Ltd</div><h1>Accounts Department — Work Status Report</h1>
@@ -4155,7 +4155,7 @@ if("serviceWorker" in navigator && location.protocol==="https:") navigator.servi
 </script>
 <script>
 (function(){
-  var APP_VERSION = "2026.12.22-11", BASE = "", KEY = "mwcUpdLater";
+  var APP_VERSION = "2026.12.23-1", BASE = "", KEY = "mwcUpdLater";
   function show(info){
     if(document.getElementById("updPop")) return;
     var notes = (info.notes||[]).slice(0,5).map(function(x){ return "<li>"+String(x).replace(/[<>&]/g,"")+"</li>"; }).join("");
