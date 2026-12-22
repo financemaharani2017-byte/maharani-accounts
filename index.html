@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Accounts Work Status – Maharani Wedding Collections</title>
+<title>Lekha – Maharani Accounts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#7a1f2b">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="MWC Accounts">
+<meta name="apple-mobile-web-app-title" content="Lekha">
 <style>
 :root{
   --maroon:#7a1f2b; --maroon-d:#5c1620; --gold:#b8862f; --ink:#1f2328; --muted:#6b7280;
@@ -142,13 +145,111 @@ table.ptab{width:100%;border-collapse:collapse;font-size:14px}table.ptab th,tabl
 .dm.on-Done{background:#15803d;color:#fff;border-color:#15803d}.dm.on-Notdone{background:#b91c1c;color:#fff;border-color:#b91c1c}.dm.on-Notapplicable{background:#6b7280;color:#fff;border-color:#6b7280}
 @media(max-width:640px){.drow{flex-direction:column}.dact{justify-content:flex-start}}
 .okrg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}.okrc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;border-top:4px solid #7a1f2b}.okrh{font-size:15px;margin-bottom:4px}.okrc ul{margin:4px 0 8px 16px;padding:0}.okrk{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0;border-top:1px dashed var(--line)}
+/* ==== SHELL ==== themes, fonts, header, tabs, profile, admin */
+body{--accent:#7a1f2b;--accent-2:#b8862f;--grad:linear-gradient(120deg,#4a111a 0%,#7a1f2b 55%,#9b2c3a 100%);--soft:#faf7f2;--soft-2:#f6eeee;--input:#fff;--hover:#f3f4f6;--track:#eee;--head-ink:#fff;--shadow:0 1px 2px rgba(17,24,39,.05),0 6px 18px rgba(17,24,39,.06);
+  font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;transition:background .25s,color .25s}
+body[data-theme=navy]{--maroon:#1e3a8a;--maroon-d:#172554;--gold:#c9a227;--accent:#1e3a8a;--accent-2:#c9a227;--bg:#f3f5fb;--soft:#f1f4fb;--soft-2:#e9eefa;--grad:linear-gradient(120deg,#0b1a45 0%,#1e3a8a 55%,#2f54c2 100%)}
+body[data-theme=emerald]{--maroon:#047857;--maroon-d:#064e3b;--gold:#b8862f;--accent:#047857;--accent-2:#b8862f;--bg:#f2f7f5;--soft:#eef7f3;--soft-2:#e3f2eb;--grad:linear-gradient(120deg,#022c22 0%,#047857 55%,#10a37a 100%)}
+body[data-theme=rose]{--maroon:#a8546a;--maroon-d:#7d3a4c;--gold:#c99b6d;--accent:#a8546a;--accent-2:#c99b6d;--bg:#fbf5f4;--soft:#fbf1ef;--soft-2:#f7e6e6;--grad:linear-gradient(120deg,#6b2f3f 0%,#b76e79 55%,#d9a38c 100%)}
+body[data-theme=ocean]{--maroon:#0f766e;--maroon-d:#134e4a;--gold:#e39b1b;--accent:#0f766e;--accent-2:#e39b1b;--bg:#f1f8f8;--soft:#edf7f7;--soft-2:#dff1f0;--grad:linear-gradient(120deg,#083d3b 0%,#0f766e 50%,#0ea5a3 100%)}
+body[data-theme=sunset]{--maroon:#c2410c;--maroon-d:#9a3412;--gold:#a16207;--accent:#c2410c;--accent-2:#a16207;--bg:#fdf7f2;--soft:#fdf2e9;--soft-2:#fbe8d8;--grad:linear-gradient(120deg,#7c2d12 0%,#c2410c 55%,#f59e0b 100%)}
+body[data-theme=midnight]{color-scheme:dark;--maroon:#8b5cf6;--maroon-d:#6d28d9;--gold:#fbbf24;--accent:#a78bfa;--accent-2:#fbbf24;--ink:#e6e8ee;--muted:#9aa3b5;--line:#283149;--bg:#0b1020;--card:#141a2e;--soft:#1a2139;--soft-2:#1e2742;--input:#0f1528;--hover:#1e2742;--track:#263050;
+  --grad:linear-gradient(120deg,#05081a 0%,#1e1b4b 55%,#4c1d95 100%);--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}
+/* map old hard-coded colours to theme variables */
+.btn{background:var(--card);color:var(--ink);border-color:var(--line);border-radius:10px;transition:background .15s,box-shadow .15s,transform .05s}
+.btn:hover{background:var(--hover)} .btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--maroon);border-color:var(--maroon);color:#fff;box-shadow:0 2px 8px color-mix(in srgb,var(--maroon) 30%,transparent)}
+.btn.primary:hover{background:var(--maroon-d)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn.ghost,.btn.ghost:hover{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.35)} .btn.ghost:hover{background:rgba(255,255,255,.18)}
+.card{background:var(--card);box-shadow:var(--shadow);border-radius:16px}
+.tile,.kpi,.pcard,.drow,.pthumb{background:var(--card)}
+.tile{box-shadow:var(--shadow);border-radius:14px}
+.stk{background:var(--soft)}
+th{background:var(--soft)}
+input[type=text],input[type=password],input[type=number],input[type=date],select,textarea{background:var(--input);color:var(--ink);border-color:var(--line)}
+input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--maroon) 35%,transparent);outline-offset:0;border-color:var(--maroon)}
+.bar,.stack,.pacc .bar{background:var(--track)}
+.chips span{background:var(--soft)}
+.okrc{border-top-color:var(--maroon)}
+.pcard.sel{box-shadow:0 0 0 3px color-mix(in srgb,var(--maroon) 18%,transparent)}
+.login .logo b{color:var(--maroon)}
+header.top{background:var(--grad);color:var(--head-ink);padding:12px 20px;box-shadow:0 4px 18px rgba(0,0,0,.18);position:sticky;top:0;z-index:20}
+.wordmark{font-family:"Cinzel","Playfair Display",Georgia,"Times New Roman",serif;font-weight:800;letter-spacing:3px;font-size:24px;line-height:1;
+  background:linear-gradient(180deg,#fff 0%,#f6e3b4 70%,#e2b65c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+header.top .brand small{letter-spacing:2px;text-transform:uppercase;font-size:10.5px;opacity:.85;margin-top:3px}
+header.top .who{display:flex;align-items:center;gap:8px;opacity:1}
+header.top .who .wn{line-height:1.15} header.top .who .wn small{display:block;opacity:.75;font-size:11px}
+/* dark theme: tame inline light backgrounds coming from older code */
+body[data-theme=midnight] [style*="background:#fff"],body[data-theme=midnight] [style*="background: #fff"],body[data-theme=midnight] [style*="background:#fbf7f7"],body[data-theme=midnight] [style*="background:#f6eeee"],body[data-theme=midnight] [style*="background:#faf7f2"],body[data-theme=midnight] [style*="background:#fffaf5"],body[data-theme=midnight] [style*="background:#fff8e6"],body[data-theme=midnight] [style*="background:#f3e8d5"]{background:var(--soft)!important;color:var(--ink)}
+body[data-theme=midnight] .banner.warn{background:#2a1d0e;border-color:#7c4a14;color:#fcd9a8}
+body[data-theme=midnight] .banner.good{background:#0f2a1b;border-color:#1f6b40;color:#a7f3c7}
+body[data-theme=midnight] .drow.done{background:#0f2a1b;border-color:#1f6b40} body[data-theme=midnight] .drow.od{background:#2b1215;border-color:#7f1d1d} body[data-theme=midnight] .drow.soon{background:#2a2210;border-color:#7c5e14}
+body[data-theme=midnight] .report,body[data-theme=midnight] .toast{background:#fff;color:#1f2328}
+body[data-theme=midnight] img[src^="data:image/png"]{filter:none}
+/* avatars */
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;flex:0 0 auto;background:linear-gradient(135deg,var(--maroon),var(--gold));color:#fff;font-weight:700;letter-spacing:.5px;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+/* HOD tabs: segmented pills with icons */
+.tabs.ntabs{border:0;gap:6px;padding:6px;background:var(--card);border-radius:16px;box-shadow:var(--shadow);border:1px solid var(--line);position:sticky;top:66px;z-index:15;align-items:center;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+.tabs.ntabs::-webkit-scrollbar{display:none}
+.tabs.ntabs button{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:12px;padding:9px 14px;color:var(--muted);font-weight:600;white-space:nowrap;transition:background .15s,color .15s}
+.tabs.ntabs button svg{width:17px;height:17px;flex:0 0 auto}
+.tabs.ntabs button:hover{background:var(--soft);color:var(--ink)}
+.tabs.ntabs button.on{background:var(--grad);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--maroon) 35%,transparent)}
+.tabs.ntabs .tmeta{margin-left:auto;display:flex;align-items:center;gap:8px;padding-left:10px}
+@media(max-width:760px){header.top{position:static}.tabs.ntabs{top:0}.tabs.ntabs button span.tl{display:none}.tabs.ntabs button.on span.tl{display:inline}.tabs.ntabs .tmeta .sub{display:none}}
+/* hello bar (HOD) + profile card */
+.hello{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:4px 2px}
+.hello .hn{font-weight:700;font-size:17px} .hello .hd{font-size:13px;color:var(--muted)}
+.prof{position:relative;overflow:hidden;border-radius:20px;padding:0;margin-bottom:16px;background:var(--card);box-shadow:var(--shadow);border:1px solid var(--line)}
+.prof .pbg{height:86px;background:var(--grad);position:relative}
+.prof .pbg:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 20%,rgba(255,255,255,.22),transparent 45%),radial-gradient(circle at 10% 120%,rgba(255,255,255,.12),transparent 40%)}
+.prof .pin{display:flex;gap:18px;align-items:flex-end;padding:0 22px 18px;margin-top:-48px;position:relative;flex-wrap:wrap}
+.prof .av{box-shadow:0 0 0 4px var(--card),0 8px 22px rgba(0,0,0,.18)}
+.prof .pname{font-family:"Cinzel",Georgia,serif;font-size:24px;font-weight:700;letter-spacing:.5px;color:var(--ink);line-height:1.1}
+.prof .pdes{color:var(--maroon);font-weight:600;margin-top:3px}
+.prof .pmeta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.prof .chip{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.prof .pact{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;padding-bottom:4px}
+.prof .pgreet{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:2px}
+.themes{display:flex;flex-wrap:wrap;gap:10px;padding:14px 22px 18px;border-top:1px dashed var(--line)}
+.thsw{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:6px 12px 6px 6px;cursor:pointer;font-weight:600;font-size:13px}
+.thsw i{width:28px;height:28px;border-radius:9px;display:block}
+.thsw.on{border-color:var(--maroon);box-shadow:0 0 0 3px color-mix(in srgb,var(--maroon) 18%,transparent)}
+/* login */
+.login2{max-width:420px;margin:48px auto;padding:0;overflow:hidden;border-radius:22px}
+.login2 .lhead{background:var(--grad);padding:26px 24px 22px;text-align:center;color:#fff;position:relative}
+.login2 .lhead img{width:210px;max-width:80%;display:block;margin:0 auto 12px}
+.login2 .lhead .wordmark{font-size:42px;letter-spacing:6px;display:block}
+.login2 .lhead .lsub{font-size:11px;letter-spacing:3px;text-transform:uppercase;opacity:.85;margin-top:6px}
+.login2 .lhead .tag{font-family:"Cinzel",Georgia,serif;font-size:13px;letter-spacing:1px;margin-top:12px;color:#f6e3b4}
+.login2 .lbody{padding:18px 24px 24px}
+.login2 .lbody .btn.primary{padding:12px;font-weight:700;font-size:16px;border-radius:12px;background:var(--grad);border:0}
+/* admin */
+.adm{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:start}
+.admnav{position:sticky;top:130px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
+.admnav button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:none;color:var(--ink);padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:600}
+.admnav button small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.admnav button:hover{background:var(--soft)}
+.admnav button.on{background:var(--grad);color:#fff} .admnav button.on small{color:rgba(255,255,255,.8)}
+.admnav .ai{font-size:18px;width:24px;text-align:center}
+@media(max-width:820px){.adm{grid-template-columns:1fr}.admnav{position:static;flex-direction:row;overflow-x:auto}.admnav button small{display:none}.admnav button{white-space:nowrap}}
+.setrow{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.setrow:first-of-type{border-top:0}
+.switch{position:relative;width:44px;height:24px;flex:0 0 auto}.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:var(--track);border-radius:99px;cursor:pointer;transition:.2s}
+.switch span:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch input:checked+span{background:var(--maroon)} .switch input:checked+span:before{transform:translateX(20px)}
+.front-sec{margin-bottom:16px}
 </style>
 </head>
 <body>
 <header class="top noprint" id="topbar">
-  <img id="hdLogo" alt="Maharani" style="height:40px;margin-right:12px;display:block"><div class="brand">Accounts Department<small>Work Status</small></div>
+  <img id="hdLogo" alt="Maharani" style="height:40px;margin-right:12px;display:block"><div class="brand"><span class="wordmark" id="hdName">Lekha</span><small id="hdSub">Maharani Accounts</small></div>
   <div class="sp"></div>
   <div class="who" id="who"></div>
+  <button class="btn ghost sm hidden" id="themeBtn" title="Change colours">🎨 Theme</button>
   <button class="btn ghost sm hidden" id="installBtn">⬇ Install app</button>
   <button class="btn ghost sm hidden" id="pinBtn">Change PIN</button>
   <button class="btn ghost sm hidden" id="logoutBtn">Log out</button>
@@ -176,7 +277,7 @@ const KRA_RESULT = {
   7:"100% of eligible supplier discounts, schemes, incentives and credit notes collected"
 };
 const app = document.getElementById("app");
-let session = null, board = null, hodTab = "dash";
+let session = null, board = null, hodTab = (()=>{ try{ return localStorage.getItem("acc_hodTab") || "dash"; }catch(e){ return "dash"; } })();
 
 /* ---------- helpers ---------- */
 async function rpc(fn, args = {}) {
@@ -829,15 +930,19 @@ async function tbReport(asOf){
 
 /* ---------- login ---------- */
 async function showLogin(msg=""){
-  document.getElementById("who").textContent="";
-  ["pinBtn","logoutBtn"].forEach(id=>document.getElementById(id).classList.add("hidden"));
-  app.innerHTML = `<div class="card login">
-    <div class="logo"><img src="${LOGO_C}" alt="Maharani Wedding Collections" style="width:250px;max-width:100%;display:block;margin:0 auto 10px"><b>Accounts Work Status</b><span class="muted small">Maharani Wedding Collections Pvt Ltd</span></div>
+  document.getElementById("who").innerHTML="";
+  ["pinBtn","logoutBtn","themeBtn"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+  PROFILE = null; PHOTOS = null;
+  try{ applyTheme(localStorage.getItem(themeKey())||"maroon"); }catch(e){}
+  app.innerHTML = `<div class="card login2">
+    <div class="lhead"><img src="${LOGO_W}" alt="Maharani Wedding Collections"><span class="wordmark">${esc(APP_NAME)}</span>
+      <div class="lsub">${esc(APP_SUB)} · Maharani Wedding Collections</div><div class="tag">“${esc(APP_TAG)}”</div></div>
+    <div class="lbody">
     <label class="f">Your name</label><select id="lgName"><option value="">Loading…</option></select>
     <label class="f">PIN</label><input type="password" id="lgPin" inputmode="numeric" autocomplete="current-password" maxlength="8">
     <label class="small row" style="margin-top:10px;gap:6px"><input type="checkbox" id="lgRem"> Keep me signed in on this device</label>
     <div class="err" id="lgErr">${esc(msg)}</div>
-    <button class="btn primary" style="width:100%" id="lgBtn">Sign in</button></div>`;
+    <button class="btn primary" style="width:100%" id="lgBtn">Sign in</button></div></div>`;
   try{
     const list = await rpc("staff_list");
     document.getElementById("lgName").innerHTML = `<option value="">Select your name</option>` + list.map(s=>`<option value="${s.id}">${esc(s.name)} — ${esc(s.designation||s.role||"")}</option>`).join("");
@@ -860,9 +965,142 @@ async function showLogin(msg=""){
 async function loadBoard(){
   try{ board = await rpc("get_board",{p_staff_id:session.id,p_pin:session.pin}); }
   catch(e){ clearSession(); session=null; return showLogin(e.message); }
-  document.getElementById("who").textContent = `${session.name} · ${session.role||""}`;
-  ["pinBtn","logoutBtn"].forEach(id=>document.getElementById(id).classList.remove("hidden"));
+  await loadProfile();
+  renderWho();
+  ["pinBtn","logoutBtn","themeBtn"].forEach(id=>document.getElementById(id).classList.remove("hidden"));
   session.is_hod ? renderHod() : renderStaff();
+}
+
+/* ---------- SHELL: app name, themes, photos, profile ---------- */
+const APP_NAME = "Lekha", APP_SUB = "Maharani Accounts", APP_TAG = "Accurate Today, Stronger Tomorrow";
+const THEMES = [
+  {k:"maroon",   n:"Maharani Maroon", c:["#4a111a","#7a1f2b","#b8862f"]},
+  {k:"navy",     n:"Royal Navy",      c:["#0b1a45","#1e3a8a","#c9a227"]},
+  {k:"emerald",  n:"Emerald",         c:["#022c22","#047857","#b8862f"]},
+  {k:"rose",     n:"Rose Gold",       c:["#6b2f3f","#b76e79","#d9a38c"]},
+  {k:"ocean",    n:"Teal Ocean",      c:["#083d3b","#0f766e","#e39b1b"]},
+  {k:"sunset",   n:"Saffron Sunset",  c:["#7c2d12","#c2410c","#f59e0b"]},
+  {k:"midnight", n:"Midnight (dark)", c:["#05081a","#4c1d95","#fbbf24"]}
+];
+let PROFILE = null, PHOTOS = null;
+function themeKey(id){ return "acc_theme_" + (id || "last"); }
+function applyTheme(k){
+  const T = THEMES.find(x=>x.k===k) || THEMES[0];
+  if(T.k==="maroon") document.body.removeAttribute("data-theme"); else document.body.dataset.theme = T.k;
+  const m = document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content", T.c[1]);
+  return T.k;
+}
+function curTheme(){ return document.body.dataset.theme || "maroon"; }
+function setTheme(k){
+  k = applyTheme(k);
+  try{ localStorage.setItem(themeKey(), k); if(session) localStorage.setItem(themeKey(session.id), k); }catch(e){}
+  if(PROFILE) PROFILE.theme = k;
+  if(session) rpc("staff_set_theme",{p_staff_id:session.id,p_pin:session.pin,p_theme:k}).catch(()=>{});
+  return k;
+}
+function themeSwatches(){
+  const cur = curTheme();
+  return THEMES.map(T=>`<button type="button" class="thsw ${T.k===cur?"on":""}" data-th="${T.k}"><i style="background:linear-gradient(135deg,${T.c[0]},${T.c[1]} 60%,${T.c[2]})"></i>${esc(T.n)}</button>`).join("");
+}
+function wireSwatches(root, after){
+  root.querySelectorAll(".thsw").forEach(b=>b.onclick=()=>{ setTheme(b.dataset.th);
+    root.querySelectorAll(".thsw").forEach(x=>x.classList.toggle("on", x===b)); toast("Theme: "+b.textContent.trim()); if(after) after(); });
+}
+function openThemeModal(){
+  const w = document.createElement("div");
+  w.setAttribute("style","position:fixed;inset:0;z-index:200;background:rgba(10,10,20,.5);display:flex;align-items:center;justify-content:center;padding:16px");
+  w.innerHTML = `<div class="card" style="max-width:520px;width:100%;margin:0"><div class="row" style="justify-content:space-between"><h2 style="margin:0">🎨 Choose your colours</h2><button class="btn sm" id="thX">Close</button></div>
+    <div class="small muted" style="margin:6px 0 12px">Only you see this theme. It is saved for your name on every device.</div><div class="themes" style="padding:0;border:0">${themeSwatches()}</div></div>`;
+  document.body.appendChild(w);
+  w.onclick = e=>{ if(e.target===w) w.remove(); };
+  w.querySelector("#thX").onclick = ()=>w.remove();
+  wireSwatches(w);
+}
+async function loadProfile(force){
+  if(!session) return;
+  const jobs = [], fresh = force || !PROFILE || PROFILE.id!==session.id;
+  if(fresh) jobs.push(rpc("my_profile",{p_staff_id:session.id,p_pin:session.pin}).then(p=>{ PROFILE = p; })
+    .catch(()=>{ PROFILE = {id:session.id, name:session.name, role:session.role, is_hod:session.is_hod}; }));
+  if(!PHOTOS || force) jobs.push(rpc("staff_photos",{p_staff_id:session.id,p_pin:session.pin}).then(p=>{ PHOTOS = p || {}; }).catch(()=>{ PHOTOS = {}; }));
+  await Promise.all(jobs);
+  if(fresh){ let loc = null; try{ loc = localStorage.getItem(themeKey(session.id)); }catch(e){}
+    const k = applyTheme(PROFILE.theme || loc || "maroon"); try{ localStorage.setItem(themeKey(), k); localStorage.setItem(themeKey(session.id), k); }catch(e){} }
+}
+function meRow(){ return ((board && board.staff) || []).find(s=>s.id===session.id) || {}; }
+function myDesig(){ const P = PROFILE || {}, me = meRow(); return P.designation || me.designation || P.role || me.role || session.role || ""; }
+function initials(name){ return String(name||"?").trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase() || "?"; }
+function avatar(id, name, size=36){
+  const p = PHOTOS && PHOTOS[id];
+  return `<span class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.38)}px" title="${esc(name||"")}">${p?`<img src="${esc(p)}" alt="${esc(name||"")}">`:esc(initials(name))}</span>`;
+}
+function renderWho(){
+  const w = document.getElementById("who"); if(!w || !session) return;
+  w.innerHTML = `${avatar(session.id, session.name, 34)}<div class="wn">${esc(session.name)}<small>${esc(myDesig())}</small></div>`;
+}
+function pickPhoto(){ return new Promise(res=>{ const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.onchange = ()=>res(i.files[0]||null); i.click(); }); }
+async function photoDataUrl(file, max=256){
+  const url = URL.createObjectURL(file);
+  try{
+    const img = await new Promise((ok,bad)=>{ const im = new Image(); im.onload = ()=>ok(im); im.onerror = ()=>bad(new Error("This file is not a picture")); im.src = url; });
+    const s = Math.min(img.naturalWidth, img.naturalHeight), d = Math.min(max, s);
+    const c = document.createElement("canvas"); c.width = c.height = d;
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0,0,d,d); g.imageSmoothingQuality = "high";
+    g.drawImage(img, (img.naturalWidth-s)/2, (img.naturalHeight-s)/2, s, s, 0, 0, d, d);   // centre square crop
+    return c.toDataURL("image/jpeg", 0.8);
+  }finally{ URL.revokeObjectURL(url); }
+}
+async function changePhoto(target, after){
+  const f = await pickPhoto(); if(!f) return;
+  try{ const d = await photoDataUrl(f); await A("staff_set_photo",{p_target:target, p_photo:d});
+    PHOTOS = PHOTOS || {}; PHOTOS[target] = d; toast("Photo saved"); renderWho(); if(after) after(); }
+  catch(e){ toast(e.message); }
+}
+async function removePhoto(target, after){
+  if(!confirm("Remove this photo?")) return;
+  try{ await A("staff_set_photo",{p_target:target, p_photo:null}); if(PHOTOS) delete PHOTOS[target]; toast("Photo removed"); renderWho(); if(after) after(); }
+  catch(e){ toast(e.message); }
+}
+function profileCard(){
+  const P = PROFILE || {}, me = meRow(), name = P.name || session.name;
+  const des = P.designation || me.designation || "", role = P.role || me.role || session.role || "";
+  const d = new Date((board && board.date ? board.date : new Date().toISOString().slice(0,10)) + "T00:00:00");
+  const day = isNaN(d) ? "" : d.toLocaleDateString("en-GB",{weekday:"long", day:"2-digit", month:"long", year:"numeric"});
+  const h = new Date().getHours(), greet = h<12 ? "Good morning" : h<17 ? "Good afternoon" : "Good evening";
+  const has = PHOTOS && PHOTOS[session.id];
+  return `<div class="prof" id="profCard"><div class="pbg"></div><div class="pin">${avatar(session.id, name, 104)}
+    <div class="grow ptxt" style="min-width:200px;padding-top:54px"><div class="pgreet">${greet}</div><div class="pname">${esc(name)}</div><div class="pdes">${esc(des || role)}</div>
+      <div class="pmeta">${role && des ? `<span class="chip">${esc(role)}</span>` : ""}${session.is_hod ? '<span class="chip">HOD · Admin</span>' : ""}<span class="chip">📅 ${esc(day)}</span></div></div>
+    <div class="pact"><button class="btn sm" id="pfPhoto">📷 ${has ? "Change photo" : "Add photo"}</button>${has ? '<button class="btn sm" id="pfPhotoX" title="Remove photo">✕</button>' : ""}<button class="btn sm" id="pfTheme">🎨 Theme</button></div></div>
+    <div class="themes hidden" id="pfThemes">${themeSwatches()}</div></div>`;
+}
+function wireProfile(root){
+  const redo = ()=>{ const c = root.querySelector("#profCard"); if(!c) return; c.outerHTML = profileCard(); wireProfile(root); };
+  const q = s => root.querySelector(s);
+  if(q("#pfPhoto")) q("#pfPhoto").onclick = ()=>changePhoto(session.id, redo);
+  if(q("#pfPhotoX")) q("#pfPhotoX").onclick = ()=>removePhoto(session.id, redo);
+  if(q("#pfTheme")) q("#pfTheme").onclick = ()=>q("#pfThemes").classList.toggle("hidden");
+  if(q("#pfThemes")) wireSwatches(q("#pfThemes"));
+}
+/* front interface (staff home + HOD "My work"): profile → KPI block → PFD block */
+async function safeBlock(fn, el){ try{ await fn(el); }catch(e){ el.innerHTML = `<div class="card"><div class="err">${esc(e.message||e)}</div></div>`; } }
+function frontFallbackKpi(el){
+  const mine = board.kpis.filter(k=>(k.assignees||[]).includes(session.name)), me = meRow();
+  const done = board.updates.some(u=>u.staff_id===session.id);
+  el.innerHTML = `<div class="banner ${done?"good":"warn"}">${done?"✓ You have updated today. You can add more anytime.":"You have not updated today yet. Update your KPIs below and add today's work."}</div>
+    ${me.responsibilities?`<div class="card"><h2>My responsibilities</h2><div class="small">${esc(me.responsibilities)}</div></div>`:""}
+    <div class="card"><h2>✅ My duties</h2><div id="duBox"></div></div>
+    <div class="card"><h2>My KPIs (${mine.length})</h2>${mine.map(kpiCard).join("")||'<div class="muted">No KPIs assigned yet. Ask your HOD.</div>'}</div>`;
+  dutiesView(el.querySelector("#duBox"), false); wireKpiCards(el);
+}
+function frontFallbackLog(el){ el.innerHTML = workLogCard(); wireWorkLog(); }
+async function frontLayout(root){
+  root.innerHTML = `${profileCard()}<div id="frKpi" class="front-sec"></div><div id="frPfd" class="front-sec"></div>`;
+  wireProfile(root);
+  const k = root.querySelector("#frKpi"), p = root.querySelector("#frPfd");
+  const hasK = typeof staffKpiBlock === "function", hasP = typeof pfdBlock === "function";
+  if(!hasK) frontFallbackKpi(k);
+  if(!hasP) frontFallbackLog(p);
+  await Promise.all([hasK ? safeBlock(staffKpiBlock, k) : null, hasP ? safeBlock(pfdBlock, p) : null]);
 }
 
 /* ---------- KPI update card (shared) ---------- */
@@ -916,29 +1154,32 @@ function wireWorkLog(){
 
 /* ---------- staff view ---------- */
 function renderStaff(){
-  const mine = board.kpis.filter(k=>(k.assignees||[]).includes(session.name));
-  const me = board.staff.find(s=>s.id===session.id)||{};
-  const done = board.updates.some(u=>u.staff_id===session.id);
-  app.innerHTML = `
-    <div class="row" style="justify-content:flex-end;margin-bottom:10px"><button class="btn gold" id="goWk">📅 Weekly Review — PFD / EOD, Friday update</button></div>
-    <div class="banner ${done?"good":"warn"}">${done?"✓ You have updated today. You can add more anytime.":"You have not updated today yet. Update your KPIs below and add today's work."}</div>
-    <div class="card"><h2>My responsibilities</h2>${me.designation?`<div style="margin-bottom:6px"><b>${esc(me.designation)}</b></div>`:""}<div class="small">${esc(me.responsibilities||"")}</div></div>
-    <div class="card"><h2>✅ My duties</h2><div id="duBox"></div></div>
-    <div class="card"><h2>My KPIs (${mine.length})</h2>${mine.map(kpiCard).join("")||'<div class="muted">No KPIs assigned yet. Ask your HOD.</div>'}</div>
-    ${workLogCard()}`;
-  dutiesView(app.querySelector("#duBox"), false);
-  wireKpiCards(app); wireWorkLog();
-  const gw = app.querySelector("#goWk"); if(gw) gw.onclick = ()=>goWeekly(gw);
+  app.innerHTML = `<div id="front"></div>`;
+  frontLayout(app.querySelector("#front"));
 }
 
 /* ---------- HOD view ---------- */
+const ICO = {
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  work:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+  rupee:'<path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10"/>',
+  ppt:'<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/><path d="M10 7l4 2.5-4 2.5z"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
+};
+const ico = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||""}</svg>`;
+const HOD_TABS = [["dash","Dashboard","grid"],["kpis","OKR · KRA · KPI","target"],["team","Team today","users"],["mine","My work","work"],["fin","Finance","rupee"],["ppt","HOD Meeting PPT","ppt"],["admin","Admin","gear"]];
 function renderHod(){
-  const tabs = [["dash","Dashboard"],["kpis","All KPIs"],["team","Team today"],["mine","My KPIs"],["submit","Submit to management"],["fin","Finance"],["tbr","📒 TB review"],["ppt","▶ HOD Meeting PPT"],["hist","Reports sent"],["duties","✅ Team duties"],["admin","Admin"],["weekly","📅 Weekly Review"]];
-  app.innerHTML = `<div class="tabs">${tabs.map(([k,l])=>`<button data-t="${k}" class="${hodTab===k?"on":""}">${l}</button>`).join("")}<span style="flex:1"></span><span class="sub" style="align-self:center">Updated ${new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</span><button id="refBtn" class="btn sm" style="align-self:center;margin-left:8px">↻ Refresh</button></div><div id="tab"></div>`;
+  if(!HOD_TABS.some(x=>x[0]===hodTab)) hodTab = "dash";   // old tabs (submit, hist, tbr, duties, weekly) are gone
+  try{ localStorage.setItem("acc_hodTab", hodTab); }catch(e){}
+  const hello = hodTab==="mine" ? "" : `<div class="hello">${avatar(session.id, session.name, 46)}<div><div class="hn">${esc(session.name)}</div><div class="hd">${esc(myDesig())} · ${esc(fmtD(board.date))}</div></div></div>`;
+  app.innerHTML = `${hello}<div class="tabs ntabs" role="tablist">${HOD_TABS.map(([k,l,i])=>`<button data-t="${k}" role="tab" class="${hodTab===k?"on":""}" title="${esc(l)}">${ico(i)}<span class="tl">${esc(l)}</span></button>`).join("")}
+    <span class="tmeta"><span class="sub">Updated ${new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</span><button id="refBtn" class="btn sm" title="Refresh">↻</button></span></div><div id="tab"></div>`;
   app.querySelector("#refBtn").onclick = ()=>loadBoard();
-  app.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{ if(b.dataset.t==="weekly") return goWeekly(b); hodTab=b.dataset.t; renderHod();});
+  app.querySelectorAll(".tabs button[data-t]").forEach(b=>b.onclick=()=>{ hodTab = b.dataset.t; renderHod(); });
   const t = document.getElementById("tab");
-  ({dash:hodDash,kpis:hodKpis,team:hodTeam,mine:hodMine,submit:hodSubmit,hist:hodHist,admin:hodAdmin,fin:hodFin,tbr:hodTb,ppt:hodPpt,duties:hodDuties})[hodTab](t);
+  ({dash:hodDash, kpis:hodKpis, team:hodTeam, mine:hodMine, fin:hodFin, ppt:hodPpt, admin:hodAdmin})[hodTab](t);
 }
 function teamToday(){
   return board.staff.map(s=>{
@@ -1115,11 +1356,7 @@ function hodTeam(t){
     catch(e){ toast(e.message); }
   };
 }
-function hodMine(t){
-  const mine = board.kpis.filter(k=>(k.assignees||[]).includes(session.name));
-  t.innerHTML = `<div class="card"><h2>My KPIs (${mine.length})</h2>${mine.map(kpiCard).join("")}</div>${workLogCard()}`;
-  wireKpiCards(t); wireWorkLog();
-}
+function hodMine(t){ frontLayout(t); }
 function hodSubmit(t){
   const S = stats(board.kpis), team = teamToday(), updated = team.filter(m=>m.ups.length);
   const missing = team.filter(m=>!m.ups.length).map(m=>m.name);
@@ -1169,36 +1406,55 @@ function hodHist(t){
 
 /* ---------- HOD admin ---------- */
 const A = (fn,args={}) => rpc(fn,{p_staff_id:session.id,p_pin:session.pin,...args});
+let adminSec = "staff";
+const ADMIN_SECS = [
+  ["staff","👥","Staff & photos","Team, photos, PIN"],
+  ["kpis","🎯","KPIs & weights","OKR · KRA · KPI editing"],
+  ["duties","✅","Team duties","Routine duties as KPI work"],
+  ["entries","📝","Daily entries","Correct or delete entries"],
+  ["templates","🎬","Report templates","Slide design & fonts"],
+  ["settings","⚙️","Settings","Theme, refresh, PIN"]
+];
 async function hodAdmin(t){
+  if(!ADMIN_SECS.some(x=>x[0]===adminSec)) adminSec = "staff";
+  t.innerHTML = `<div class="adm"><nav class="admnav">${ADMIN_SECS.map(([k,i,l,s])=>`<button data-a="${k}" class="${adminSec===k?"on":""}"><span class="ai">${i}</span><span>${esc(l)}<small>${esc(s)}</small></span></button>`).join("")}</nav><div id="admBody"><div class="muted">Loading…</div></div></div>`;
+  t.querySelectorAll(".admnav button").forEach(b=>b.onclick=()=>{ adminSec = b.dataset.a; hodAdmin(t); });
+  const box = t.querySelector("#admBody");
+  try{
+    if(adminSec==="staff") await adminStaff(box);
+    else if(adminSec==="kpis"){ if(typeof adminKpiEditor==="function") await adminKpiEditor(box); else adminKpiList(box); }
+    else if(adminSec==="duties") await hodDuties(box);
+    else if(adminSec==="entries") adminEntries(box);
+    else if(adminSec==="templates"){ if(typeof adminDeckTemplates==="function") await adminDeckTemplates(box);
+      else box.innerHTML = `<div class="card"><h2>Report templates</h2><div class="muted">Slide templates will appear here.</div></div>`; }
+    else adminSettings(box);
+  }catch(e){ box.innerHTML = `<div class="card"><div class="err">${esc(e.message||e)}</div></div>`; }
+}
+async function adminStaff(t){
   t.innerHTML = `<div class="muted">Loading…</div>`;
   let all; try{ all = await A("hod_list_all_staff"); }catch(e){ t.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
-  const kras = byKra(board.kpis);
+  const again = ()=>adminStaff(t);
   t.innerHTML = `
   <div class="card"><h2>Team members</h2>
-    <table><tr><th>Name</th><th>Designation</th><th>Role</th><th>Admin</th><th>Active</th><th></th></tr>
-    ${all.map(m=>`<tr><td><b>${esc(m.name)}</b>${m.locked?' <span class="pill st-Delayed">Locked</span>':''}</td><td>${esc(m.designation||"")}</td><td>${esc(m.role||"")}</td><td>${m.is_hod?"✓":""}</td><td>${m.active?"✓":'<span class="muted">Inactive</span>'}</td>
-      <td><button class="btn sm st-edit" data-id="${m.id}">Edit</button></td></tr>`).join("")}</table>
+    <div class="small muted" style="margin-bottom:8px">Add a photo for each person. Staff can also add their own photo from their profile.</div>
+    <div style="overflow:auto"><table><tr><th></th><th>Name</th><th>Designation</th><th>Role</th><th>Admin</th><th>Active</th><th></th></tr>
+    ${all.map(m=>`<tr><td style="width:52px">${avatar(m.id, m.name, 40)}</td><td><b>${esc(m.name)}</b>${m.locked?' <span class="pill st-Delayed">Locked</span>':''}</td><td>${esc(m.designation||"")}</td><td>${esc(m.role||"")}</td><td>${m.is_hod?"✓":""}</td><td>${m.active?"✓":'<span class="muted">Inactive</span>'}</td>
+      <td style="white-space:nowrap"><button class="btn sm st-ph" data-id="${m.id}">📷 Photo</button>${PHOTOS&&PHOTOS[m.id]?` <button class="btn sm st-phx" data-id="${m.id}" title="Remove photo">✕</button>`:""} <button class="btn sm st-edit" data-id="${m.id}">Edit</button></td></tr>`).join("")}</table></div>
     <div class="row" style="margin-top:10px"><button class="btn primary sm" id="stNew">+ Add team member</button></div>
     <div id="stForm"></div></div>
   <div class="card"><h2>Reset a PIN</h2><div class="row">
     <select id="rpWho2" style="width:auto">${all.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select>
     <input type="text" id="rpPin2" placeholder="New PIN (4–8 digits)" style="width:200px" inputmode="numeric">
-    <button class="btn" id="rpBtn2">Reset PIN</button></div><div class="small muted" style="margin-top:6px">Resetting also unlocks a locked account.</div></div>
-  <div class="card"><h2>KPI list</h2>
-    <div class="row" style="margin-bottom:10px"><button class="btn primary sm" id="kNew">+ Add KPI</button></div><div id="kForm"></div>
-    <table><tr><th>No</th><th>KRA</th><th>KPI</th><th>Freq.</th><th></th></tr>
-    ${kras.map(g=>g.items.map(k=>`<tr><td>${esc(k.id)}</td><td class="small">${g.no}. ${esc(g.name)}</td><td>${esc(k.kpi)}</td><td>${esc(k.frequency)}</td>
-      <td style="white-space:nowrap"><button class="btn sm k-edit" data-id="${esc(k.id)}">Edit</button> <button class="btn sm k-del" data-id="${esc(k.id)}">Delete</button></td></tr>`).join("")).join("")}</table>
-    <div class="small muted" style="margin-top:6px">Owners and status are changed in the "All KPIs" tab.</div></div>
-  <div class="card"><h2>Correct daily entries</h2>
-    <div class="row" style="margin-bottom:10px"><label class="small">Date <input type="date" id="adDt" value="${board.date}" style="width:auto"></label></div>
-    <div id="adUps"></div></div>`;
+    <button class="btn" id="rpBtn2">Reset PIN</button></div><div class="small muted" style="margin-top:6px">Resetting also unlocks a locked account.</div></div>`;
+  t.querySelectorAll(".st-ph").forEach(b=>b.onclick=()=>changePhoto(+b.dataset.id, again));
+  t.querySelectorAll(".st-phx").forEach(b=>b.onclick=()=>removePhoto(+b.dataset.id, again));
 
   /* staff form */
   const stForm = t.querySelector("#stForm");
   const showSt = m => {
     const isNew = !m; m = m || {name:"",designation:"",role:"",responsibilities:"",is_hod:false,active:true};
     stForm.innerHTML = `<div class="kpi" style="margin-top:12px"><h3>${isNew?"Add team member":"Edit "+esc(m.name)}</h3>
+      ${isNew?"":`<div class="row" style="margin-bottom:6px">${avatar(m.id, m.name, 64)}<button class="btn sm" id="sfPh">📷 ${PHOTOS&&PHOTOS[m.id]?"Change photo":"Add photo"}</button></div>`}
       <div class="row"><div class="grow"><label class="f">Name</label><input type="text" id="sfName" value="${esc(m.name)}"></div>
       <div class="grow"><label class="f">Designation</label><input type="text" id="sfDesig" list="desigList" placeholder="e.g. Accounts Executive" value="${esc(m.designation||"")}">
         <datalist id="desigList">${["Accounts Manager","Assistant Accounts Manager","Senior Accountant","Accountant","Accounts Executive","Junior Accountant","Accounts Assistant","Cashier","Office Assistant","Statutory Executive","GST Executive","Trainee"].map(d=>`<option value="${d}">`).join("")}</datalist></div>
@@ -1208,6 +1464,7 @@ async function hodAdmin(t){
       <div class="row small" style="margin-top:8px"><label><input type="checkbox" id="sfHod" ${m.is_hod?"checked":""}> Admin access (HOD rights)</label>
       ${isNew?"":`<label><input type="checkbox" id="sfAct" ${m.active?"checked":""}> Active (untick to remove from team; their KPIs go back to unassigned)</label>`}</div>
       <div class="row" style="margin-top:10px"><button class="btn primary" id="sfSave">Save</button><button class="btn" id="sfCancel">Cancel</button></div></div>`;
+    const ph = stForm.querySelector("#sfPh"); if(ph) ph.onclick = ()=>changePhoto(m.id, again);
     stForm.querySelector("#sfCancel").onclick = ()=> stForm.innerHTML = "";
     stForm.querySelector("#sfSave").onclick = async ()=>{
       try{
@@ -1215,7 +1472,7 @@ async function hodAdmin(t){
           p_resp:stForm.querySelector("#sfResp").value,p_is_hod:stForm.querySelector("#sfHod").checked,
           p_active:isNew?true:stForm.querySelector("#sfAct").checked,p_new_pin:isNew?stForm.querySelector("#sfPin").value.trim():null});
         toast("Saved");
-        if(!isNew && m.id===session.id && stForm.querySelector("#sfName").value.trim()!==session.name){ session.name=stForm.querySelector("#sfName").value.trim(); saveSession(session,!!localStorage.getItem("acc_sess")); }
+        if(!isNew && m.id===session.id){ if(stForm.querySelector("#sfName").value.trim()!==session.name){ session.name=stForm.querySelector("#sfName").value.trim(); saveSession(session,!!localStorage.getItem("acc_sess")); } PROFILE = null; }
         await loadBoard();
       }catch(e){ toast(e.message); }
     };
@@ -1227,8 +1484,16 @@ async function hodAdmin(t){
     try{ await A("hod_reset_pin",{p_target:+t.querySelector("#rpWho2").value,p_new_pin:t.querySelector("#rpPin2").value.trim()}); toast("PIN reset"); t.querySelector("#rpPin2").value=""; }
     catch(e){ toast(e.message); }
   };
-
-  /* KPI form */
+}
+/* fallback KPI list (used only when adminKpiEditor is not loaded) */
+function adminKpiList(t){
+  const kras = byKra(board.kpis);
+  t.innerHTML = `<div class="card"><h2>KPI list</h2>
+    <div class="row" style="margin-bottom:10px"><button class="btn primary sm" id="kNew">+ Add KPI</button></div><div id="kForm"></div>
+    <table><tr><th>No</th><th>KRA</th><th>KPI</th><th>Freq.</th><th></th></tr>
+    ${kras.map(g=>g.items.map(k=>`<tr><td>${esc(k.id)}</td><td class="small">${g.no}. ${esc(g.name)}</td><td>${esc(k.kpi)}</td><td>${esc(k.frequency)}</td>
+      <td style="white-space:nowrap"><button class="btn sm k-edit" data-id="${esc(k.id)}">Edit</button> <button class="btn sm k-del" data-id="${esc(k.id)}">Delete</button></td></tr>`).join("")).join("")}</table>
+    <div class="small muted" style="margin-top:6px">Owners and status are changed in the "OKR · KRA · KPI" tab.</div></div>`;
   const kForm = t.querySelector("#kForm");
   const showK = k => {
     const isNew = !k; k = k || {id:"",kra_no:1,kra:kras[0]?.name||"",kpi:"",frequency:"Monthly"};
@@ -1249,7 +1514,7 @@ async function hodAdmin(t){
       try{
         await A("hod_save_kpi",{p_old_id:isNew?null:k.id,p_id:kForm.querySelector("#kfId").value,p_kra_no:+kno.value,
           p_kra:kForm.querySelector("#kfKra").value,p_kpi:kForm.querySelector("#kfKpi").value,p_frequency:kForm.querySelector("#kfFreq").value});
-        toast(isNew?"KPI added — set its owners in All KPIs":"KPI saved"); await loadBoard();
+        toast(isNew?"KPI added — set its owners in OKR · KRA · KPI":"KPI saved"); await loadBoard();
       }catch(e){ toast(e.message); }
     };
     kForm.scrollIntoView({behavior:"smooth",block:"center"});
@@ -1260,8 +1525,11 @@ async function hodAdmin(t){
     if(!confirm(`Delete KPI ${b.dataset.id}? Its daily entries stay in the log.`)) return;
     try{ await A("hod_delete_kpi",{p_id:b.dataset.id}); toast("KPI deleted"); await loadBoard(); }catch(e){ toast(e.message); }
   });
-
-  /* daily entries */
+}
+function adminEntries(t){
+  t.innerHTML = `<div class="card"><h2>Correct daily entries</h2>
+    <div class="row" style="margin-bottom:10px"><label class="small">Date <input type="date" id="adDt" value="${board.date}" style="width:auto"></label></div>
+    <div id="adUps"></div></div>`;
   const renderUps = async d => {
     const box = t.querySelector("#adUps");
     let ups = board.updates;
@@ -1278,7 +1546,26 @@ async function hodAdmin(t){
   t.querySelector("#adDt").onchange = e=>renderUps(e.target.value);
   renderUps(board.date);
 }
-
+function autoRefOn(){ try{ return localStorage.getItem("acc_autoref")!=="off"; }catch(e){ return true; } }
+function adminSettings(t){
+  t.innerHTML = `<div class="card"><h2>🎨 My theme</h2><div class="small muted" style="margin-bottom:8px">Pick your colours. Each person can choose their own theme; it does not change anyone else's screen.</div>
+      <div class="themes" style="padding:0;border:0" id="setTh">${themeSwatches()}</div></div>
+    <div class="card"><h2>App settings</h2>
+      <div class="setrow"><div><b>Auto-refresh Dashboard and Team today</b><div class="small muted">Reload team updates every 60 seconds on this device.</div></div>
+        <label class="switch"><input type="checkbox" id="setAuto" ${autoRefOn()?"checked":""}><span></span></label></div>
+      <div class="setrow"><div><b>Keep me signed in on this device</b><div class="small muted">Off = you sign in again after closing the app.</div></div>
+        <label class="switch"><input type="checkbox" id="setKeep" ${localStorage.getItem("acc_sess")?"checked":""}><span></span></label></div>
+      <div class="setrow"><div><b>My PIN</b><div class="small muted">Change the PIN you use to sign in.</div></div><button class="btn sm" id="setPin">Change PIN</button></div>
+      <div class="setrow"><div><b>My photo</b><div class="small muted">Shown on your profile and next to your name.</div></div><div class="row" style="gap:8px">${avatar(session.id, session.name, 40)}<button class="btn sm" id="setPh">📷 Change</button></div></div>
+      <div class="setrow"><div><b>App</b><div class="small muted">${esc(APP_NAME)} · ${esc(APP_SUB)} — “${esc(APP_TAG)}”</div></div><button class="btn sm" id="setUpd">Check for update</button></div>
+    </div>`;
+  wireSwatches(t.querySelector("#setTh"));
+  t.querySelector("#setAuto").onchange = e=>{ try{ localStorage.setItem("acc_autoref", e.target.checked?"on":"off"); }catch(x){} toast(e.target.checked?"Auto-refresh on":"Auto-refresh off"); };
+  t.querySelector("#setKeep").onchange = e=>{ saveSession(session, e.target.checked); toast(e.target.checked?"You stay signed in on this device":"You will sign in again next time"); };
+  t.querySelector("#setPin").onclick = ()=>document.getElementById("pinBtn").click();
+  t.querySelector("#setPh").onclick = ()=>changePhoto(session.id, ()=>adminSettings(t));
+  t.querySelector("#setUpd").onclick = ()=>{ if(window.mwcCheckUpdate) window.mwcCheckUpdate(); toast(location.protocol==="file:"?"Update check works only on the website":"Checking for update…"); };
+}
 
 /* ---------- finance ---------- */
 const GP_TARGET = 0, NP_TARGET = 0; // no fixed targets: loss = red, profit = green
@@ -2770,6 +3057,7 @@ async function showReport(token){
 
 /* ---------- PIN change & boot ---------- */
 document.getElementById("logoutBtn").onclick = ()=>{ clearSession(); session=null; showLogin(); };
+document.getElementById("themeBtn").onclick = ()=>openThemeModal();
 document.getElementById("pinBtn").onclick = async ()=>{
   const n = prompt("New PIN (4–8 digits):"); if(!n) return;
   try{ await rpc("change_pin",{p_staff_id:session.id,p_pin:session.pin,p_new_pin:n.trim()}); session.pin=n.trim();
@@ -2778,7 +3066,7 @@ document.getElementById("pinBtn").onclick = async ()=>{
 };
 // HOD: auto-refresh dashboard & team view every 60 seconds so team updates appear without reloading
 setInterval(async ()=>{
-  if(!session || !session.is_hod || !["dash","team"].includes(hodTab) || document.visibilityState!=="visible") return;
+  if(!session || !session.is_hod || !["dash","team"].includes(hodTab) || document.visibilityState!=="visible" || !autoRefOn()) return;
   if(document.activeElement && ["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) return;
   try{ board = await rpc("get_board",{p_staff_id:session.id,p_pin:session.pin}); renderHod(); }catch(e){}
 }, 60000);
@@ -2791,6 +3079,7 @@ if("serviceWorker" in navigator && location.protocol==="https:") navigator.servi
 (async function boot(){
   const tok = new URLSearchParams(location.search).get("report");
   if(tok) return showReport(tok);
+  try{ applyTheme(localStorage.getItem(themeKey((loadSession()||{}).id) ) || localStorage.getItem(themeKey()) || "maroon"); }catch(e){}
   session = loadSession();
   session ? loadBoard() : showLogin();
 })();
