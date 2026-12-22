@@ -1,0 +1,12 @@
+{
+  "v": "2026.12.22-9",
+  "date": "22 Dec 2026",
+  "notes": [
+    "TB import: tick “Show in HOD meeting report”; only ticked TBs reach the meeting report",
+    "Reports and slides now show full rupee values (₹17,14,500, not ₹17.1 L)",
+    "New: 📒 TB review: import the Tally trial balance on the 1st and on the meeting day; creditors analysis and finance review",
+    "Martin / Jishnu ticks now mean supervise (👁), not responsible; duties can be handed over to another person",
+    "New: Team duties with daily, weekly, monthly and as-needed checklists",
+    "PFD: “Add my duties for today” — EOD Done ticks the duty automatically"
+  ]
+}

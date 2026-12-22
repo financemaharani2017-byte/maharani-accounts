@@ -1,0 +1,13 @@
+# Netlify builds nothing: the app is plain files in this folder.
+[build]
+  publish = "."
+
+# The service worker and version file must never be cached, so staff get updates.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/version.json"
+  [headers.values]
+    Cache-Control = "no-cache"
