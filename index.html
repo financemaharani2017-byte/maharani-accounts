@@ -483,7 +483,32 @@ pre,code{white-space:pre-wrap;word-break:break-word}
 }
 @media (max-width:640px){ .prof .pin{flex-direction:column;align-items:center;text-align:center;gap:8px;padding:0 16px 16px} .prof .ptxt{padding-top:0!important;min-width:0!important;width:100%} .prof .pmeta{justify-content:center} .prof .pact{margin-left:0;justify-content:center} }
 @media (max-width:360px){ .wordmark{font-size:27px;letter-spacing:6px} .lk-tag{font-size:15px} }
+/* ==== VIS ==== */
+/* Vision banner: "Accurate Today, Stronger Tomorrow" (dashboard, staff front, OKR·KRA·KPI sheet) */
+.vb{position:relative;overflow:hidden;isolation:isolate;text-align:center;color:#fff;border-radius:18px;margin:0 0 16px;padding:clamp(16px,3.2vw,28px) clamp(14px,4vw,40px) clamp(14px,2.6vw,22px);
+  background:radial-gradient(ellipse at 50% -40%,rgba(255,226,150,.28),transparent 60%),linear-gradient(rgba(10,8,20,.30),rgba(10,8,20,.30)),var(--grad,linear-gradient(120deg,var(--maroon-d),var(--maroon)));
+  box-shadow:0 14px 34px -18px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08)}
+.vb::before{content:"";position:absolute;inset:7px;border:1px solid rgba(240,204,120,.45);border-radius:13px;pointer-events:none}
+.vb::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.13) 50%,transparent 65%);transform:translateX(-100%);animation:vbShine 6s ease-in-out 1s infinite}
+@keyframes vbShine{0%,55%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}
+.vb-k{display:flex;align-items:center;justify-content:center;gap:12px;font-family:Cinzel,Georgia,serif;font-weight:700;font-size:clamp(10px,1.6vw,12.5px);letter-spacing:.32em;text-transform:uppercase;color:#f1d58a}
+.vb-k span{white-space:nowrap}.vb-q{padding:0 .12em}
+.vb-k i{flex:0 1 70px;height:1px;background:linear-gradient(90deg,transparent,#f1d58a)}.vb-k i:last-child{background:linear-gradient(90deg,#f1d58a,transparent)}
+.vb-q{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:clamp(23px,5.2vw,46px);line-height:1.12;letter-spacing:.005em;margin:clamp(6px,1.2vw,10px) auto 0;max-width:22ch;text-wrap:balance;
+  color:#f6e2a6;background:linear-gradient(100deg,#e9c56b 0%,#fff6d8 45%,#f3d27e 70%,#d9a441 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+.vb-m{font-family:"Playfair Display",Georgia,serif;font-style:normal;font-size:1.15em;line-height:0;vertical-align:-.18em;padding:0 .06em;opacity:.85}
+.vb-s{display:inline-block;margin-top:clamp(8px,1.4vw,12px);padding:4px 14px;border-radius:99px;font-size:clamp(11px,1.5vw,13px);font-weight:700;letter-spacing:.04em;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(241,213,138,.45)}
+.vb-c{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 16px;border-radius:14px;padding:12px 18px;margin-bottom:14px}
+.vb-c::before{inset:5px;border-radius:10px}
+.vb-c .vb-k{font-size:10.5px;letter-spacing:.26em}.vb-c .vb-k i{flex-basis:26px}
+.vb-c .vb-q{font-size:clamp(18px,3.4vw,26px);margin:0;max-width:none}
+.vb-c .vb-s{margin:0;font-size:11.5px;padding:3px 11px}
+body[data-theme=midnight] .vb{box-shadow:0 14px 34px -14px rgba(0,0,0,.8),inset 0 0 0 1px rgba(251,191,36,.18)}
+@media(max-width:420px){.vb{border-radius:14px}.vb-k{gap:8px;letter-spacing:.22em}.vb-k i{flex-basis:28px}.vb-c{padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){.vb::after{animation:none;display:none}}
+@media print{.vb{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:none}.vb::after{display:none}.vb-q{filter:none}}
 </style>
+<link rel="stylesheet" id="visfonts" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,600;1,700&family=Cinzel:wght@600;700&display=swap">
 </head>
 <body>
 <header class="top noprint" id="topbar">
@@ -1460,6 +1485,14 @@ function dzTree(kpis){
   return out;
 }
 
+/* ---------- Vision banner (Vision → OKR): "Accurate Today, Stronger Tomorrow" ---------- */
+const visionText = () => VISION.replace(/[.\s]+$/,"");
+function visionCounts(){ const b = (typeof board!=="undefined" && board) || {}, kp = b.kpis || [];
+  const o = (b.okrs||[]).length, k = (b.kras||[]).length || new Set(kp.map(x=>x.kra_no).filter(x=>x!=null)).size;
+  return [o && `${o} Objective${o===1?"":"s"}`, k && `${k} KRA${k===1?"":"s"}`, kp.length && `${kp.length} KPI${kp.length===1?"":"s"}`].filter(Boolean).join(" · "); }
+function visionBanner(compact){ const c = visionCounts();
+  return `<div class="vb${compact?" vb-c":""}" role="note" aria-label="Our vision"><div class="vb-k"><i></i><span>Our Vision · OKR</span><i></i></div>
+    <div class="vb-q"><span class="vb-m">“</span>${esc(visionText())}<span class="vb-m">”</span></div>${c?`<div class="vb-s">${c}</div>`:""}</div>`; }
 function hodDash(t){
   const S = stats(board.kpis), team = teamToday(), updated = team.filter(m=>m.ups.length).length;
   const attention = board.kpis.filter(k=>["Delayed","On hold"].includes(k.status));
@@ -1478,12 +1511,11 @@ function hodDash(t){
       <div class="dz-kstats"><span><b>${s.total}</b> KPIs</span><span>Avg <b>${dzPct(s.avg)}</b></span><span>Done/on track <b>${s.health}%</b></span>${d.t?`<span>Duties <b>${d.d}/${d.t}</b></span>`:""}</div>
       ${stackBar(s.c, s.total||1)}
     </div>`; };
-  t.innerHTML = `
+  t.innerHTML = `${visionBanner()}
     <div class="dz-hero">
       <div class="dz-gauge">${dzRing(SC.total, 168, 16, `<div class="dz-gv">${r1(SC.total)}</div><div class="dz-gl">out of 100</div>`)}
         <div class="dz-gtxt"><div class="dz-geb">Overall weighted score</div><div class="dz-grade" style="color:${gCol}">${gName}</div>
-          <div class="dz-gsub">Σ KRA score × KRA weight. ${SC.kraSum!==100?`<b style="color:var(--s-delay)">KRA weights total ${SC.kraSum}%, not 100%.</b>`:"KRA weights total 100%."}</div>
-          <div class="dz-gsub">Vision: <b>${esc(VISION)}</b></div></div></div>
+          <div class="dz-gsub">Σ KRA score × KRA weight. ${SC.kraSum!==100?`<b style="color:var(--s-delay)">KRA weights total ${SC.kraSum}%, not 100%.</b>`:"KRA weights total 100%."}</div></div></div>
       <div class="dz-tiles">
         ${tile("Total KPIs", S.total, "var(--accent,var(--maroon))", "◎")}
         ${tile("Completed", S.c["Completed"], "var(--s-done)", "✓")}
@@ -1511,7 +1543,7 @@ function kpiSheetHtml(kpis, dmap, opt){
   opt = opt || {}; const tree = dzTree(kpis), kw = board.kra_weights || {};
   const SC = scoreCard(board.kpis, kw);
   return `<div class="ks">
-    ${opt.vision!==false?`<div class="ks-vis"><span>Vision</span><b>${esc(VISION)}</b></div>`:""}
+    ${opt.vision!==false?visionBanner(true):""}
     ${tree.map(o=>`<section class="ks-okr"><div class="ks-oh">${o.id?`<span class="dz-oid">${esc(o.id)}</span>`:""}<h3>${esc(o.title)}</h3></div>
       ${(o.krs||[]).length?`<ul class="ks-krs">${o.krs.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
       ${o.kras.map(g=>{ const sg = SC.groups.find(x=>x.no===g.no); return `<div class="ks-kra"><div class="ks-kh"><span class="dz-kno">KRA ${g.no}</span><b>${esc(g.name)}</b>${g.own?' <span class="dz-own">managers\' own work</span>':""}<span class="dz-w">Weight ${r1(+kw[g.no]||0)}%</span>${sg?`<span class="ks-sc">Score ${r1(sg.score)} · marks ${r1(sg.marks)}</span>`:""}</div>
@@ -1533,8 +1565,8 @@ function hodKpis(t){
   const cnt = n => board.kpis.filter(k=>(k.assignees||[]).includes(n)).length;
   const unassigned = board.kpis.filter(k=>!(k.assignees||[]).length).length;
   const shown = board.kpis.filter(vis);
-  const draw = () => { const b = t.querySelector("#ksBody"); if(b) b.innerHTML = shown.length ? kpiSheetHtml(shown, SHEET_DUT ? dutiesByKpi(SHEET_DUT.duties) : {}) : '<div class="muted" style="padding:16px">No KPIs for the ticked staff. Tick a name above.</div>'; };
-  t.innerHTML = `<div class="card"><div class="row noprint" style="align-items:center"><h2 style="margin:0">OKR · KRA · KPI sheet</h2><span class="small muted" id="ksDu">${SHEET_DUT?"":"Loading duties…"}</span><button class="btn sm" id="ksPrint" style="margin-left:auto">🖨 Print</button></div>
+  const draw = () => { const b = t.querySelector("#ksBody"); if(b) b.innerHTML = shown.length ? kpiSheetHtml(shown, SHEET_DUT ? dutiesByKpi(SHEET_DUT.duties) : {}, {vision:false}) : '<div class="muted" style="padding:16px">No KPIs for the ticked staff. Tick a name above.</div>'; };
+  t.innerHTML = `<div class="card">${visionBanner(true)}<div class="row noprint" style="align-items:center"><h2 style="margin:0">OKR · KRA · KPI sheet</h2><span class="small muted" id="ksDu">${SHEET_DUT?"":"Loading duties…"}</span><button class="btn sm" id="ksPrint" style="margin-left:auto">🖨 Print</button></div>
     <div class="small muted noprint" style="margin:6px 0 8px">Vision → OKR → KRA → KPI → routine duties. Tick staff to see their KPIs. Changes are made in <b>Admin</b>.</div>
     <div class="chips noprint" id="kfBox" style="display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)">
       <label><input type="checkbox" id="kfAll" ${allOn?"checked":""}> <b>All staff</b> (${board.kpis.length})</label>
@@ -1699,7 +1731,7 @@ let SKV = "kpis", SK = null;
 function skMine(){ const me = session.name, myDu = (SK && SK.duties || []).filter(x=>x.staff_id===session.id), ids = new Set(myDu.map(x=>x.kpi_id).filter(Boolean));
   return {myDu, kpis: board.kpis.filter(k=>kpiOwn(k).resp.includes(me) || ids.has(k.id))}; }
 async function staffKpiBlock(el){
-  el.innerHTML = `<div class="card sk"><div class="sk-top"><h2 style="margin:0">My KPIs &amp; duties</h2>
+  el.innerHTML = `<div class="card sk">${visionBanner(true)}<div class="sk-top"><h2 style="margin:0">My KPIs &amp; duties</h2>
       <div class="sk-seg">${[["kpis","My KPIs & duties"],["sheet","My KRA & KPI sheet"],["duties","Duty list"]].map(([k,l])=>`<button data-v="${k}" class="${SKV===k?"on":""}">${l}</button>`).join("")}</div></div>
     <div id="skBody"><div class="muted">Loading…</div></div></div>`;
   el.querySelectorAll(".sk-seg button").forEach(b=>b.onclick=()=>{ SKV = b.dataset.v; staffKpiBlock(el); });
@@ -1711,7 +1743,7 @@ async function staffKpiBlock(el){
 }
 function skDraw(el, body){
   const {myDu, kpis} = skMine(), dmap = dutiesByKpi(myDu);
-  if(SKV==="sheet"){ body.innerHTML = `<div class="row noprint" style="margin-bottom:8px"><span class="small muted">Read-only sheet of your KPIs. To change it, ask your HOD (Admin).</span><button class="btn sm" id="skPr" style="margin-left:auto">🖨 Print</button></div>` + (kpis.length ? kpiSheetHtml(kpis, dmap) : '<div class="muted">No KPIs assigned yet. Ask your HOD.</div>');
+  if(SKV==="sheet"){ body.innerHTML = `<div class="row noprint" style="margin-bottom:8px"><span class="small muted">Read-only sheet of your KPIs. To change it, ask your HOD (Admin).</span><button class="btn sm" id="skPr" style="margin-left:auto">🖨 Print</button></div>` + (kpis.length ? kpiSheetHtml(kpis, dmap, {vision:false}) : '<div class="muted">No KPIs assigned yet. Ask your HOD.</div>');
     const p = body.querySelector("#skPr"); if(p) p.onclick = ()=>window.print(); return; }
   const tree = dzTree(kpis), kw = board.kra_weights || {}, now = myDu.filter(x=>x.freq!=="As needed" && x.status!=="Not applicable"), doneN = now.filter(x=>x.status==="Done").length;
   const ps = kpis.map(kpiPct).filter(p=>p!=null), avg = ps.length ? ps.reduce((a,b)=>a+b,0)/ps.length : null;
@@ -3462,7 +3494,7 @@ function divRows(dv, max=12){ const all = dv.rows.filter(r=>n(r.sales)>0), top =
   return extra.length ? top.slice(0, max-extra.length).concat(extra) : top; }
 /* --- HTML slides --- */
 function sHead(t, sub, num, total){ return `<div class="sh"><div><div class="sk">${esc(sub||"")}</div><h2>${esc(t)}</h2></div><div class="sn">${num} / ${total}</div></div>`; }
-function sFoot(d){ const T = deckTpl(); return `<img class="swm" src="${T.dark?WM_W:WM}" alt=""><div class="sf"><span><img src="${T.dark?LOGO_W:LOGO_C}" alt="">Accounts Department</span><span>As of ${fmtD(d.r.as_of)}</span></div>`; }
+function sFoot(d){ const T = deckTpl(); return `<img class="swm" src="${T.dark?WM_W:WM}" alt=""><div class="sf"><span><img src="${T.dark?LOGO_W:LOGO_C}" alt="">Accounts Department</span><span class="sf-v">${esc(visionText())}</span><span>As of ${fmtD(d.r.as_of)}</span></div>`; }
 function hbars(rows, max, fmt, color){ return rows.map(x=>`<div class="hb"><div class="hbl">${esc(x.label)}</div><div class="hbt"><i style="width:${Math.max(1,(x.v/max)*100)}%;background:${x.c||color||"#7a1f2b"}"></i></div><div class="hbv">${fmt(x)}</div></div>`).join(""); }
 function slideHTML(d, s, i, total){
   const tk = s.title ? null : takeaway(d, s);
@@ -3481,7 +3513,7 @@ function slideBody(d, s, i, total, head){
   switch(s.k){
   case "custom": return `<div class="slide">${head(s.title||"Notes", s.sub||"")}<div class="pad"><ul class="acts" style="list-style:disc">${(s.points||"").split(/\n+/).filter(x=>x.trim()).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>${sFoot(d)}</div>`;
   case "title": return `<div class="slide s-title"><img class="tt-wm" src="${deckTpl().tdark?WM_W:WM}" alt=""><img class="tt-logo" src="${deckTpl().tdark?LOGO_W:LOGO_C}" alt="Maharani Wedding Collections Pvt Ltd"><div class="tt-gold"></div>
-    <div class="tt-vis">${esc(VISION)}</div><div class="tt-sub">Accounts Department · Work Status &amp; Financial Review</div>
+    <div class="tt-k">Our vision</div><div class="tt-vis"><span class="tt-q">“</span>${esc(visionText())}<span class="tt-q">”</span></div><div class="tt-sub">Accounts Department · Work Status &amp; Financial Review</div>
     <div class="tt-meta">As of <b>${fmtD(d.r.as_of)}</b>${d.ms?` · Finance: <b>${mLabel(d.ms)}</b>`:""}<br>Presented by <b>${esc(d.r.submitted_by)}</b>, ${esc(desigOf(d.r, d.r.submitted_by))}</div></div>`;
   case "summary": { const [gN, gC] = d.sc ? gradeOf(d.sc.total) : ["",""];
     const tiles = [];
@@ -3523,7 +3555,8 @@ function slideBody(d, s, i, total, head){
   case "kra": return `<div class="slide">${head("KRA progress","7 key result areas")}<div class="pad">${d.kras.map(k=>`<div class="hb"><div class="hbl"><b>${k.no}.</b> ${esc(k.name)}</div><div class="hbt stk2">${["Completed","On track","In progress","On hold","Delayed","Not started"].map(x=>k.s.c[x]?`<i style="width:${k.s.c[x]*100/k.s.total}%;background:#${STC[x]}"></i>`:"").join("")}</div><div class="hbv">${k.s.c["Completed"]+k.s.c["On track"]}/${k.s.total} <span class="mut">on track</span></div></div>`).join("")}
     <div class="leg">${Object.entries(STC).map(([k,v])=>`<span><i style="background:#${v}"></i>${k}</span>`).join("")}</div></div>${sFoot(d)}</div>`;
   case "okr": { const O = d.okr;
-    return `<div class="slide">${head("Vision, OKRs & KRAs", `Vision: ${VISION}`)}<div class="okrs">${O.map(o=>`<div class="ob"><div class="obh"><span>${esc(o.id)}</span>${esc(o.title)}</div>
+    const nK = O.reduce((a,o)=>a+o.kras.length,0), nP = d.S ? d.S.total : 0;
+    return `<div class="slide">${head("Vision, OKRs & KRAs", "Vision → Objectives → Key Result Areas → KPIs")}<div class="vstrip"><span class="vs-k">Our vision</span><b class="vs-q">“${esc(visionText())}”</b><span class="vs-n">${O.length} objectives · ${nK} KRAs${nP?` · ${nP} KPIs`:""}</span></div><div class="okrs">${O.map(o=>`<div class="ob"><div class="obh"><span>${esc(o.id)}</span>${esc(o.title)}</div>
       <ul>${(o.krs||[]).slice(0,4).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
       <div class="obk">${o.kras.map(k=>`<div><b>KRA ${k.no}</b> ${esc(k.name)} <span>${k.weight}%${k.score!=null?` · ${r1(k.score)}/100`:""}</span></div>`).join("")}</div></div>`).join("")}</div>${sFoot(d)}</div>`; }
   case "kraw": { const sc = d.sc, [gN, gC] = gradeOf(sc.total), mx = Math.max(...sc.groups.map(g=>g.W),1);
@@ -3569,7 +3602,7 @@ function slideBody(d, s, i, total, head){
   case "team": return `<div class="slide">${head("Team & responsibilities",`${d.staff.length} members`)}<div class="tg">${d.staff.map(m=>{ const ks = d.kpis.filter(k=>k.assignees.includes(m.name)), st = stats(ks), ups = d.today.filter(u=>u.staff===m.name).length;
       return `<div class="tm"><div class="tmn">${esc(m.name)}</div><div class="tmd">${esc(m.designation||m.role||"")}</div><div class="tmr">${esc((m.responsibilities||"").slice(0,110))}${(m.responsibilities||"").length>110?"…":""}</div><div class="tmf"><span>${m.is_hod?`Supervises ${ks.length} KPIs`:`${ks.length} KPIs`}</span><span>${st.total?(st.c["Completed"]+st.c["On track"])+" done / on track":""}</span><span>${ups?ups+" updates":"no update"}</span></div></div>`; }).join("")}</div>${sFoot(d)}</div>`;
   case "next": { const a = s.points!=null ? s.points.split(/\n+/).filter(x=>x.trim()) : deckActions(d); return `<div class="slide">${head(r_hasNote(d)?"HOD note & next steps":"Next steps","Actions for the coming month")}<div class="pad"><ol class="acts">${a.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>Continue the current plan.</li>"}</ol></div>${sFoot(d)}</div>`; }
-  case "end": return `<div class="slide s-title"><img class="tt-wm" src="${deckTpl().tdark?WM_W:WM}" alt=""><img class="tt-logo" src="${deckTpl().tdark?LOGO_W:LOGO_C}" alt="Maharani Wedding Collections Pvt Ltd"><div class="tt-gold"></div><h1>Thank you</h1><div class="tt-sub" style="color:#f5d77a;font-weight:700">${esc(VISION)}</div><div class="tt-sub" style="font-size:22px;margin-top:8px">Questions &amp; discussion</div><div class="tt-meta">Accounts Department · ${fmtD(d.r.as_of)}</div></div>`;
+  case "end": return `<div class="slide s-title"><img class="tt-wm" src="${deckTpl().tdark?WM_W:WM}" alt=""><img class="tt-logo" src="${deckTpl().tdark?LOGO_W:LOGO_C}" alt="Maharani Wedding Collections Pvt Ltd"><div class="tt-gold"></div><h1>Thank you</h1><div class="tt-sub" style="font-size:24px">Questions &amp; discussion</div><div class="tt-end"><div class="tt-k">Our vision</div><div class="tt-ev"><span class="tt-q">“</span>${esc(visionText())}<span class="tt-q">”</span></div></div><div class="tt-meta">Accounts Department · ${fmtD(d.r.as_of)}</div></div>`;
   }
   return "";
 }
@@ -3651,6 +3684,19 @@ const DECK_CSS = `
 .tbs td{padding:3px 8px!important;font-size:13.5px}.tbk li{font-size:15px!important;padding:5px 0!important;line-height:1.35}.tbx{padding-top:14px!important}.tbx>div{padding:10px 16px!important}.tbx .v{font-size:32px!important}
 .okrs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:22px 60px 0}.ob{background:var(--d-panel);border-radius:12px;border-top:5px solid var(--d-pri);padding:12px 14px;display:flex;flex-direction:column}.obh{font-size:17px;font-weight:800;color:var(--d-pri);line-height:1.25;min-height:46px}.obh span{display:inline-block;background:var(--d-pri);color:var(--d-onpri);border-radius:6px;padding:1px 7px;margin-right:6px;font-size:14px}.ob ul{margin:8px 0;padding-left:16px;font-size:12.5px;line-height:1.35;color:var(--d-ink2);flex:1}.ob li{margin-bottom:4px}.obk{border-top:1px solid var(--d-line);padding-top:6px;font-size:13px}.obk div{margin:3px 0}.obk span{color:var(--d-muted);white-space:nowrap}
 .gloss{font-size:14px;color:var(--d-muted);margin-top:10px;line-height:1.4}
+.sf-v{font-family:var(--d-vf,Georgia,serif);font-style:italic;font-size:14px;color:var(--d-acc);letter-spacing:.02em;opacity:.95;white-space:nowrap}
+.s-title .tt-k{font-family:var(--d-bf);font-size:15px;font-weight:700;letter-spacing:6px;text-transform:uppercase;color:var(--d-accl);margin-top:30px;opacity:.95}
+.s-title .tt-k+.tt-vis{margin-top:8px}
+.s-title .tt-vis,.s-title .tt-ev{font-family:var(--d-vf,var(--d-hf))!important}
+.s-title .tt-q{color:var(--d-accl);opacity:.9;font-weight:400;padding:0 .04em}
+.s-title .tt-end{margin-top:40px;max-width:1040px}.s-title .tt-end .tt-k{margin-top:0}
+.s-title .tt-ev{font-size:50px;line-height:1.1;font-weight:700;color:var(--d-tacc);margin-top:8px;letter-spacing:-.3px}
+.s-title .tt-end+.tt-meta{margin-top:34px}
+.vstrip{display:flex;align-items:center;gap:22px;margin:16px 60px 0;padding:11px 22px;border-radius:12px;background:var(--d-hl);border-left:6px solid var(--d-acc)}
+.vs-k{font-size:13px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--d-acc);white-space:nowrap}
+.vs-q{font-family:var(--d-vf,var(--d-hf));font-style:italic;font-size:30px;line-height:1.1;font-weight:700;color:var(--d-pri);flex:1;white-space:nowrap}
+.vs-n{font-size:14px;color:var(--d-muted);font-weight:700;white-space:nowrap}
+.vstrip+.okrs{padding-top:14px}
 .dk-bar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:201;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:10px;opacity:.15;transition:opacity .2s}.dk-bar:hover{opacity:1}
 .dk-bar button{background:#fff;border:0;border-radius:7px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
 @media print{ @page{size:13.333in 7.5in;margin:0} body>*:not(.deckwrap){display:none!important} .deckwrap{position:static;background:#fff;display:block} .deckwrap .stage{transform:none!important;width:13.333in;height:auto} .slide{display:block!important;position:relative;width:1280px;height:720px;page-break-after:always;zoom:0.997} .dk-bar{display:none} }
@@ -3661,8 +3707,8 @@ const DECK_CSS = `
 // ppt.* = fonts for PowerPoint (fonts most Windows PCs have); tg = title background stops for the PowerPoint image.
 const DECK_TEMPLATES = {
   classic:{ id:"classic", name:"Maharani Classic", tag:"Maroon and gold — the house style", head:"rule", title:"split", dark:false, tdark:true,
-    gf:[], hf:'"Segoe UI",system-ui,Arial,sans-serif', bf:'"Segoe UI",system-ui,Arial,sans-serif', nf:'"Segoe UI",system-ui,Arial,sans-serif', hw:800,
-    ppt:{hf:"Segoe UI", bf:"Segoe UI"}, tg:{kind:"linear", stops:["5C1620","7A1F2B","8E2A37"]},
+    gf:["Playfair+Display:ital,wght@0,700;1,600;1,700"], hf:'"Segoe UI",system-ui,Arial,sans-serif', bf:'"Segoe UI",system-ui,Arial,sans-serif', nf:'"Segoe UI",system-ui,Arial,sans-serif', hw:800,
+    vf:'"Playfair Display",Georgia,serif', ppt:{hf:"Segoe UI", bf:"Segoe UI", vf:"Georgia"}, tg:{kind:"linear", stops:["5C1620","7A1F2B","8E2A37"]},
     c:{bg:"FFFFFF",panel:"FAF7F2",ink:"1F2328",ink2:"4B5563",muted:"6B7280",faint:"9CA3AF",line:"EEEEEE",track:"F3F0EA",pri:"7A1F2B",pri2:"5C1620",pri3:"8E2A37",onpri:"FFFFFF",h:"7A1F2B",acc:"B8862F",accl:"E8C878",hl:"FFF8E6",ok:"15803D",bad:"B91C1C",warn:"B45309",tink:"FFFFFF",tacc:"F5D77A",tsoft:"F3E9E0",foot:"FAF7F2",c2:"1F3A5F",teal:"0F766E",grey2:"D1D5DB"},
     chart:["7A1F2B","B8862F","0F766E","1D4ED8","C2410C","15803D","6B7280","9F1239"] },
   royal:{ id:"royal", name:"Royal Gold", tag:"Midnight navy with gold serif headings", head:"line", title:"frame", dark:true, tdark:true,
@@ -3727,11 +3773,11 @@ function dkVars(h){ return h.replace(/#([0-9a-fA-F]{6})\b/g, (m, x) => DK_HEX[x.
 function deckTplCSS(){
   return Object.values(DECK_TEMPLATES).map(T=>{ const c = T.c, x = T.css||{}, g = T.tg.stops.map(v=>"#"+v);
     const tbg = x.tbg || (T.tg.kind==="radial" ? `radial-gradient(circle at 78% 35%,${g[0]},${g[1]} 55%,${g[2]})` : T.tg.kind==="solid" ? g[0] : `linear-gradient(135deg,${g[0]},${g[1]} 60%,${g[2]})`);
-    return `.dk[data-tpl="${T.id}"]{${Object.entries(c).map(([k,v])=>`--d-${k}:#${v}`).join(";")};--d-bg:${x.bg||"#"+c.bg};--d-tbg:${tbg};--d-cardg:${x.cardg||`linear-gradient(160deg,#${c.pri},#${c.pri2})`};--d-colg:${x.colg||`linear-gradient(#${c.pri3},#${c.pri2})`};--d-hf:${T.hf};--d-bf:${T.bf};--d-nf:${T.nf};--d-hw:${T.hw};--d-wmop:${T.dark?.35:T.id==="classic"?1:.55}}`; }).join("\n");
+    return `.dk[data-tpl="${T.id}"]{${Object.entries(c).map(([k,v])=>`--d-${k}:#${v}`).join(";")};--d-bg:${x.bg||"#"+c.bg};--d-tbg:${tbg};--d-cardg:${x.cardg||`linear-gradient(160deg,#${c.pri},#${c.pri2})`};--d-colg:${x.colg||`linear-gradient(#${c.pri3},#${c.pri2})`};--d-hf:${T.hf};--d-vf:${T.vf||T.hf};--d-bf:${T.bf};--d-nf:${T.nf};--d-hw:${T.hw};--d-wmop:${T.dark?.35:T.id==="classic"?1:.55}}`; }).join("\n");
 }
 const DECK_TPL_CSS = `
 /* ==== DECK ==== */
-:root{--d-bg:#fff;--d-panel:#faf7f2;--d-ink:#1f2328;--d-ink2:#4b5563;--d-muted:#6b7280;--d-faint:#9ca3af;--d-line:#eee;--d-track:#f3f0ea;--d-pri:#7a1f2b;--d-pri2:#5c1620;--d-pri3:#8e2a37;--d-onpri:#fff;--d-h:#7a1f2b;--d-acc:#b8862f;--d-accl:#e8c878;--d-hl:#fff8e6;--d-ok:#15803d;--d-bad:#b91c1c;--d-warn:#b45309;--d-tink:#fff;--d-tacc:#f5d77a;--d-tsoft:#f3e9e0;--d-foot:#faf7f2;--d-c2:#1f3a5f;--d-teal:#0f766e;--d-grey2:#d1d5db;--d-tbg:linear-gradient(135deg,#5c1620,#7a1f2b 60%,#8e2a37);--d-cardg:linear-gradient(160deg,#7a1f2b,#5c1620);--d-colg:linear-gradient(#8e2a37,#5c1620);--d-hf:"Segoe UI",system-ui,Arial,sans-serif;--d-bf:"Segoe UI",system-ui,Arial,sans-serif;--d-nf:"Segoe UI",system-ui,Arial,sans-serif;--d-hw:800;--d-wmop:1}
+:root{--d-bg:#fff;--d-panel:#faf7f2;--d-ink:#1f2328;--d-ink2:#4b5563;--d-muted:#6b7280;--d-faint:#9ca3af;--d-line:#eee;--d-track:#f3f0ea;--d-pri:#7a1f2b;--d-pri2:#5c1620;--d-pri3:#8e2a37;--d-onpri:#fff;--d-h:#7a1f2b;--d-acc:#b8862f;--d-accl:#e8c878;--d-hl:#fff8e6;--d-ok:#15803d;--d-bad:#b91c1c;--d-warn:#b45309;--d-tink:#fff;--d-tacc:#f5d77a;--d-tsoft:#f3e9e0;--d-foot:#faf7f2;--d-c2:#1f3a5f;--d-teal:#0f766e;--d-grey2:#d1d5db;--d-tbg:linear-gradient(135deg,#5c1620,#7a1f2b 60%,#8e2a37);--d-cardg:linear-gradient(160deg,#7a1f2b,#5c1620);--d-colg:linear-gradient(#8e2a37,#5c1620);--d-hf:"Segoe UI",system-ui,Arial,sans-serif;--d-vf:"Playfair Display",Georgia,serif;--d-bf:"Segoe UI",system-ui,Arial,sans-serif;--d-nf:"Segoe UI",system-ui,Arial,sans-serif;--d-hw:800;--d-wmop:1}
 .dk .slide{background:var(--d-bg);font-variant-numeric:lining-nums}
 .dk .bpd,.dk .bps span{color:rgba(255,255,255,.82)}
 .dk .s-title{background:var(--d-tbg)}
@@ -3778,6 +3824,13 @@ const DECK_TPL_CSS = `
 .dk[data-tt="minimal"] .s-title .tt-wm{opacity:.08;width:600px;top:90px}
 .dk[data-tt="minimal"] .s-title .tt-logo{height:78px}
 .dk .s-title .tt-sub,.dk .s-title .tt-meta{color:var(--d-tink)}
+.dk[data-tt="minimal"] .s-title .tt-k,.dk[data-tt="center"] .s-title .tt-k,.dk[data-tt="minimal"] .s-title .tt-q,.dk[data-tt="center"] .s-title .tt-q{color:var(--d-acc)}
+.dk[data-tt="center"] .s-title .tt-end{margin-left:auto;margin-right:auto}
+.dk[data-tt="panel"] .s-title>.tt-k,.dk[data-tt="panel"] .s-title>.tt-end{position:relative;z-index:2}
+.dk[data-tt="panel"] .s-title .tt-end{max-width:700px}
+.dk[data-tt="glow"] .s-title .tt-ev{background:linear-gradient(90deg,var(--d-pri),var(--d-acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.dk[data-tt="minimal"] .s-title .tt-ev{font-size:56px;letter-spacing:-1.5px}
+.dk[data-tt="minimal"] .s-title .tt-vis{max-width:980px}
 /* template gallery (Admin → Report templates) and the design picker */
 .dkpick{display:inline-block;margin-left:auto}.dkpick select{width:auto}
 .dkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:16px}
@@ -3885,7 +3938,7 @@ async function buildPptx(d, slides, tplId){
   if(!window.PptxGenJS) await new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"; s.onload=res; s.onerror=()=>rej(new Error("Could not load the PowerPoint tool. Check the internet and try again.")); document.head.appendChild(s); });
   const P = new PptxGenJS(); P.layout = "LAYOUT_WIDE"; P.author = d.r.submitted_by; P.company = "Maharani Wedding Collections Pvt Ltd"; P.title = "Accounts Department – Work Status & Financial Review";
   const TP = DECK_TEMPLATES[tplId] || deckTpl(), C = dkPptColors(TP);   // template colours shadow the house colours inside this function
-  const F = TP.ppt.bf, FH = TP.ppt.hf, W = 13.333, total = slides.length;
+  const F = TP.ppt.bf, FH = TP.ppt.hf, FV = TP.ppt.vf || FH, W = 13.333, total = slides.length, VT = visionText();
   const BG_C = TP.cg ? {data: dkBgPng(TP,"content")} : {color:C.bg}, BG_T = {data: dkBgPng(TP,"title")};
   const rs = v => (v<0?"-":"") + "Rs " + Math.abs(Math.round(v)).toLocaleString("en-IN");
   const head = (sl, t, sub, i) => {
@@ -3905,7 +3958,8 @@ async function buildPptx(d, slides, tplId){
     if(TP.head==="glow"){ box(0.6,1.32,(W-1.2)/2,0.05,C.maroon); box(0.6+(W-1.2)/2,1.32,(W-1.2)/2,0.05,C.gold); }
     box(0,7.1,W,0.4,C.foot);
     sl.addImage({data:(TP.dark?LOGO_W:LOGO_C).slice(5), x:0.6, y:7.16, w:1.2, h:1.2*174/640});
-    sl.addText("Accounts Department", {x:1.9,y:7.13,w:5,h:0.3,fontFace:F,fontSize:9,color:C.grey});
+    sl.addText("Accounts Department", {x:1.9,y:7.13,w:2.6,h:0.3,fontFace:F,fontSize:9,color:C.grey});
+    sl.addText(VT, {x:(W-4.6)/2,y:7.13,w:4.6,h:0.3,fontFace:FV,fontSize:10,italic:true,color:C.gold,align:"center"});
     sl.addText(`As of ${fmtD(d.r.as_of)}`, {x:W-3.6,y:7.13,w:3,h:0.3,fontFace:F,fontSize:9,color:C.grey,align:"right"});
   };
   const tile = (sl, x, y, w, h, val, lab, col) => { sl.addShape(P.ShapeType.roundRect, {x,y,w,h,fill:{color:C.cream},line:{color:C.line},rectRadius:0.12}); sl.addText(String(val), {x,y:y+0.12,w,h:h*0.55,fontFace:F,fontSize:String(val).length>9?20:30,bold:true,color:col||C.ink,align:"center"}); sl.addText(lab, {x,y:y+h*0.62,w,h:h*0.3,fontFace:F,fontSize:11,color:C.muted,align:"center"}); };
@@ -3938,16 +3992,20 @@ async function buildPptx(d, slides, tplId){
     { sl.background = BG_T;
       const ctr = TP.title==="center", L = TP.title==="minimal" ? 1.35 : TP.title==="frame" ? 1.25 : 1, al = ctr ? "center" : "left", X = ctr ? 1 : L, TW = ctr ? W-2 : 11, top = TP.title==="frame" ? 0.75 : 0.55;
       const bar = TP.title==="glow" ? C.maroon : TP.title==="minimal" || TP.title==="center" ? C.gold : C.goldL;
+      const kc = TP.title==="minimal" || TP.title==="center" ? C.gold : C.goldL, qc = TP.title==="glow" ? C.gold : kc;
       sl.addImage({data:(TP.tdark?LOGO_W:LOGO_C).slice(5), x:ctr?(W-4.2)/2:L, y:top, w:4.2, h:4.2*174/640});
       sl.addShape(P.ShapeType.rect, {x:ctr?(W-1.3)/2:L,y:top+1.2,w:TP.title==="glow"?2.2:1.3,h:TP.title==="minimal"?0.1:0.06,fill:{color:bar},line:{color:bar,width:0}});
       if(s.k==="title"){
-        sl.addText(VISION, {x:X,y:top+1.35,w:ctr?TW:TP.title==="minimal"?9:7.4,h:2.1,fontFace:FH,fontSize:TP.title==="minimal"?56:50,bold:true,color:C.tacc,valign:"top",align:al,fit:"shrink"});
-        sl.addText("Accounts Department · Work Status & Financial Review", {x:X,y:top+3.45,w:TW,h:0.5,fontFace:F,fontSize:20,color:C.tink,align:al});
-        sl.addText([{text:`As of ${fmtD(d.r.as_of)}${d.ms?" · Finance: "+mLabel(d.ms):""}`,options:{breakLine:true}},{text:`Presented by ${d.r.submitted_by}, ${desigOf(d.r, d.r.submitted_by)}`}], {x:X,y:top+4.25,w:TW,h:0.9,fontFace:F,fontSize:16,color:C.tsoft,align:al});
+        sl.addText("OUR VISION", {x:X,y:top+1.38,w:TW,h:0.32,fontFace:F,fontSize:12,bold:true,charSpacing:6,color:kc,align:al});
+        sl.addText([{text:"“",options:{color:qc}},{text:VT},{text:"”",options:{color:qc}}], {x:X,y:top+1.72,w:ctr?TW:TP.title==="minimal"?9:7.4,h:1.85,fontFace:FV,fontSize:TP.title==="minimal"?52:44,bold:true,color:C.tacc,valign:"top",align:al,fit:"shrink",lineSpacingMultiple:0.95});
+        sl.addText("Accounts Department · Work Status & Financial Review", {x:X,y:top+3.62,w:TW,h:0.5,fontFace:F,fontSize:20,color:C.tink,align:al});
+        sl.addText([{text:`As of ${fmtD(d.r.as_of)}${d.ms?" · Finance: "+mLabel(d.ms):""}`,options:{breakLine:true}},{text:`Presented by ${d.r.submitted_by}, ${desigOf(d.r, d.r.submitted_by)}`}], {x:X,y:top+4.3,w:TW,h:0.9,fontFace:F,fontSize:16,color:C.tsoft,align:al});
       } else {
         sl.addText("Thank you", {x:X,y:top+1.35,w:TW,h:1.1,fontFace:FH,fontSize:54,bold:true,color:C.tink,align:al});
-        sl.addText(VISION, {x:X,y:top+2.45,w:TW,h:0.6,fontFace:FH,fontSize:24,bold:true,color:C.tacc,align:al});
-        sl.addText("Questions & discussion", {x:X,y:top+3.1,w:TW,h:0.5,fontFace:F,fontSize:18,color:C.tsoft,align:al});
+        sl.addText("Questions & discussion", {x:X,y:top+2.45,w:TW,h:0.5,fontFace:F,fontSize:20,color:C.tsoft,align:al});
+        sl.addText("OUR VISION", {x:X,y:top+3.25,w:TW,h:0.32,fontFace:F,fontSize:12,bold:true,charSpacing:6,color:kc,align:al});
+        sl.addText([{text:"“",options:{color:qc}},{text:VT},{text:"”",options:{color:qc}}], {x:X,y:top+3.58,w:TW,h:1.05,fontFace:FV,fontSize:34,bold:true,color:C.tacc,valign:"top",align:al,fit:"shrink"});
+        sl.addText(`Accounts Department · ${fmtD(d.r.as_of)}`, {x:X,y:top+4.75,w:TW,h:0.4,fontFace:F,fontSize:14,color:C.tsoft,align:al});
       }
       break; }
     case "summary": { head(sl,"Executive summary","Key messages",i);
@@ -4021,13 +4079,18 @@ async function buildPptx(d, slides, tplId){
       const labels = d.kras.map(k=>`${k.no}. ${k.name}`);
       sl.addChart(P.ChartType.bar, Object.keys(STC).map(st=>({name:st,labels,values:d.kras.map(k=>k.s.c[st]||0)})), {x:0.6,y:1.6,w:W-1.2,h:5.35,barDir:"bar",barGrouping:"stacked",chartColors:Object.values(STC),showLegend:true,legendPos:"b",catAxisOrientation:"maxMin",catAxisLabelFontSize:12,valGridLine:{style:"none"}});
       break; }
-    case "okr": { const O = d.okr; head(sl,"Vision, OKRs & KRAs",`Vision: ${VISION}`,i);
+    case "okr": { const O = d.okr; head(sl,"Vision, OKRs & KRAs","Vision → Objectives → Key Result Areas → KPIs",i);
+      const nK = O.reduce((a,o)=>a+o.kras.length,0), nP = d.S ? d.S.total : 0;
+      sl.addShape(P.ShapeType.rect,{x:0.6,y:1.55,w:W-1.2,h:0.58,fill:{color:C.hl},line:{color:C.hl,width:0}}); sl.addShape(P.ShapeType.rect,{x:0.6,y:1.55,w:0.08,h:0.58,fill:{color:C.gold},line:{color:C.gold,width:0}});
+      sl.addText("OUR VISION",{x:0.85,y:1.55,w:1.6,h:0.58,fontFace:F,fontSize:10,bold:true,charSpacing:3,color:C.gold,valign:"middle"});
+      sl.addText(`“${VT}”`,{x:2.45,y:1.55,w:6.9,h:0.58,fontFace:FV,fontSize:20,bold:true,italic:true,color:C.maroon,valign:"middle",fit:"shrink"});
+      sl.addText(`${O.length} objectives · ${nK} KRAs${nP?` · ${nP} KPIs`:""}`,{x:9.3,y:1.55,w:3.3,h:0.58,fontFace:F,fontSize:11,bold:true,color:C.muted,align:"right",valign:"middle"});
       const cw = (W-1.2-0.15*(O.length-1))/O.length;
       O.forEach((o,k)=>{ const x = 0.6+k*(cw+0.15);
-        sl.addShape(P.ShapeType.rect,{x,y:1.6,w:cw,h:5.25,fill:{color:C.cream},line:{color:C.cream}}); sl.addShape(P.ShapeType.rect,{x,y:1.6,w:cw,h:0.07,fill:{color:C.maroon},line:{color:C.maroon}});
-        sl.addText(`${o.id}  ${o.title}`,{x:x+0.1,y:1.72,w:cw-0.2,h:0.7,fontFace:F,fontSize:13,bold:true,color:C.maroon,valign:"top",fit:"shrink"});
-        sl.addText((o.krs||[]).slice(0,4).map(t=>({text:t,options:{bullet:true,breakLine:true}})),{x:x+0.1,y:2.45,w:cw-0.2,h:2.6,fontFace:F,fontSize:9,color:C.ink,valign:"top",paraSpaceAfter:3,fit:"shrink"});
-        sl.addText(o.kras.map(q=>({text:`KRA ${q.no} ${q.name} · ${q.weight}%${q.score!=null?` · ${r1(q.score)}/100`:""}`,options:{breakLine:true}})),{x:x+0.1,y:5.1,w:cw-0.2,h:1.65,fontFace:F,fontSize:9.5,bold:true,color:C.ink,valign:"top",paraSpaceAfter:3,fit:"shrink"}); });
+        sl.addShape(P.ShapeType.rect,{x,y:2.25,w:cw,h:4.65,fill:{color:C.cream},line:{color:C.cream}}); sl.addShape(P.ShapeType.rect,{x,y:2.25,w:cw,h:0.07,fill:{color:C.maroon},line:{color:C.maroon}});
+        sl.addText(`${o.id}  ${o.title}`,{x:x+0.1,y:2.37,w:cw-0.2,h:0.66,fontFace:F,fontSize:13,bold:true,color:C.maroon,valign:"top",fit:"shrink"});
+        sl.addText((o.krs||[]).slice(0,4).map(t=>({text:t,options:{bullet:true,breakLine:true}})),{x:x+0.1,y:3.05,w:cw-0.2,h:2.15,fontFace:F,fontSize:9,color:C.ink,valign:"top",paraSpaceAfter:3,fit:"shrink"});
+        sl.addText(o.kras.map(q=>({text:`KRA ${q.no} ${q.name} · ${q.weight}%${q.score!=null?` · ${r1(q.score)}/100`:""}`,options:{breakLine:true}})),{x:x+0.1,y:5.25,w:cw-0.2,h:1.6,fontFace:F,fontSize:9.5,bold:true,color:C.ink,valign:"top",paraSpaceAfter:3,fit:"shrink"}); });
       break; }
     case "kraw": { const sc = d.sc, [gN] = gradeOf(sc.total); head(sl,"Key Result Areas & weightage",`${sc.groups.length} KRAs · total 100%`,i);
       const th = (t,a) => ({text:t,options:{bold:true,color:C.onpri,fill:{color:C.maroon},align:a||"left"}});
@@ -4364,7 +4427,7 @@ if("serviceWorker" in navigator && location.protocol==="https:") navigator.servi
 </script>
 <script>
 (function(){
-  var APP_VERSION = "2026.12.23-2", BASE = "", KEY = "mwcUpdLater";
+  var APP_VERSION = "2026.12.23-3", BASE = "", KEY = "mwcUpdLater";
   function show(info){
     if(document.getElementById("updPop")) return;
     var notes = (info.notes||[]).slice(0,5).map(function(x){ return "<li>"+String(x).replace(/[<>&]/g,"")+"</li>"; }).join("");
