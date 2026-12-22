@@ -141,6 +141,7 @@ table.ptab{width:100%;border-collapse:collapse;font-size:14px}table.ptab th,tabl
 .dact{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.dact .btn.sm{padding:4px 8px;font-size:12px}
 .dm.on-Done{background:#15803d;color:#fff;border-color:#15803d}.dm.on-Notdone{background:#b91c1c;color:#fff;border-color:#b91c1c}.dm.on-Notapplicable{background:#6b7280;color:#fff;border-color:#6b7280}
 @media(max-width:640px){.drow{flex-direction:column}.dact{justify-content:flex-start}}
+.okrg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}.okrc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;border-top:4px solid #7a1f2b}.okrh{font-size:15px;margin-bottom:4px}.okrc ul{margin:4px 0 8px 16px;padding:0}.okrk{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0;border-top:1px dashed var(--line)}
 </style>
 </head>
 <body>
@@ -247,6 +248,20 @@ function scoreCard(kpis, kw){
   const total = groups.reduce((a,g)=>a+g.marks,0), kraSum = r2(groups.reduce((a,g)=>a+g.W,0));
   return {groups, total, kraSum, ok: kraSum===100 && groups.every(g=>g.wSum===100)};
 }
+// Vision -> OKR -> KRA -> KPI (Martin's method, 22 Dec 2026)
+function okrTree(okrs, kras, kpis, kw){
+  if(!okrs || !okrs.length) return [];
+  const sc = kw && Object.keys(kw).length ? scoreCard(kpis, kw) : null;
+  return okrs.map(o=>({...o, kras: (kras||[]).filter(k=>k.okr===o.id).map(k=>{ const g = sc && sc.groups.find(x=>x.no===k.no), items = kpis.filter(x=>x.kra_no===k.no);
+    return {...k, n: items.length, score: g ? g.score : null, st: stats(items)}; })}));
+}
+function okrHtml(okrs, kras, kpis, kw){
+  const T = okrTree(okrs, kras, kpis, kw); if(!T.length) return "";
+  return `<div class="card"><h2>OKRs: what we must achieve</h2><div class="small muted" style="margin-bottom:8px">Vision: <b>${esc(VISION)}</b> → Objectives (OKR) → Key Responsibility Areas (KRA) → KPIs (staff duties).</div>
+    <div class="okrg">${T.map(o=>`<div class="okrc"><div class="okrh"><b>${esc(o.id)}</b> ${esc(o.title)}</div>
+      <ul class="small">${(o.krs||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+      ${o.kras.map(k=>`<div class="okrk"><span>KRA ${k.no} · ${esc(k.name)}${k.own?' <span class="muted">(managers\' own work)</span>':""}</span><span class="muted">${k.n} KPIs · ${k.weight}%${k.score!=null?` · score <b>${r1(k.score)}</b>`:""}</span></div>`).join("")}</div>`).join("")}</div></div>`;
+}
 function scoreHtml(kpis, kw, editable){
   const S = scoreCard(kpis, kw), [gName, gCol] = gradeOf(S.total);
   const noPct = S.groups.reduce((a,g)=>a+g.noPct,0);
@@ -299,6 +314,7 @@ let DUT = null, DUT_DATE = null, dutFreq = "Daily", dutWho = "all";
 const DFREQ = ["Daily","Weekly","Monthly","Quarterly","Yearly","As needed"];
 /* KPI owners: Martin / Jishnu (HOD) ticks mean they monitor / supervise, not that they are responsible */
 function kpiOwn(k, staffL){ const L = staffL || (board && board.staff) || [], hod = new Set(L.filter(s=>s.is_hod).map(s=>s.name)), a = k.assignees||[];
+  if(k.own) return {resp: a.slice(), sup: []};
   return {resp: a.filter(n=>!hod.has(n)), sup: a.filter(n=>hod.has(n))}; }
 function ownTxt(k, staffL){ const o = kpiOwn(k, staffL); return [o.resp.length?o.resp.join(", "):(o.sup.length?"No staff owner":""), o.sup.length?"supervised by "+o.sup.map(n=>n.split(" ")[0]).join(", "):""].filter(Boolean).join(" · "); }
 function dutDue(x, day){
@@ -949,6 +965,7 @@ function hodDash(t){
     ${byKra(board.kpis).map(g=>{const s=stats(g.items);return `<tr><td><b>${g.no}. ${esc(g.name)}</b><div class="small muted">${esc(KRA_RESULT[g.no]||"")}</div></td><td>${s.total}</td><td>${stackBar(s.c,s.total)}</td><td>${s.health}%</td><td>${s.avg??"–"}${s.avg!=null?"%":""}</td></tr>`}).join("")}
     </table><div class="small muted" style="margin-top:8px">${STATUSES.map(s=>`<span class="dot" style="background:${ST_COLOR[s]}"></span>${s}`).join(" &nbsp; ")}</div></div>
     ${board.kra_weights?scoreHtml(board.kpis, board.kra_weights, true):""}
+    ${okrHtml(board.okrs, board.kras, board.kpis, board.kra_weights)}
     <div class="card"><h2>Needs attention</h2>${attention.length?`<table><tr><th>KPI</th><th>Work</th><th>Owner</th><th>Status</th><th>Remarks</th></tr>${attention.map(k=>`<tr><td>${esc(k.id)}</td><td>${esc(k.kpi)}</td><td>${esc(ownTxt(k))}</td><td>${pill(k.status)}</td><td>${esc(k.note||"")}</td></tr>`).join("")}</table>`:'<div class="muted">No delayed or on-hold KPIs.</div>'}</div>`;
   wireScore(t);
 }
@@ -1938,11 +1955,11 @@ async function livePptReport(asOf, finMonth, note, pFrom, pTo){
   let dstat = null; try{ const R = await A("duty_staff_stats",{p_from: pFrom || monthStart(asOf), p_to: pTo || asOf}); if(R && !R.error && R.staff && R.staff.length) dstat = {from:R.from, to:R.to, staff:R.staff}; }catch(e){ dstat = null; }
   const tb = await tbReport(asOf);
   return {as_of: asOf, submitted_by: session.name, hod_note: note, fin_month: finMonth || null, perf, pay, dstat, tb,
-    snapshot:{kpis: b.kpis, kra_weights: b.kra_weights||null, staff: b.staff, today: b.updates.map(u=>({staff:u.staff, kpi_id:u.kpi_id, status:u.status, pct:u.pct, note:u.note, at:u.created_at})), finance: fin}};
+    snapshot:{kpis: b.kpis, kra_weights: b.kra_weights||null, okrs: b.okrs||null, kra_defs: b.kras||null, staff: b.staff, today: b.updates.map(u=>({staff:u.staff, kpi_id:u.kpi_id, status:u.status, pct:u.pct, note:u.note, at:u.created_at})), finance: fin}};
 }
 const VISION = "Accurate Today, Stronger Tomorrow.";
 const SLIDE_NAMES = {title:"Title",summary:"Executive summary",achieve:"Our achievements",weak:"Weak points",best:"Best performer",fin:"Financial performance",pl:"Profit & Loss",exp:"Indirect expenses by group",movers:"Where the money goes",budget:"Budget vs actual",srtrend:"Month-wise sales & margin",division:"Division-wise sales & margin",stock:"Stock position",sales:"Sales analysis",trend:"6-month trend",kra:"KRA progress",attention:"Needs management attention",team:"Team & responsibilities",next:"Next steps",end:"Thank you",custom:"Custom slide"};
-SLIDE_NAMES.tb = "Finance review (trial balance)"; SLIDE_NAMES.cred = "Creditors: who moved";
+SLIDE_NAMES.okr = "Vision, OKRs & KRAs"; SLIDE_NAMES.tb = "Finance review (trial balance)"; SLIDE_NAMES.cred = "Creditors: who moved";
 for(let q=1;q<=15;q++) SLIDE_NAMES["kraw"+q] = `KRA ${q}: KPIs & weightage`;
 SLIDE_NAMES.kraw = "KRAs & weightage"; SLIDE_NAMES.pay = "Payment accuracy"; SLIDE_NAMES.duties = "Duties & special tasks";
 let PPT_R = null, PPT_DECK = null, PPT_SELI = 0, PPT_FROM = null, PPT_TO = null;
@@ -2048,6 +2065,7 @@ function deckData(r){
   const d = {r, kpis, staff, today, S, kras: byKra(kpis).map(g=>({no:g.no, name:g.name, s:stats(g.items), items:g.items})),
     attention: kpis.filter(k=>["Delayed","On hold"].includes(k.status)), pending: kpis.filter(k=>k.status==="Not started")};
   if(snap.kra_weights && Object.keys(snap.kra_weights).length){ d.kw = snap.kra_weights; d.sc = scoreCard(kpis, d.kw); }
+  if(snap.okrs && snap.okrs.length) d.okr = okrTree(snap.okrs, snap.kra_defs, kpis, d.kw);
   if(fin){
     const ms = r.fin_month || reportMonth(fin, r.as_of); d.ms = ms;
     d.srm = srMonths(fin, ms, 8); d.dv = srDivision(fin, ms);
@@ -2149,6 +2167,7 @@ const STC = {"Completed":C.ok,"On track":C.track,"In progress":C.prog,"Delayed":
 function deckSlides(d){
   const S = [], r = d.r, asOf = fmtD(r.as_of);
   S.push({k:"title"});
+  if(d.okr && d.okr.length) S.push({k:"okr"});
   if(d.sc){ S.push({k:"kraw"}); d.sc.groups.forEach(g=>S.push({k:"kraw"+g.no})); }
   S.push({k:"summary"});
   if(d.perf){ S.push({k:"achieve"}); S.push({k:"weak"}); if(d.rank && d.rank.length) S.push({k:"best"}); }
@@ -2211,6 +2230,7 @@ function takeaway(d, s){
   const k = s.k;
   if(/^kraw\d+$/.test(k)){ const g = d.sc && d.sc.groups.find(x=>"kraw"+x.no===k); if(!g) return null; return `${g.name} scores ${r1(g.score)} / 100, earning ${r1(g.marks)} of ${g.W} marks`; }
   switch(k){
+  case "okr": { if(!d.okr) return null; const nk = d.okr.reduce((a,o)=>a+o.kras.length,0), np = d.okr.reduce((a,o)=>a+o.kras.reduce((b,k)=>b+k.n,0),0); return `${d.okr.length} objectives, delivered through ${nk} KRAs and ${np} KPIs`; }
   case "kraw": { if(!d.sc) return null; const [gN] = gradeOf(d.sc.total), e = kraExt(d); return `Overall score ${r1(d.sc.total)} / 100 (${gN})` + (e?`: strongest in ${e.best.name}, weakest in ${e.worst.name}`:""); }
   case "summary": return d.pl && d.pl.sales ? `${mLabel(d.ms)}: sales ${crs(d.pl.sales)}, gross profit ${pc(d.pl.gpPct)}, net profit ${pc(d.pl.npPct)}` : `${d.S.c["Completed"]+d.S.c["On track"]} of ${d.S.total} KPIs completed or on track`;
   case "fin": return d.pl ? `Out of every ₹100 of sales, ₹${Math.round(d.pl.gpPct)} is gross profit and ₹${Math.round(d.pl.npPct)} is net profit` : null;
@@ -2304,6 +2324,10 @@ function slideBody(d, s, i, total, head){
       <div class="gloss"><b>Sell-through</b> = share of stock sold in the period. <b>Days of cover</b> = how many days the current stock will last at this sales rate. Red = more than 90 days (slow moving) · Green = under 30 days (fast moving).</div></div>${sFoot(d)}</div>`; }
   case "kra": return `<div class="slide">${head("KRA progress","7 key result areas")}<div class="pad">${d.kras.map(k=>`<div class="hb"><div class="hbl"><b>${k.no}.</b> ${esc(k.name)}</div><div class="hbt stk2">${["Completed","On track","In progress","On hold","Delayed","Not started"].map(x=>k.s.c[x]?`<i style="width:${k.s.c[x]*100/k.s.total}%;background:#${STC[x]}"></i>`:"").join("")}</div><div class="hbv">${k.s.c["Completed"]+k.s.c["On track"]}/${k.s.total} <span class="mut">on track</span></div></div>`).join("")}
     <div class="leg">${Object.entries(STC).map(([k,v])=>`<span><i style="background:#${v}"></i>${k}</span>`).join("")}</div></div>${sFoot(d)}</div>`;
+  case "okr": { const O = d.okr;
+    return `<div class="slide">${head("Vision, OKRs & KRAs", `Vision: ${VISION}`)}<div class="okrs">${O.map(o=>`<div class="ob"><div class="obh"><span>${esc(o.id)}</span>${esc(o.title)}</div>
+      <ul>${(o.krs||[]).slice(0,4).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+      <div class="obk">${o.kras.map(k=>`<div><b>KRA ${k.no}</b> ${esc(k.name)} <span>${k.weight}%${k.score!=null?` · ${r1(k.score)}/100`:""}</span></div>`).join("")}</div></div>`).join("")}</div>${sFoot(d)}</div>`; }
   case "kraw": { const sc = d.sc, [gN, gC] = gradeOf(sc.total), mx = Math.max(...sc.groups.map(g=>g.W),1);
     return `<div class="slide">${head("Key Result Areas & weightage", `${sc.groups.length} KRAs · total 100%`)}<div class="pad"><table class="st kw" style="font-size:17px"><tr><td><b>#</b></td><td><b>Key Result Area</b></td><td class="r"><b>KPIs</b></td><td style="width:30%"><b>Weightage</b></td><td class="r"><b>Score</b></td></tr>
       ${sc.groups.map(g=>`<tr><td><b>${g.no}</b></td><td>${esc(g.name)}</td><td class="r">${g.items.length}</td><td><div class="hbt" style="display:inline-block;width:70%;vertical-align:middle"><i style="width:${g.W*100/mx}%;background:#7a1f2b"></i></div> <b>${g.W}%</b></td><td class="r">${r1(g.marks)} <span class="mut">/ ${g.W}</span></td></tr>`).join("")}
@@ -2427,6 +2451,7 @@ const DECK_CSS = `
 .gapbox{margin:14px 0 0;padding:12px 16px;background:#fff8e6;border-left:6px solid #b8862f;border-radius:8px;font-size:18px}
 .abar{display:inline-block;width:90px;height:10px;background:#eee;border-radius:99px;vertical-align:middle;margin-right:8px;overflow:hidden}.abar i{display:block;height:100%;background:#15803d}
 .tbs td{padding:3px 8px!important;font-size:13.5px}.tbk li{font-size:15px!important;padding:5px 0!important;line-height:1.35}.tbx{padding-top:14px!important}.tbx>div{padding:10px 16px!important}.tbx .v{font-size:32px!important}
+.okrs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:22px 60px 0}.ob{background:#faf7f2;border-radius:12px;border-top:5px solid #7a1f2b;padding:12px 14px;display:flex;flex-direction:column}.obh{font-size:17px;font-weight:800;color:#7a1f2b;line-height:1.25;min-height:46px}.obh span{display:inline-block;background:#7a1f2b;color:#fff;border-radius:6px;padding:1px 7px;margin-right:6px;font-size:14px}.ob ul{margin:8px 0;padding-left:16px;font-size:12.5px;line-height:1.35;color:#374151;flex:1}.ob li{margin-bottom:4px}.obk{border-top:1px solid #e5e7eb;padding-top:6px;font-size:13px}.obk div{margin:3px 0}.obk span{color:#6b7280;white-space:nowrap}
 .gloss{font-size:14px;color:#6b7280;margin-top:10px;line-height:1.4}
 .dk-bar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:201;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:10px;opacity:.15;transition:opacity .2s}.dk-bar:hover{opacity:1}
 .dk-bar button{background:#fff;border:0;border-radius:7px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
@@ -2581,6 +2606,14 @@ async function buildPptx(d, slides){
     case "kra": { head(sl,"KRA progress","7 key result areas",i);
       const labels = d.kras.map(k=>`${k.no}. ${k.name}`);
       sl.addChart(P.ChartType.bar, Object.keys(STC).map(st=>({name:st,labels,values:d.kras.map(k=>k.s.c[st]||0)})), {x:0.6,y:1.6,w:W-1.2,h:5.35,barDir:"bar",barGrouping:"stacked",chartColors:Object.values(STC),showLegend:true,legendPos:"b",catAxisOrientation:"maxMin",catAxisLabelFontSize:12,valGridLine:{style:"none"}});
+      break; }
+    case "okr": { const O = d.okr; head(sl,"Vision, OKRs & KRAs",`Vision: ${VISION}`,i);
+      const cw = (W-1.2-0.15*(O.length-1))/O.length;
+      O.forEach((o,k)=>{ const x = 0.6+k*(cw+0.15);
+        sl.addShape(P.ShapeType.rect,{x,y:1.6,w:cw,h:5.25,fill:{color:C.cream},line:{color:C.cream}}); sl.addShape(P.ShapeType.rect,{x,y:1.6,w:cw,h:0.07,fill:{color:C.maroon},line:{color:C.maroon}});
+        sl.addText(`${o.id}  ${o.title}`,{x:x+0.1,y:1.72,w:cw-0.2,h:0.7,fontFace:F,fontSize:13,bold:true,color:C.maroon,valign:"top",fit:"shrink"});
+        sl.addText((o.krs||[]).slice(0,4).map(t=>({text:t,options:{bullet:true,breakLine:true}})),{x:x+0.1,y:2.45,w:cw-0.2,h:2.6,fontFace:F,fontSize:9,color:C.ink,valign:"top",paraSpaceAfter:3,fit:"shrink"});
+        sl.addText(o.kras.map(q=>({text:`KRA ${q.no} ${q.name} · ${q.weight}%${q.score!=null?` · ${r1(q.score)}/100`:""}`,options:{breakLine:true}})),{x:x+0.1,y:5.1,w:cw-0.2,h:1.65,fontFace:F,fontSize:9.5,bold:true,color:C.ink,valign:"top",paraSpaceAfter:3,fit:"shrink"}); });
       break; }
     case "kraw": { const sc = d.sc, [gN] = gradeOf(sc.total); head(sl,"Key Result Areas & weightage",`${sc.groups.length} KRAs · total 100%`,i);
       const th = (t,a) => ({text:t,options:{bold:true,color:"FFFFFF",fill:{color:C.maroon},align:a||"left"}});
@@ -2792,7 +2825,7 @@ if("serviceWorker" in navigator && location.protocol==="https:") navigator.servi
 </script>
 <script>
 (function(){
-  var APP_VERSION = "2026.12.22-9", BASE = "", KEY = "mwcUpdLater";
+  var APP_VERSION = "2026.12.22-10", BASE = "", KEY = "mwcUpdLater";
   function show(info){
     if(document.getElementById("updPop")) return;
     var notes = (info.notes||[]).slice(0,5).map(function(x){ return "<li>"+String(x).replace(/[<>&]/g,"")+"</li>"; }).join("");
