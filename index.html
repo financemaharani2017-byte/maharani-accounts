@@ -242,6 +242,78 @@ body[data-theme=midnight] img[src^="data:image/png"]{filter:none}
 .switch span:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .switch input:checked+span{background:var(--maroon)} .switch input:checked+span:before{transform:translateX(20px)}
 .front-sec{margin-bottom:16px}
+/* ==== DASH ==== */
+.dz-rw{position:relative;flex:none}.dz-rw svg{display:block}.dz-rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.05}
+.dz-rc small{font-size:10px;color:var(--muted)}.dz-rc b{font-size:17px}
+.dz-arc{animation:dzArc 1.4s cubic-bezier(.2,.8,.2,1) both}@keyframes dzArc{from{stroke-dashoffset:var(--c)}}
+.dz-bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}.dz-bar.thin{height:5px;margin:4px 0 0}
+.dz-bar>i{display:block;height:100%;width:var(--w);border-radius:inherit;position:relative;overflow:hidden;background:var(--grad,linear-gradient(90deg,var(--accent-2,var(--gold)),var(--accent,var(--maroon))));animation:dzGrow 1.3s cubic-bezier(.2,.8,.2,1) both}
+.dz-bar>i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.55) 50%,transparent 80%);transform:translateX(-100%);animation:dzShine 2.8s ease-in-out 1.3s infinite}
+@keyframes dzGrow{from{width:0}}@keyframes dzShine{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.dz-arc,.dz-bar>i,.dz-bar>i::after{animation:none}}
+.dz-hero{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:900px){.dz-hero{grid-template-columns:1fr}}
+.dz-gauge{display:flex;gap:18px;align-items:center;padding:18px;border-radius:16px;color:#fff;background:var(--grad,linear-gradient(135deg,var(--maroon-d),var(--maroon)));box-shadow:0 10px 30px -12px rgba(0,0,0,.35)}
+.dz-gauge .dz-rw circle:first-of-type{stroke:rgba(255,255,255,.22)}.dz-gauge .dz-gv{font-size:38px;font-weight:800;letter-spacing:-1px}.dz-gauge .dz-gl{font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.6px}
+.dz-geb{font-size:12px;text-transform:uppercase;letter-spacing:.8px;opacity:.85}.dz-grade{font-size:26px;font-weight:800;margin:2px 0 6px;color:#fff!important;text-shadow:0 1px 0 rgba(0,0,0,.15)}.dz-gsub{font-size:12px;opacity:.92;margin-top:4px}.dz-gsub b{color:#fff!important}
+.dz-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.dz-tile{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.dz-tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tc)}.dz-tile:hover{transform:translateY(-2px);box-shadow:0 8px 20px -12px rgba(0,0,0,.3)}
+.dz-ti{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:800;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);flex:none}
+.dz-tv{font-size:24px;font-weight:800;line-height:1.1}.dz-tl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}.dz-ts{font-size:11px;color:var(--muted)}
+.dz-h{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}.dz-h h2{margin:0}
+.dz-okrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:8px 0 14px}.dz-okrp{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.dz-okrt{flex:1;min-width:0;font-size:13px}.dz-oid.sm{min-width:26px;height:18px;font-size:11px;padding:0 5px;border-radius:6px}
+.dz-okr{margin-top:14px}.dz-okrh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0 8px;border-bottom:1px dashed var(--line);margin-bottom:10px}
+.dz-oid{display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;font-weight:800;font-size:13px;color:#fff;background:var(--grad,linear-gradient(135deg,var(--accent,var(--maroon)),var(--accent-2,var(--gold))))}
+.dz-kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.dz-kra{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card);position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.dz-kra::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--grad,linear-gradient(90deg,var(--accent,var(--maroon)),var(--accent-2,var(--gold))))}
+.dz-kra:hover{transform:translateY(-2px);box-shadow:0 12px 24px -14px rgba(0,0,0,.35)}
+.dz-ktop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dz-kno{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--accent,var(--maroon));background:color-mix(in srgb,var(--accent,var(--maroon)) 10%,transparent);padding:3px 8px;border-radius:99px}
+.dz-w{font-size:12px;font-weight:800;color:#fff;padding:3px 10px;border-radius:99px;background:var(--grad,linear-gradient(90deg,var(--accent,var(--maroon)),var(--accent-2,var(--gold))));white-space:nowrap;box-shadow:0 3px 8px -4px rgba(0,0,0,.4)}
+.dz-kname{font-weight:700;font-size:16px;margin:8px 0 2px}.dz-kres{font-size:12px;color:var(--muted);min-height:16px}
+.dz-own{font-size:11px;font-weight:600;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:1px 7px}
+.dz-kmid{display:flex;gap:12px;align-items:center;margin:10px 0 6px}.dz-kfig{flex:1;min-width:0}
+.dz-marks b{font-size:24px;font-weight:800;color:var(--accent,var(--maroon))}.dz-marks span{color:var(--muted);font-size:13px}.dz-ksub{font-size:12px;color:var(--muted)}
+.dz-kstats{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin:6px 0 8px}.dz-kstats b{color:var(--ink)}
+/* OKR · KRA · KPI sheet */
+.ks-vis{display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:12px;color:#fff;background:var(--grad,linear-gradient(135deg,var(--maroon-d),var(--maroon)));margin-bottom:12px}
+.ks-vis span{font-size:11px;text-transform:uppercase;letter-spacing:.8px;opacity:.85}.ks-vis b{font-size:18px}
+.ks-okr{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px;background:var(--card);break-inside:avoid-page}
+.ks-oh{display:flex;gap:10px;align-items:center}.ks-oh h3{margin:0;font-size:17px}
+.ks-krs{margin:6px 0 4px 18px;padding:0;font-size:13px;color:var(--muted)}
+.ks-kra{margin-top:12px}.ks-kh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.ks-sc{font-size:12px;color:var(--muted);margin-left:auto}
+.ks-tw{overflow:auto}.ks-t{width:100%;border-collapse:collapse;font-size:13px}.ks-t th{text-align:left;background:var(--bg);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.3px;padding:6px 8px;border-bottom:2px solid var(--line)}
+.ks-t td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}.ks-id{font-weight:800;color:var(--accent,var(--maroon));white-space:nowrap}.ks-p{min-width:80px}
+.ks-du td{border-bottom:1px solid var(--line);padding-top:0;background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.ks-dc{display:inline-block;font-size:12px;padding:2px 8px;margin:2px 3px 2px 0;border-radius:99px;border:1px solid var(--line);background:var(--card)}.ks-dc i{color:var(--muted);font-style:normal;font-size:11px}
+.ks-more{display:inline}.ks-more>summary{display:inline;cursor:pointer;color:var(--accent,var(--maroon));font-weight:600}.ks-more[open]>summary{display:block}
+.ks-dc.ok{border-color:var(--s-done);color:var(--s-done)}.ks-dc.no{border-color:var(--s-delay);color:var(--s-delay)}
+.ae-kh td{background:var(--bg);color:var(--accent,var(--maroon));font-weight:700}.ae-chg{background:#fff6d6!important}
+.ae-okrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}.ae-okr{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.ae-kra{width:100%}.ae-kra input:not([type=checkbox]),.ae-kra select{width:100%}
+/* staff KPI block */
+.sk-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.sk-seg{display:inline-flex;margin-left:auto;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px}
+.sk-seg button{border:0;background:transparent;padding:6px 14px;border-radius:99px;cursor:pointer;color:var(--muted);font-weight:600}
+.sk-seg button.on{background:var(--grad,linear-gradient(90deg,var(--accent,var(--maroon)),var(--accent-2,var(--gold))));color:#fff;box-shadow:0 3px 10px -5px rgba(0,0,0,.4)}
+.sk-sum{display:flex;gap:16px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);margin-bottom:6px}.sk-sumt{flex:1}
+.sk-okr{display:flex;gap:10px;align-items:center;margin:18px 0 6px;font-size:16px}
+.sk-kra{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 8px}
+.sk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}@media(max-width:640px){.sk-grid{grid-template-columns:1fr}}
+.skc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);border-left:4px solid var(--accent,var(--maroon))}
+.skc-h{display:flex;gap:10px;align-items:flex-start}.skc-id{font-weight:800;color:var(--accent,var(--maroon));min-width:30px}.skc-p{font-size:13px!important}
+.skc-tm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;font-size:13px}.skc-tm>div{background:var(--bg);border-radius:8px;padding:6px 8px}.skc-tm span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+@media(max-width:640px){.skc-tm{grid-template-columns:1fr}}
+.skc-src{color:var(--muted)}.skc-du,.skc-up{margin-top:8px}.skc-du>summary,.skc-up>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent,var(--maroon));padding:4px 0}
+.skc-up .kpi{margin:6px 0 0}
+.skd{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border:1px solid var(--line);border-radius:10px;margin:5px 0;background:var(--card)}
+.skd.done{background:color-mix(in srgb,var(--s-done) 8%,var(--card));border-color:color-mix(in srgb,var(--s-done) 35%,var(--line))}.skd.no{border-color:color-mix(in srgb,var(--s-delay) 45%,var(--line))}.skd.na{opacity:.65}.skd.od{border-color:var(--s-delay)}
+.skd-tk{width:26px;height:26px;flex:none;border-radius:8px;border:2px solid var(--muted);background:var(--card);cursor:pointer;font-weight:800;color:#fff;display:grid;place-items:center;padding:0;transition:transform .1s}
+.skd-tk:active{transform:scale(.9)}.skd.done .skd-tk{background:var(--s-done);border-color:var(--s-done)}
+.skd-m{flex:1;min-width:0;font-size:14px}.skd-a{display:flex;gap:4px}.skd-a .btn.sm{padding:2px 7px;font-size:12px}.skd-b.on{background:var(--muted);color:#fff}
+@media print{.dz-bar>i,.dz-w,.dz-oid,.ks-vis,.ks-dc,.pill{-webkit-print-color-adjust:exact;print-color-adjust:exact}.ks-okr{border:0;padding:0}}
 </style>
 </head>
 <body>
@@ -318,8 +390,8 @@ async function goWeekly(btn){
 function stats(kpis){
   const c = Object.fromEntries(STATUSES.map(s=>[s,0]));
   kpis.forEach(k=>c[k.status]=(c[k.status]||0)+1);
-  const withPct = kpis.filter(k=>k.pct!=null);
-  const avg = withPct.length ? Math.round(withPct.reduce((a,k)=>a+k.pct,0)/withPct.length) : null;
+  const withPct = kpis.filter(k=>kpiPct(k)!=null);
+  const avg = withPct.length ? Math.round(withPct.reduce((a,k)=>a+kpiPct(k),0)/withPct.length) : null;
   const healthy = c["Completed"]+c["On track"];
   return {c, total:kpis.length, avg, health: kpis.length? Math.round(healthy*100/kpis.length):0};
 }
@@ -334,7 +406,9 @@ function byKra(kpis){
 
 /* ---------- weightage & score ---------- */
 // Achievement of one KPI: the % entered; if no % is entered, Completed = 100 and anything else = 0
-function kpiAch(k){ if(k.pct!=null) return Math.max(0,Math.min(100,+k.pct)); return k.status==="Completed"?100:0; }
+// KPI % used everywhere (dashboard, sheets, score, HOD deck): routine duties done this period when the KPI has duties, otherwise the % entered
+function kpiPct(k){ if(k && +k.duty_total>0) return Math.round((+k.duty_done||0)*100/(+k.duty_total)); return k && k.pct!=null ? Math.max(0,Math.min(100,+k.pct)) : null; }
+function kpiAch(k){ const p = kpiPct(k); if(p!=null) return p; return k.status==="Completed"?100:0; }
 function gradeOf(t){ return t>=90?["Excellent","var(--s-done)"]:t>=75?["Good","var(--s-track)"]:t>=60?["Needs improvement","var(--s-hold)"]:["Action plan","var(--s-delay)"]; }
 const r1 = n => Math.round(n*10)/10, r2 = n => Math.round(n*100)/100;
 function scoreCard(kpis, kw){
@@ -344,7 +418,7 @@ function scoreCard(kpis, kw){
     const score = g.items.reduce((a,k)=>a+(+k.weight||0)*kpiAch(k)/100,0);
     const W = +kw[g.no]||0;
     return {...g, wSum, score, W, marks: score*W/100,
-      noPct: g.items.filter(k=>k.pct==null && k.status!=="Completed" && +k.weight>0).length};
+      noPct: g.items.filter(k=>kpiPct(k)==null && k.status!=="Completed" && +k.weight>0).length};
   });
   const total = groups.reduce((a,g)=>a+g.marks,0), kraSum = r2(groups.reduce((a,g)=>a+g.W,0));
   return {groups, total, kraSum, ok: kraSum===100 && groups.every(g=>g.wSum===100)};
@@ -1188,105 +1262,213 @@ function teamToday(){
     return {...s, ups, kp, st: stats(kp)};
   });
 }
-function hodDash(t){
-  const S = stats(board.kpis), team = teamToday();
-  const updated = team.filter(m=>m.ups.length).length;
-  const attention = board.kpis.filter(k=>["Delayed","On hold"].includes(k.status));
-  t.innerHTML = `
-    <div class="tiles">
-      <div class="tile"><div class="l">Total KPIs</div><div class="v">${S.total}</div></div>
-      <div class="tile"><div class="l">Completed</div><div class="v" style="color:var(--s-done)">${S.c["Completed"]}</div></div>
-      <div class="tile"><div class="l">On track</div><div class="v" style="color:var(--s-track)">${S.c["On track"]}</div></div>
-      <div class="tile"><div class="l">In progress</div><div class="v" style="color:var(--s-prog)">${S.c["In progress"]}</div></div>
-      <div class="tile"><div class="l">Delayed / hold</div><div class="v" style="color:var(--s-delay)">${S.c["Delayed"]+S.c["On hold"]}</div></div>
-      <div class="tile"><div class="l">Not started</div><div class="v" style="color:var(--s-none)">${S.c["Not started"]}</div></div>
-      <div class="tile"><div class="l">Team updated today</div><div class="v">${updated}/${team.length}</div></div>
-    </div>
-    <div class="card"><h2>KRA progress</h2><table><tr><th>KRA</th><th>KPIs</th><th style="width:30%">Status mix</th><th>Done/On track</th><th>Avg %</th></tr>
-    ${byKra(board.kpis).map(g=>{const s=stats(g.items);return `<tr><td><b>${g.no}. ${esc(g.name)}</b><div class="small muted">${esc(KRA_RESULT[g.no]||"")}</div></td><td>${s.total}</td><td>${stackBar(s.c,s.total)}</td><td>${s.health}%</td><td>${s.avg??"–"}${s.avg!=null?"%":""}</td></tr>`}).join("")}
-    </table><div class="small muted" style="margin-top:8px">${STATUSES.map(s=>`<span class="dot" style="background:${ST_COLOR[s]}"></span>${s}`).join(" &nbsp; ")}</div></div>
-    ${board.kra_weights?scoreHtml(board.kpis, board.kra_weights, true):""}
-    ${okrHtml(board.okrs, board.kras, board.kpis, board.kra_weights)}
-    <div class="card"><h2>Needs attention</h2>${attention.length?`<table><tr><th>KPI</th><th>Work</th><th>Owner</th><th>Status</th><th>Remarks</th></tr>${attention.map(k=>`<tr><td>${esc(k.id)}</td><td>${esc(k.kpi)}</td><td>${esc(ownTxt(k))}</td><td>${pill(k.status)}</td><td>${esc(k.note||"")}</td></tr>`).join("")}</table>`:'<div class="muted">No delayed or on-hold KPIs.</div>'}</div>`;
-  wireScore(t);
+/* ==== DASH: dashboard, OKR · KRA · KPI sheet, admin KPI editor, staff KPI block ==== */
+let dzG = 0;
+function dzRing(p, size, sw, inner){ const id = "dzg"+(++dzG), r = (size-sw)/2, c = 2*Math.PI*r, v = p==null ? 0 : Math.max(0,Math.min(100,+p)), h = size/2;
+  return `<div class="dz-rw" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent-2,var(--gold))"/><stop offset="1" style="stop-color:var(--accent,var(--maroon))"/></linearGradient></defs>
+    <circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${sw}"/>
+    <circle class="dz-arc" cx="${h}" cy="${h}" r="${r}" fill="none" stroke="url(#${id})" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-v/100)}" style="--c:${c}" transform="rotate(-90 ${h} ${h})"/></svg>
+    <div class="dz-rc">${inner??""}</div></div>`; }
+const dzBar = (p, cls) => `<div class="dz-bar ${cls||""}"><i style="--w:${p==null?0:Math.max(0,Math.min(100,+p))}%"></i></div>`;
+const dzPct = p => p==null ? "–" : Math.round(p)+"%";
+const okrOf = id => (board.okrs||[]).find(o=>o.id===id);
+const kraOf = no => (board.kras||[]).find(k=>+k.no===+no);
+const dzDuty = L => L.reduce((a,k)=>({t:a.t+(+k.duty_total||0), d:a.d+(+k.duty_done||0)}), {t:0,d:0});
+async function dzRefreshBoard(){ const b = await rpc("get_board",{p_staff_id:session.id,p_pin:session.pin}); if(b && !b.error) board = b; }
+/* KPIs grouped OKR -> KRA, in board order */
+function dzTree(kpis){
+  const kr = byKra(kpis).map(g=>{ const m = kraOf(g.no) || {}; return {...g, okr: m.okr || (g.items[0]||{}).okr || null, W: +((board.kra_weights||{})[g.no] ?? m.weight ?? 0), own: !!m.own}; });
+  const out = (board.okrs||[]).map(o=>({...o, kras: kr.filter(g=>g.okr===o.id)})).filter(o=>o.kras.length);
+  const rest = kr.filter(g=>!out.some(o=>o.id===g.okr)); if(rest.length) out.push({id:"", title:"Other KRAs", krs:[], kras:rest});
+  return out;
 }
-let kpiFilt = null, kpiView = "cards";
+
+function hodDash(t){
+  const S = stats(board.kpis), team = teamToday(), updated = team.filter(m=>m.ups.length).length;
+  const attention = board.kpis.filter(k=>["Delayed","On hold"].includes(k.status));
+  const kw = board.kra_weights || {}, SC = scoreCard(board.kpis, kw), [gName, gCol] = gradeOf(SC.total), du = dzDuty(board.kpis);
+  const tile = (l, v, col, ic, sub) => `<div class="dz-tile" style="--tc:${col}"><div class="dz-ti">${ic}</div><div><div class="dz-tv">${v}</div><div class="dz-tl">${l}</div>${sub?`<div class="dz-ts">${sub}</div>`:""}</div></div>`;
+  const tree = dzTree(board.kpis);
+  const kraCard = g => { const s = stats(g.items), sg = SC.groups.find(x=>x.no===g.no) || {score:0, marks:0, W:g.W}, d = dzDuty(g.items);
+    return `<div class="dz-kra">
+      <div class="dz-ktop"><span class="dz-kno">KRA ${g.no}</span><span class="dz-w" title="Share of the total score of 100">Weight ${r1(sg.W)}%</span></div>
+      <div class="dz-kname">${esc(g.name)}${g.own?' <span class="dz-own">managers\' own work</span>':""}</div>
+      <div class="dz-kres">${g.okr&&okrOf(g.okr)?`<span class="dz-oid sm">${esc(g.okr)}</span> ${esc(okrOf(g.okr).title)}`:"Not linked to an OKR"}</div>
+      <div class="dz-kmid">${dzRing(sg.score, 78, 9, `<b>${Math.round(sg.score)}</b><small>/100</small>`)}
+        <div class="dz-kfig"><div class="dz-marks"><b>${r1(sg.marks)}</b> <span>/ ${r1(sg.W)} marks</span></div>
+          <div class="dz-ksub">Score ${r1(sg.score)} × weight ${r1(sg.W)}%</div>
+          ${dzBar(sg.W ? sg.marks*100/sg.W : 0)}</div></div>
+      <div class="dz-kstats"><span><b>${s.total}</b> KPIs</span><span>Avg <b>${dzPct(s.avg)}</b></span><span>Done/on track <b>${s.health}%</b></span>${d.t?`<span>Duties <b>${d.d}/${d.t}</b></span>`:""}</div>
+      ${stackBar(s.c, s.total||1)}
+    </div>`; };
+  t.innerHTML = `
+    <div class="dz-hero">
+      <div class="dz-gauge">${dzRing(SC.total, 168, 16, `<div class="dz-gv">${r1(SC.total)}</div><div class="dz-gl">out of 100</div>`)}
+        <div class="dz-gtxt"><div class="dz-geb">Overall weighted score</div><div class="dz-grade" style="color:${gCol}">${gName}</div>
+          <div class="dz-gsub">Σ KRA score × KRA weight. ${SC.kraSum!==100?`<b style="color:var(--s-delay)">KRA weights total ${SC.kraSum}%, not 100%.</b>`:"KRA weights total 100%."}</div>
+          <div class="dz-gsub">Vision: <b>${esc(VISION)}</b></div></div></div>
+      <div class="dz-tiles">
+        ${tile("Total KPIs", S.total, "var(--accent,var(--maroon))", "◎")}
+        ${tile("Completed", S.c["Completed"], "var(--s-done)", "✓")}
+        ${tile("On track", S.c["On track"], "var(--s-track)", "➚")}
+        ${tile("In progress", S.c["In progress"], "var(--s-prog)", "◔")}
+        ${tile("Delayed / hold", S.c["Delayed"]+S.c["On hold"], "var(--s-delay)", "!")}
+        ${tile("Not started", S.c["Not started"], "var(--s-none)", "○")}
+        ${tile("Team updated today", `${updated}/${team.length}`, "var(--accent-2,var(--gold))", "☺")}
+        ${tile("Routine duties done", du.t?`${Math.round(du.d*100/du.t)}%`:"–", "var(--s-track)", "☑", du.t?`${du.d} of ${du.t} this period`:"")}
+      </div>
+    </div>
+    <div class="card dz-kwrap"><div class="dz-h"><h2>KRA progress</h2><span class="small muted">KRA → OKR link shown on each card. Weight = share of the total score. Marks = KRA score × weight.</span></div>
+      <div class="dz-okrs">${tree.map(o=>{ const W = o.kras.reduce((a,g)=>a+(+kw[g.no]||0),0), M = o.kras.reduce((a,g)=>a+((SC.groups.find(x=>x.no===g.no)||{}).marks||0),0);
+        return `<div class="dz-okrp">${o.id?`<span class="dz-oid">${esc(o.id)}</span>`:""}<div class="dz-okrt"><b>${esc(o.title)}</b><div class="small muted">KRA ${o.kras.map(g=>g.no).join(", ")} · weight ${r1(W)}% · marks <b>${r1(M)}</b> / ${r1(W)}</div>${dzBar(W?M*100/W:0,"thin")}</div></div>`; }).join("")}</div>
+      <div class="dz-kgrid">${tree.flatMap(o=>o.kras).map(kraCard).join("")}</div>
+      <div class="small muted" style="margin-top:8px">${STATUSES.map(s=>`<span class="dot" style="background:${ST_COLOR[s]}"></span>${s}`).join(" &nbsp; ")}<br>KPI % = routine duties done this period when the KPI has duties; otherwise the % entered on the KPI (Completed = 100 if no % entered).</div></div>
+    <div class="card"><h2>Needs attention</h2>${attention.length?`<table><tr><th>KPI</th><th>Work</th><th>Owner</th><th>Status</th><th>Remarks</th></tr>${attention.map(k=>`<tr><td>${esc(k.id)}</td><td>${esc(k.kpi)}</td><td>${esc(ownTxt(k))}</td><td>${pill(k.status)}</td><td>${esc(k.note||"")}</td></tr>`).join("")}</table>`:'<div class="muted">No delayed or on-hold KPIs.</div>'}</div>`;
+}
+
+/* ---------- OKR · KRA · KPI sheet (read only) ---------- */
+let kpiFilt = null, kpiView = "cards", SHEET_DUT = null;
+function dutiesByKpi(list){ const m = {}; (list||[]).forEach(x=>{ if(x.kpi_id) (m[x.kpi_id] ||= []).push(x); }); return m; }
+const dzDuMark = x => x.status==="Done" ? "✓" : x.status==="Not done" ? "✗" : x.status==="Not applicable" ? "–" : "○";
+function kpiSheetHtml(kpis, dmap, opt){
+  opt = opt || {}; const tree = dzTree(kpis), kw = board.kra_weights || {};
+  const SC = scoreCard(board.kpis, kw);
+  return `<div class="ks">
+    ${opt.vision!==false?`<div class="ks-vis"><span>Vision</span><b>${esc(VISION)}</b></div>`:""}
+    ${tree.map(o=>`<section class="ks-okr"><div class="ks-oh">${o.id?`<span class="dz-oid">${esc(o.id)}</span>`:""}<h3>${esc(o.title)}</h3></div>
+      ${(o.krs||[]).length?`<ul class="ks-krs">${o.krs.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+      ${o.kras.map(g=>{ const sg = SC.groups.find(x=>x.no===g.no); return `<div class="ks-kra"><div class="ks-kh"><span class="dz-kno">KRA ${g.no}</span><b>${esc(g.name)}</b>${g.own?' <span class="dz-own">managers\' own work</span>':""}<span class="dz-w">Weight ${r1(+kw[g.no]||0)}%</span>${sg?`<span class="ks-sc">Score ${r1(sg.score)} · marks ${r1(sg.marks)}</span>`:""}</div>
+        <div class="ks-tw"><table class="ks-t"><tr><th>No</th><th>KPI</th><th>Frequency</th><th>Owner · supervisor</th><th>Weight</th><th>Target</th><th>Measured by</th><th>Status</th><th>%</th></tr>
+        ${g.items.map(k=>{ const du = (dmap||{})[k.id] || [], p = kpiPct(k); return `<tr><td class="ks-id">${esc(k.id)}</td><td><b>${esc(k.kpi)}</b></td><td>${esc(k.frequency||"")}</td><td class="small">${esc(ownTxt(k))||'<span style="color:var(--s-delay)">No owner</span>'}</td>
+          <td>${k.weight!=null?r1(+k.weight)+"%":"–"}</td><td class="small">${esc(k.target||"–")}</td><td class="small">${esc(k.measured_by||"–")}</td><td>${pill(k.status)}</td>
+          <td class="ks-p"><b>${dzPct(p)}</b>${+k.duty_total>0?`<div class="small muted">${k.duty_done}/${k.duty_total} duties</div>`:""}${dzBar(p,"thin")}</td></tr>
+          ${du.length?`<tr class="ks-du"><td></td><td colspan="8"><span class="small muted">Duties linked (${du.filter(x=>x.status==="Done").length}/${du.length} done):</span> ${(()=>{ const chip = x=>`<span class="ks-dc ${x.status==="Done"?"ok":x.status==="Not done"?"no":""}" title="${esc(x.status||"Not marked")} · ${esc(x.freq)}">${dzDuMark(x)} ${esc(x.title)} <i>${esc((x.staff||"").split(" ")[0])} · ${esc(x.freq)}</i></span>`;
+            return du.length>10 ? du.slice(0,8).map(chip).join("")+`<details class="ks-more"><summary class="small">Show all ${du.length} duties</summary>${du.slice(8).map(chip).join("")}</details>` : du.map(chip).join(""); })()}</td></tr>`:""}`; }).join("")}
+        </table></div></div>`; }).join("")}
+    </section>`).join("")||'<div class="muted">No KPIs.</div>'}
+  </div>`;
+}
 function hodKpis(t){
   const staff = board.staff, names = staff.map(s=>s.name);
   if(!kpiFilt) kpiFilt = new Set(names);
   const allOn = names.every(n=>kpiFilt.has(n));
-  const kras = byKra(board.kpis);
   const vis = k => allOn || (k.assignees||[]).some(n=>kpiFilt.has(n)) || (!(k.assignees||[]).length && kpiFilt.has("__none"));
   const cnt = n => board.kpis.filter(k=>(k.assignees||[]).includes(n)).length;
   const unassigned = board.kpis.filter(k=>!(k.assignees||[]).length).length;
-  t.innerHTML = `<div class="card"><h2>All KPIs</h2>
-    <div class="small muted" style="margin-bottom:8px">Tick staff to see their KPIs. Use <b>Assign grid</b> to give or change KPIs for many staff at once.</div>
-    <div class="chips" id="kfBox" style="display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px;border:1px solid #e5dcdc;border-radius:10px;background:#fbf7f7">
+  const shown = board.kpis.filter(vis);
+  const draw = () => { const b = t.querySelector("#ksBody"); if(b) b.innerHTML = shown.length ? kpiSheetHtml(shown, SHEET_DUT ? dutiesByKpi(SHEET_DUT.duties) : {}) : '<div class="muted" style="padding:16px">No KPIs for the ticked staff. Tick a name above.</div>'; };
+  t.innerHTML = `<div class="card"><div class="row noprint" style="align-items:center"><h2 style="margin:0">OKR · KRA · KPI sheet</h2><span class="small muted" id="ksDu">${SHEET_DUT?"":"Loading duties…"}</span><button class="btn sm" id="ksPrint" style="margin-left:auto">🖨 Print</button></div>
+    <div class="small muted noprint" style="margin:6px 0 8px">Vision → OKR → KRA → KPI → routine duties. Tick staff to see their KPIs. Changes are made in <b>Admin</b>.</div>
+    <div class="chips noprint" id="kfBox" style="display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)">
       <label><input type="checkbox" id="kfAll" ${allOn?"checked":""}> <b>All staff</b> (${board.kpis.length})</label>
       ${staff.map(s=>`<label title="${esc(s.designation||"")}"><input type="checkbox" class="kf1" value="${esc(s.name)}" ${kpiFilt.has(s.name)?"checked":""}> ${esc(s.name)} <span class="muted">(${cnt(s.name)})</span></label>`).join("")}
-      ${unassigned?`<label><input type="checkbox" class="kf1" value="__none" ${kpiFilt.has("__none")?"checked":""}> <span style="color:#b42318">No owner</span> (${unassigned})</label>`:""}
-    </div>
-    <div class="row" style="margin:12px 0;gap:8px">
-      <button class="btn ${kpiView==="cards"?"primary":""}" id="kvCards">KPI cards (status)</button>
-      <button class="btn ${kpiView==="grid"?"primary":""}" id="kvGrid">✔ Assign grid (add / change staff)</button>
-      <button class="btn" id="kNew2">＋ Add new KPI</button>
-    </div>
-    <div id="kForm2"></div><div id="kl"></div></div>`;
-  const kl = t.querySelector("#kl");
+      ${unassigned?`<label><input type="checkbox" class="kf1" value="__none" ${kpiFilt.has("__none")?"checked":""}> <span style="color:var(--s-delay)">No owner</span> (${unassigned})</label>`:""}
+    </div><div id="ksBody" style="margin-top:12px"></div></div>`;
   const rer = ()=>hodKpis(t);
   t.querySelector("#kfAll").onchange = e=>{ kpiFilt = e.target.checked ? new Set(names) : new Set(); rer(); };
   t.querySelectorAll(".kf1").forEach(c=>c.onchange=()=>{ c.checked?kpiFilt.add(c.value):kpiFilt.delete(c.value); rer(); });
-  t.querySelector("#kvCards").onclick=()=>{kpiView="cards";rer();};
-  t.querySelector("#kvGrid").onclick=()=>{kpiView="grid";rer();};
+  t.querySelector("#ksPrint").onclick = ()=>window.print();
+  draw();
+  if(!SHEET_DUT || SHEET_DUT.date!==board.date) A("duties_get",{p_date:board.date}).then(r=>{ if(r && !r.error){ SHEET_DUT = r; if(t.isConnected){ draw(); const s = t.querySelector("#ksDu"); if(s) s.textContent = ""; } } }).catch(()=>{ const s = t.querySelector("#ksDu"); if(s) s.textContent = "Duties could not be loaded"; });
+}
 
-  /* add / edit KPI with owners */
-  const kForm = t.querySelector("#kForm2");
+/* ---------- Admin: all KPI / KRA / OKR / weight editing ---------- */
+async function adminKpiEditor(el){
+  const rer = async () => { try{ await dzRefreshBoard(); }catch(e){} adminKpiEditor(el); };
+  const staff = board.staff, names = staff.map(s=>s.name), kras = byKra(board.kpis), kw = board.kra_weights || {};
+  if(!kpiFilt) kpiFilt = new Set(names);
+  const allOn = names.every(n=>kpiFilt.has(n));
+  const vis = k => allOn || (k.assignees||[]).some(n=>kpiFilt.has(n)) || (!(k.assignees||[]).length && kpiFilt.has("__none"));
+  const cnt = n => board.kpis.filter(k=>(k.assignees||[]).includes(n)).length;
+  const unassigned = board.kpis.filter(k=>!(k.assignees||[]).length).length;
+  const okrs = board.okrs || [], kraL = (board.kras||[]).slice().sort((a,b)=>a.no-b.no);
+  el.innerHTML = `<div class="ae">
+    <div class="card"><h2>OKRs (objectives and key results)</h2><div class="small muted" style="margin-bottom:8px">Each KRA is linked to one OKR. Write one key result per line.</div>
+      <div class="ae-okrs">${okrs.map(o=>`<div class="ae-okr" data-id="${esc(o.id)}"><div class="row" style="align-items:center"><span class="dz-oid">${esc(o.id)}</span><input class="aoT" value="${esc(o.title)}" style="flex:1"></div>
+        <textarea class="aoK" rows="4">${esc((o.krs||[]).join("\n"))}</textarea><button class="btn sm primary aoS">Save ${esc(o.id)}</button></div>`).join("")}
+        <div class="ae-okr"><div class="row" style="align-items:center"><input class="aoId" placeholder="New id, e.g. O6" style="width:130px"><input class="aoT" placeholder="Objective title" style="flex:1"></div><textarea class="aoK" rows="3" placeholder="Key results, one per line"></textarea><button class="btn sm aoS" data-new="1">＋ Add OKR</button></div></div></div>
+    <div class="card"><h2>KRAs: name, OKR link and weight</h2>
+      <table class="ae-kra"><tr><th>KRA</th><th>Name</th><th>Linked OKR</th><th title="Managers' own work: HOD names are owners, not supervisors">Own work</th><th>Weight %</th><th></th></tr>
+      ${kraL.map(k=>`<tr data-no="${k.no}"><td><b>${k.no}</b></td><td><input class="akN" value="${esc(k.name||"")}"></td><td><select class="akO"><option value="">—</option>${okrs.map(o=>`<option value="${esc(o.id)}" ${o.id===k.okr?"selected":""}>${esc(o.id)} · ${esc(o.title)}</option>`).join("")}</select></td>
+        <td style="text-align:center"><input type="checkbox" class="akW" ${k.own?"checked":""} style="width:auto"></td><td>${r1(+kw[k.no]||0)}%</td><td><button class="btn sm akS">Save</button></td></tr>`).join("")}
+      <tr data-new="1"><td><input class="akNo" type="number" min="1" value="${(kraL.at(-1)?.no||0)+1}" style="width:60px"></td><td><input class="akN" placeholder="New KRA name"></td><td><select class="akO"><option value="">—</option>${okrs.map(o=>`<option value="${esc(o.id)}">${esc(o.id)} · ${esc(o.title)}</option>`).join("")}</select></td><td style="text-align:center"><input type="checkbox" class="akW" style="width:auto"></td><td>0%</td><td><button class="btn sm akS">＋ Add</button></td></tr></table>
+      <div id="scoreCard" style="margin-top:12px"><button class="btn" id="wEdit">✎ Edit weightage (KRA and KPI weights)</button><div id="wForm"></div></div></div>
+    <div class="card"><h2>KPIs: add, edit, assign staff</h2>
+      <div class="small muted" style="margin-bottom:8px">Tick staff to filter. Use <b>Assign grid</b> to give or change KPIs for many staff at once. Routine duties are linked to KPIs in <b>Team duties</b> (KPI column).</div>
+      <div class="chips" style="display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)">
+        <label><input type="checkbox" id="kfAll" ${allOn?"checked":""}> <b>All staff</b> (${board.kpis.length})</label>
+        ${staff.map(s=>`<label><input type="checkbox" class="kf1" value="${esc(s.name)}" ${kpiFilt.has(s.name)?"checked":""}> ${esc(s.name)} <span class="muted">(${cnt(s.name)})</span></label>`).join("")}
+        ${unassigned?`<label><input type="checkbox" class="kf1" value="__none" ${kpiFilt.has("__none")?"checked":""}> <span style="color:var(--s-delay)">No owner</span> (${unassigned})</label>`:""}</div>
+      <div class="row" style="margin:12px 0;gap:8px"><button class="btn ${kpiView==="cards"?"primary":""}" id="kvCards">KPI list</button><button class="btn ${kpiView==="grid"?"primary":""}" id="kvGrid">✔ Assign grid (add / change staff)</button><button class="btn" id="kNew2">＋ Add new KPI</button></div>
+      <div id="kForm2"></div><div id="kl"></div></div></div>`;
+  /* OKR save */
+  el.querySelectorAll(".aoS").forEach(b=>b.onclick = async ()=>{ const box = b.closest(".ae-okr"), id = box.dataset.id || (box.querySelector(".aoId")||{}).value?.trim();
+    const title = box.querySelector(".aoT").value.trim(), krs = box.querySelector(".aoK").value.split("\n").map(x=>x.trim()).filter(Boolean);
+    if(!id || !title) return toast("Enter the OKR id and title");
+    b.disabled = true; try{ const r = await A("hod_save_okr",{p_id:id, p_title:title, p_krs:krs}); if(r && r.error) throw new Error(r.error); toast("OKR "+id+" saved"); await rer(); }catch(e){ toast(e.message); b.disabled = false; } });
+  /* KRA save */
+  el.querySelectorAll(".akS").forEach(b=>b.onclick = async ()=>{ const tr = b.closest("tr"), no = tr.dataset.new ? +tr.querySelector(".akNo").value : +tr.dataset.no, name = tr.querySelector(".akN").value.trim();
+    if(!no || !name) return toast("Enter the KRA number and name");
+    b.disabled = true; try{ const r = await A("hod_save_kra",{p_kra_no:no, p_name:name, p_okr_id:tr.querySelector(".akO").value||null, p_own_work:tr.querySelector(".akW").checked}); if(r && r.error) throw new Error(r.error); toast("KRA "+no+" saved"); await rer(); }catch(e){ toast(e.message); b.disabled = false; } });
+  wireScore(el);
+  const kl = el.querySelector("#kl"), redraw = ()=>adminKpiEditor(el);
+  el.querySelector("#kfAll").onchange = e=>{ kpiFilt = e.target.checked ? new Set(names) : new Set(); redraw(); };
+  el.querySelectorAll(".kf1").forEach(c=>c.onchange=()=>{ c.checked?kpiFilt.add(c.value):kpiFilt.delete(c.value); redraw(); });
+  el.querySelector("#kvCards").onclick=()=>{kpiView="cards";redraw();};
+  el.querySelector("#kvGrid").onclick=()=>{kpiView="grid";redraw();};
+
+  /* add / edit KPI with owners, target, measured by, weight */
+  const kForm = el.querySelector("#kForm2");
   const showK = k => {
     const isNew = !k; k = k || {id:"",kra_no:kras[0]?.no||1,kra:kras[0]?.name||"",kpi:"",frequency:"Monthly",assignees:[]};
-    kForm.innerHTML = `<div class="kpi" style="border:2px solid var(--maroon)"><h3>${isNew?"Add new KPI":"Edit KPI "+esc(k.id)}</h3>
+    kForm.innerHTML = `<div class="kpi" style="border:2px solid var(--accent,var(--maroon))"><h3>${isNew?"Add new KPI":"Edit KPI "+esc(k.id)}</h3>
       <div class="row">
         <div><label class="f">KPI no (e.g. 7.7)</label><input type="text" id="kfId" value="${esc(k.id)}" style="width:110px"></div>
         <div><label class="f">KRA</label><select id="kfKno" style="width:auto">${kras.map(g=>`<option value="${g.no}" ${g.no===k.kra_no?"selected":""}>KRA ${g.no}: ${esc(g.name)}</option>`).join("")}<option value="new">＋ New KRA…</option></select></div>
         <div class="grow hidden" id="kfNewKra"><label class="f">New KRA no &amp; name</label><div class="row"><input type="number" id="kfNo2" min="1" value="${(kras.at(-1)?.no||0)+1}" style="width:80px"><input type="text" id="kfKra2" placeholder="KRA name"></div></div>
-        <div><label class="f">Frequency</label><select id="kfFreq" style="width:130px">${["Daily","Weekly","Monthly","Quarterly","Yearly"].map(f=>`<option ${f===k.frequency?"selected":""}>${f}</option>`).join("")}</select></div></div>
+        <div><label class="f">Frequency</label><select id="kfFreq" style="width:130px">${["Daily","Weekly","Monthly","Quarterly","Yearly","As needed"].map(f=>`<option ${f===k.frequency?"selected":""}>${f}</option>`).join("")}</select></div>
+        <div><label class="f">Weight in KRA %</label><input type="number" id="kfW" min="0" max="100" step="0.5" value="${k.weight??""}" style="width:100px"></div></div>
       <label class="f">KPI / work</label><input type="text" id="kfKpi" value="${esc(k.kpi)}">
-      <label class="f" style="margin-top:8px">Staff responsible (tick)</label>
+      <div class="row"><div class="grow"><label class="f">Target</label><input type="text" id="kfTg" value="${esc(k.target||"")}" placeholder="e.g. Day book closed by 12:00 PM"></div>
+        <div class="grow"><label class="f">Measured by</label><input type="text" id="kfMb" value="${esc(k.measured_by||"")}" placeholder="e.g. Duty ticks in the app"></div></div>
+      <label class="f" style="margin-top:8px">Staff responsible (tick). Ticking Martin / Jishnu = supervisor, except in managers' own work KRAs.</label>
       <div class="chips" id="kfOwn" style="display:flex;flex-wrap:wrap;gap:6px 14px">${staff.map(s=>`<label><input type="checkbox" value="${esc(s.name)}" ${(k.assignees||[]).includes(s.name)?"checked":""}> ${esc(s.name)}</label>`).join("")}</div>
       <div class="row" style="margin-top:10px"><button class="btn primary" id="kfSave">Save KPI</button><button class="btn" id="kfCancel">Cancel</button>
-      ${isNew?"":`<button class="btn" id="kfDel" style="margin-left:auto;color:#b42318">Delete KPI</button>`}</div></div>`;
+      ${isNew?"":`<button class="btn" id="kfDel" style="margin-left:auto;color:var(--s-delay)">Delete KPI</button>`}</div></div>`;
     const sel = kForm.querySelector("#kfKno");
     sel.onchange = ()=> kForm.querySelector("#kfNewKra").classList.toggle("hidden", sel.value!=="new");
-    if(isNew){ const g=kras.find(x=>x.no===+sel.value); if(g){ const nums=g.items.map(i=>+String(i.id).split(".")[1]||0); kForm.querySelector("#kfId").value = g.no+"."+(Math.max(0,...nums)+1); } }
-    sel.addEventListener("change",()=>{ if(!isNew||sel.value==="new") return; const g=kras.find(x=>x.no===+sel.value); const nums=g.items.map(i=>+String(i.id).split(".")[1]||0); kForm.querySelector("#kfId").value=g.no+"."+(Math.max(0,...nums)+1); });
+    const nextId = () => { const g = kras.find(x=>x.no===+sel.value); if(!g) return; const nums = g.items.map(i=>+String(i.id).split(".")[1]||0); kForm.querySelector("#kfId").value = g.no+"."+(Math.max(0,...nums)+1); };
+    if(isNew) nextId();
+    sel.addEventListener("change",()=>{ if(isNew && sel.value!=="new") nextId(); });
     kForm.querySelector("#kfCancel").onclick = ()=> kForm.innerHTML = "";
     const del = kForm.querySelector("#kfDel");
     if(del) del.onclick = async()=>{ if(!confirm(`Delete KPI ${k.id}? Its daily entries stay in the log.`)) return;
-      try{ await A("hod_delete_kpi",{p_id:k.id}); toast("KPI deleted"); await loadBoard(); }catch(e){ toast(e.message); } };
+      try{ await A("hod_delete_kpi",{p_id:k.id}); toast("KPI deleted"); await rer(); }catch(e){ toast(e.message); } };
     kForm.querySelector("#kfSave").onclick = async ()=>{
       const isNewKra = sel.value==="new";
       const kno = isNewKra ? +kForm.querySelector("#kfNo2").value : +sel.value;
       const kra = isNewKra ? kForm.querySelector("#kfKra2").value.trim() : kras.find(g=>g.no===kno).name;
-      const id = kForm.querySelector("#kfId").value.trim(), kpi = kForm.querySelector("#kfKpi").value.trim();
+      const id = kForm.querySelector("#kfId").value.trim(), kpi = kForm.querySelector("#kfKpi").value.trim(), wv = kForm.querySelector("#kfW").value;
       const own = [...kForm.querySelectorAll("#kfOwn input:checked")].map(i=>i.value);
       if(!id||!kpi||!kra){ toast("Fill KPI no, KRA and KPI text"); return; }
       if(!own.length){ toast("Tick at least one staff"); return; }
       try{
-        await A("hod_save_kpi",{p_old_id:isNew?null:k.id,p_id:id,p_kra_no:kno,p_kra:kra,p_kpi:kpi,p_frequency:kForm.querySelector("#kfFreq").value});
+        const r = await A("hod_save_kpi",{p_old_id:isNew?null:k.id,p_id:id,p_kra_no:kno,p_kra:kra,p_kpi:kpi,p_frequency:kForm.querySelector("#kfFreq").value}); if(r && r.error) throw new Error(r.error);
         await A("hod_set_assignees",{p_kpi_id:id,p_assignees:own});
-        toast(isNew?"KPI added":"KPI saved"); await loadBoard();
+        const m = await A("hod_save_kpi_meta",{p_id:id,p_target:kForm.querySelector("#kfTg").value,p_measured_by:kForm.querySelector("#kfMb").value,p_weight:wv===""?null:+wv}); if(m && m.error) throw new Error(m.error);
+        toast(isNew?"KPI added":"KPI saved"); await rer();
       }catch(e){ toast(e.message); }
     };
     kForm.scrollIntoView({behavior:"smooth",block:"center"});
   };
-  t.querySelector("#kNew2").onclick = ()=>showK(null);
+  el.querySelector("#kNew2").onclick = ()=>showK(null);
 
   const shown = kras.map(g=>({...g,items:g.items.filter(vis)})).filter(g=>g.items.length);
   if(!shown.length){ kl.innerHTML = '<div class="muted" style="padding:16px">No KPIs for the ticked staff. Tick a name above.</div>'; return; }
 
   if(kpiView==="cards"){
-    kl.innerHTML = shown.map(g=>`<h3 style="margin:16px 0 8px;color:var(--maroon)">KRA ${g.no}: ${esc(g.name)}</h3>`+g.items.map(k=>kpiCard(k)+
-      `<div class="small" style="margin:-6px 0 14px 4px"><button class="btn sm k-ed" data-id="${esc(k.id)}">✎ Edit KPI / staff</button></div>`).join("")).join("");
-    wireKpiCards(kl);
+    kl.innerHTML = `<div class="ks-tw"><table class="ks-t"><tr><th>No</th><th>KPI</th><th>Frequency</th><th>Owner · supervisor</th><th>Weight</th><th>Target</th><th>Measured by</th><th></th></tr>
+      ${shown.map(g=>`<tr class="ae-kh"><td colspan="8">KRA ${g.no}: ${esc(g.name)} · weight ${r1(+kw[g.no]||0)}%</td></tr>`+g.items.map(k=>`<tr><td class="ks-id">${esc(k.id)}</td><td>${esc(k.kpi)}</td><td>${esc(k.frequency||"")}</td><td class="small">${esc(ownTxt(k))}</td><td>${k.weight!=null?r1(+k.weight)+"%":"–"}</td><td class="small">${esc(k.target||"–")}</td><td class="small">${esc(k.measured_by||"–")}</td><td><button class="btn sm k-ed" data-id="${esc(k.id)}" style="white-space:nowrap">✎ Edit</button></td></tr>`).join("")).join("")}</table></div>`;
     kl.querySelectorAll(".k-ed").forEach(b=>b.onclick=()=>showK(board.kpis.find(x=>x.id===b.dataset.id)));
     return;
   }
@@ -1294,13 +1476,13 @@ function hodKpis(t){
   /* ---- assign grid ---- */
   const pend = {}; // id -> Set
   const cur = k => pend[k.id] || new Set(k.assignees||[]);
-  kl.innerHTML = `<div class="row" style="margin-bottom:8px;gap:10px;align-items:center;position:sticky;top:0;background:#fff;z-index:2;padding:6px 0">
+  kl.innerHTML = `<div class="row" style="margin-bottom:8px;gap:10px;align-items:center;position:sticky;top:0;background:var(--card);z-index:2;padding:6px 0">
       <button class="btn primary" id="gSave" disabled>Save changes</button><span class="small muted" id="gInfo">Tick boxes to give a KPI to a staff member, untick to remove. 👁 Martin / Jishnu columns = monitor and supervise, not responsible.</span>
       <button class="btn sm" id="gUndo" style="margin-left:auto">Undo</button></div>
     <div style="overflow:auto"><table class="grid" style="font-size:13px"><tr><th style="text-align:left;min-width:280px">KPI</th><th>Freq</th>
-      ${staff.map((s,i)=>`<th style="white-space:nowrap;padding:6px 6px;text-align:center${s.is_hod?";background:#f3e8d5":""}" ${s.is_hod?`title="${esc(s.name)}: tick = monitors / supervises, not responsible"`:""}>${s.is_hod?"👁 ":""}${esc(s.name.split(" ")[0])}${s.is_hod?'<div style="font-size:10px;font-weight:normal">supervise</div>':""}<br><label class="small" style="font-weight:normal" title="Tick/untick ${esc(s.name)} for every KPI shown"><input type="checkbox" class="gCol" data-n="${esc(s.name)}"> all</label></th>`).join("")}
+      ${staff.map(s=>`<th style="white-space:nowrap;padding:6px 6px;text-align:center" ${s.is_hod?`title="${esc(s.name)}: tick = monitors / supervises, not responsible"`:""}>${s.is_hod?"👁 ":""}${esc(s.name.split(" ")[0])}${s.is_hod?'<div style="font-size:10px;font-weight:normal">supervise</div>':""}<br><label class="small" style="font-weight:normal" title="Tick/untick ${esc(s.name)} for every KPI shown"><input type="checkbox" class="gCol" data-n="${esc(s.name)}"> all</label></th>`).join("")}
       <th>All</th><th></th></tr>
-    ${shown.map(g=>`<tr style="background:#f6eeee"><td colspan="2" style="color:var(--maroon);font-weight:700">KRA ${g.no}: ${esc(g.name)}</td>${staff.map(s=>`<td class="small" style="text-align:center;font-weight:600;color:var(--maroon);white-space:nowrap">${esc(s.name.split(" ")[0])}</td>`).join("")}<td class="small" style="text-align:center;font-weight:600">All</td><td></td></tr>`+
+    ${shown.map(g=>`<tr class="ae-kh"><td colspan="2">KRA ${g.no}: ${esc(g.name)}</td>${staff.map(s=>`<td class="small" style="text-align:center;white-space:nowrap">${esc(s.name.split(" ")[0])}</td>`).join("")}<td class="small" style="text-align:center">All</td><td></td></tr>`+
       g.items.map(k=>`<tr data-id="${esc(k.id)}"><td><b>${esc(k.id)}</b> ${esc(k.kpi)}</td><td class="small">${esc(k.frequency||"")}</td>
         ${staff.map(s=>`<td style="text-align:center"><input type="checkbox" class="gc" data-n="${esc(s.name)}" ${(k.assignees||[]).includes(s.name)?"checked":""}></td>`).join("")}
         <td style="text-align:center"><input type="checkbox" class="gRow" title="All staff"></td>
@@ -1310,9 +1492,9 @@ function hodKpis(t){
   const refresh = ()=>{
     const ch = Object.keys(pend).filter(id=>{ const k=board.kpis.find(x=>x.id===id); const a=new Set(k.assignees||[]); const p=pend[id]; return a.size!==p.size||[...p].some(n=>!a.has(n)); });
     kl.querySelectorAll("tr[data-id]").forEach(tr=>{
-      const on = ch.includes(tr.dataset.id); tr.style.background = on?"#fff6d6":"";
+      const on = ch.includes(tr.dataset.id); tr.classList.toggle("ae-chg", on);
       const bx=[...tr.querySelectorAll(".gc")]; tr.querySelector(".gRow").checked = bx.every(c=>c.checked);
-      tr.querySelector("td").style.color = bx.some(c=>c.checked)?"":"#b42318";
+      tr.querySelector("td").style.color = bx.some(c=>c.checked)?"":"var(--s-delay)";
     });
     kl.querySelectorAll(".gCol").forEach(c=>{ const bx=[...kl.querySelectorAll(`.gc[data-n="${CSS.escape(c.dataset.n)}"]`)]; c.checked = bx.length && bx.every(x=>x.checked); });
     saveB.disabled = !ch.length; info.textContent = ch.length ? `${ch.length} KPI(s) changed — click Save changes` : "Tick boxes to give a KPI to a staff member, untick to remove.";
@@ -1323,16 +1505,103 @@ function hodKpis(t){
   kl.querySelectorAll(".gRow").forEach(c=>c.onchange=()=>{ c.closest("tr").querySelectorAll(".gc").forEach(b=>setBox(b,c.checked)); refresh(); });
   kl.querySelectorAll(".gCol").forEach(c=>c.onchange=()=>{ kl.querySelectorAll(`.gc[data-n="${CSS.escape(c.dataset.n)}"]`).forEach(b=>setBox(b,c.checked)); refresh(); });
   kl.querySelectorAll(".g-ed").forEach(b=>b.onclick=()=>showK(board.kpis.find(x=>x.id===b.closest("tr").dataset.id)));
-  kl.querySelector("#gUndo").onclick = rer;
+  kl.querySelector("#gUndo").onclick = redraw;
   refresh();
   saveB.onclick = async ()=>{
     const ch = refresh();
     const empty = ch.filter(id=>!pend[id].size);
     if(empty.length && !confirm(`KPI ${empty.join(", ")} will have no staff. Save anyway?`)) return;
     saveB.disabled = true;
-    try{ await A("hod_set_assignees_bulk",{p_rows:ch.map(id=>({id,assignees:[...pend[id]]}))}); toast(`Saved — ${ch.length} KPI(s) updated`); await loadBoard(); }
+    try{ await A("hod_set_assignees_bulk",{p_rows:ch.map(id=>({id,assignees:[...pend[id]]}))}); toast(`Saved — ${ch.length} KPI(s) updated`); await rer(); }
     catch(e){ toast(e.message); saveB.disabled=false; }
   };
+}
+
+/* ---------- Staff front: my KPIs with their duties (duties = KPI work) ---------- */
+let SKV = "kpis", SK = null;
+function skMine(){ const me = session.name, myDu = (SK && SK.duties || []).filter(x=>x.staff_id===session.id), ids = new Set(myDu.map(x=>x.kpi_id).filter(Boolean));
+  return {myDu, kpis: board.kpis.filter(k=>kpiOwn(k).resp.includes(me) || ids.has(k.id))}; }
+async function staffKpiBlock(el){
+  el.innerHTML = `<div class="card sk"><div class="sk-top"><h2 style="margin:0">My KPIs &amp; duties</h2>
+      <div class="sk-seg">${[["kpis","My KPIs & duties"],["sheet","My KRA & KPI sheet"],["duties","Duty list"]].map(([k,l])=>`<button data-v="${k}" class="${SKV===k?"on":""}">${l}</button>`).join("")}</div></div>
+    <div id="skBody"><div class="muted">Loading…</div></div></div>`;
+  el.querySelectorAll(".sk-seg button").forEach(b=>b.onclick=()=>{ SKV = b.dataset.v; staffKpiBlock(el); });
+  const body = el.querySelector("#skBody");
+  if(SKV==="duties"){ if(session.is_hod){ dutWho = String(session.id); return dutiesView(body, true); } return dutiesView(body, false); }
+  try{ if(!SK || SK.date!==board.date) SK = await A("duties_get",{p_date:board.date}); if(SK && SK.error) throw new Error(SK.error); }
+  catch(e){ SK = {date:board.date, duties:[]}; body.insertAdjacentHTML("beforebegin", `<div class="small muted">Duties could not be loaded: ${esc(e.message)}</div>`); }
+  skDraw(el, body);
+}
+function skDraw(el, body){
+  const {myDu, kpis} = skMine(), dmap = dutiesByKpi(myDu);
+  if(SKV==="sheet"){ body.innerHTML = `<div class="row noprint" style="margin-bottom:8px"><span class="small muted">Read-only sheet of your KPIs. To change it, ask your HOD (Admin).</span><button class="btn sm" id="skPr" style="margin-left:auto">🖨 Print</button></div>` + (kpis.length ? kpiSheetHtml(kpis, dmap) : '<div class="muted">No KPIs assigned yet. Ask your HOD.</div>');
+    const p = body.querySelector("#skPr"); if(p) p.onclick = ()=>window.print(); return; }
+  const tree = dzTree(kpis), kw = board.kra_weights || {}, now = myDu.filter(x=>x.freq!=="As needed" && x.status!=="Not applicable"), doneN = now.filter(x=>x.status==="Done").length;
+  const ps = kpis.map(kpiPct).filter(p=>p!=null), avg = ps.length ? ps.reduce((a,b)=>a+b,0)/ps.length : null;
+  const unlinked = myDu.filter(x=>!x.kpi_id);
+  const duRow = x => { const due = dutDue(x, SK.date);
+    return `<div class="skd ${x.status==="Done"?"done":x.status==="Not done"?"no":x.status==="Not applicable"?"na":""} ${due?due.cls:""}" data-du="${x.id}">
+      <button class="skd-tk" data-st="Done" title="${x.status==="Done"?"Untick":"Mark done"}" aria-label="Done">${x.status==="Done"?"✓":""}</button>
+      <div class="skd-m"><div>${x.title_local?`${esc(x.title_local)} <span class="small muted">${esc(x.title)}</span>`:esc(x.title)}</div>
+        <div class="dmeta"><span>${esc(x.freq)}</span>${x.due_time?`<span>🕘 ${esc(x.due_time)}</span>`:""}${due?`<span class="dd ${due.cls}">${esc(due.label)}</span>`:""}${x.ref?`<span>No. ${esc(x.ref)}</span>`:""}${isPay(x)?`<span>₹ payment</span>`:""}
+        ${x.fields&&x.vals?`<span class="dvals">${valSum(x.fields,x.vals)}</span>`:x.fields&&x.prev?`<span class="dvals prev">Last (${fmtD(x.prev.period)}): ${valSum(x.fields,x.prev.vals)}</span>`:""}${dutPaid(x)}${x.status&&x.status!=="Done"?`<span class="muted">${esc(x.status)}${x.note?" · "+esc(x.note):""}</span>`:x.status==="Done"&&x.note&&!x.paid_on?`<span class="muted">${esc(x.note)}</span>`:""}</div></div>
+      <div class="skd-a"><button class="btn sm skd-b ${x.status==="Not done"?"on":""}" data-st="Not done" title="Not done">✗</button><button class="btn sm skd-b ${x.status==="Not applicable"?"on":""}" data-st="Not applicable" title="Not applicable this period">N/A</button></div></div>`; };
+  const card = k => { const p = kpiPct(k), du = dmap[k.id] || [], dn = du.filter(x=>x.status==="Done").length, dt = du.filter(x=>x.freq!=="As needed" && x.status!=="Not applicable").length;
+    return `<div class="skc" data-kpi="${esc(k.id)}"><div class="skc-h"><span class="skc-id">${esc(k.id)}</span><div class="grow"><b>${esc(k.kpi)}</b>
+        <div class="small muted">${esc(k.frequency||"")} · weight ${k.weight!=null?r1(+k.weight)+"% of KRA":"–"} · ${esc(ownTxt(k))}</div></div>
+        ${dzRing(p, 58, 7, `<b class="skc-p">${dzPct(p)}</b>`)}</div>
+      <div class="skc-tm"><div><span>🎯 Target</span>${esc(k.target||"Not set")}</div><div><span>📏 Measured by</span>${esc(k.measured_by||"Not set")}</div></div>
+      ${dzBar(p)}
+      <div class="skc-src small">${+k.duty_total>0?`Auto from duties: <b>${k.duty_done}/${k.duty_total}</b> done this period${kpiOwn(k).resp.length>1?" (whole team)":""}`:`Manual %. ${pill(k.status)}`}</div>
+      ${du.length?`<details class="skc-du" ${dt<=10?"open":""}><summary>My duties for this KPI · <b>${dn}/${dt}</b> done</summary>${du.map(duRow).join("")}</details>`:'<div class="small muted" style="margin-top:6px">No routine duties linked. Update the % below.</div>'}
+      <details class="skc-up"><summary>Update status / % / note</summary>${kpiCard(k)}</details></div>`; };
+  body.innerHTML = `<div class="sk-sum">${dzRing(avg, 92, 10, `<b>${dzPct(avg)}</b><small>my KPIs</small>`)}
+      <div class="sk-sumt"><div><b>${kpis.length}</b> KPIs</div><div>Duties done this period: <b>${doneN}/${now.length}</b></div>${dzBar(now.length?doneN*100/now.length:0)}<div class="small muted">Tick your duties. Your KPI % updates at once and shows on the dashboard and in the HOD report.</div></div></div>
+    ${tree.map(o=>`<div class="sk-okr">${o.id?`<span class="dz-oid">${esc(o.id)}</span>`:""}<b>${esc(o.title)}</b></div>
+      ${o.kras.map(g=>`<div class="sk-kra"><span class="dz-kno">KRA ${g.no}</span><b>${esc(g.name)}</b><span class="dz-w">KRA weight ${r1(+kw[g.no]||0)}%</span></div><div class="sk-grid">${g.items.map(card).join("")}</div>`).join("")}`).join("")||'<div class="muted">No KPIs assigned yet. Ask your HOD.</div>'}
+    ${unlinked.length?`<details class="skc-du" style="margin-top:12px"><summary>Other duties (not linked to a KPI) · ${unlinked.filter(x=>x.status==="Done").length}/${unlinked.length} done</summary>${unlinked.map(duRow).join("")}</details>`:""}`;
+  body.querySelectorAll(".skc-up").forEach(d=>wireKpiCards(d));
+  const find = id => SK.duties.find(y=>y.id===+id);
+  const after = async () => { try{ const [b, d] = await Promise.all([rpc("get_board",{p_staff_id:session.id,p_pin:session.pin}), A("duties_get",{p_date:board.date})]); if(b && !b.error) board = b; if(d && !d.error) SK = d; }catch(e){} if(body.isConnected) skDraw(el, body); };
+  /* local update first so the KPI % moves at once, then reload from the server */
+  const local = (x, st) => { const k = board.kpis.find(q=>q.id===x.kpi_id), cnt = s => x.freq==="As needed" ? [0,0] : [s==="Done"?1:0, s==="Not applicable"?0:1];
+    if(k && +k.duty_total>=0){ const [d0,t0] = cnt(x.status), [d1,t1] = cnt(st); k.duty_done = (+k.duty_done||0)-d0+d1; k.duty_total = (+k.duty_total||0)-t0+t1; }
+    x.status = st; skDraw(el, body); };
+  const mark = async (x, st, extra) => { const old = x.status; local(x, st);
+    try{ const r = await A("duty_mark",{p_duty_id:x.id, p_date:SK.date, p_status:st, p_note:(extra&&extra.note)??null, ...(extra||{}).more}); if(r && r.error) throw new Error(r.error); }
+    catch(e){ toast(e.message); local(x, old); }
+    after(); };
+  body.querySelectorAll(".skd [data-st]").forEach(b=>b.onclick = ()=>{
+    const x = find(b.closest(".skd").dataset.du), st = x.status===b.dataset.st ? null : b.dataset.st;
+    if(st==="Done" && (x.fields || isPay(x))) return skForm(x, b.closest(".skd"), mark);
+    let note = null; if(st==="Not done"){ note = prompt("Why not done?", x.note||""); if(note===null) return; }
+    mark(x, st, {note});
+  });
+}
+/* payment (paid date, amount) and value duties (e.g. reconciled / total) */
+function skForm(x, row, mark){
+  document.querySelectorAll(".sk .dpay").forEach(e=>e.remove());
+  const f = document.createElement("div"), today = board.date, pv = (x.prev && x.prev.vals) || {}, cv = x.vals || {}, due = dutDueDate(x);
+  const val = fd => cv[fd.k] ?? (fd.keep ? pv[fd.k] ?? "" : "");
+  f.className = "dpay";
+  f.innerHTML = (isPay(x) ? `<div><label class="f">Paid on</label><input type="date" class="pDt" value="${x.paid_on || today}" max="${today}"></div>
+      <div><label class="f">Amount ₹ (optional)</label><input type="number" class="pAmt" min="0" step="0.01" value="${x.amount ?? ""}" style="width:130px"></div>` : "")
+    + (x.fields||[]).map(fd=>`<div><label class="f">${esc(fd.l)}</label>${fd.t==="status"?`<select data-k="${fd.k}" style="width:auto">${BR_ST.map(o=>`<option ${o===val(fd)?"selected":""} value="${o}">${o||"—"}</option>`).join("")}</select>`
+        :`<input data-k="${fd.k}" type="${fd.t==="num"?"number":fd.t==="date"?"date":"text"}" ${fd.t==="num"?'min="0" step="1" style="width:120px"':""} value="${esc(String(val(fd)))}">`}</div>`).join("")
+    + `<div style="flex:1;min-width:160px"><label class="f">${isPay(x)?"Reference / note (optional)":"Notes (optional)"}</label><input type="text" class="pNote" value="${esc(x.note||"")}" style="width:100%"></div>
+      <button class="btn primary pSave">Save</button><button class="btn pCan">Cancel</button>
+      ${isPay(x)?(due?`<div class="small muted" style="width:100%">Due date: <b>${fmtD(due)}</b>. Paid on or before this counts as on time.</div>`:`<div class="small muted" style="width:100%">No due date set, so this payment is not counted for on-time accuracy.</div>`):""}`;
+  row.after(f); const fi = f.querySelector("input,select"); if(fi) fi.focus();
+  f.querySelector(".pCan").onclick = ()=>f.remove();
+  f.querySelector(".pSave").onclick = ()=>{ const more = {};
+    if(isPay(x)){ const dt = f.querySelector(".pDt").value, am = f.querySelector(".pAmt").value; if(!dt) return toast("Enter the date it was paid"); more.p_paid_on = dt; more.p_amount = am===""?null:+am; }
+    if(x.fields){ const v = {}; f.querySelectorAll("[data-k]").forEach(e=>{ const fd = x.fields.find(q=>q.k===e.dataset.k); if(e.value!=="") v[e.dataset.k] = fd.t==="num" ? +e.value : e.value; });
+      const bad = x.fields.find(fd=>fd.t==="num" && v[fd.k]!=null && (v[fd.k]<0 || !isFinite(v[fd.k]))); if(bad) return toast(`${bad.l}: enter a number`);
+      if(v.recon!=null && v.total!=null && v.recon > v.total) return toast("Reconciled cannot be more than the total");
+      if(v.recv!=null && v.total!=null && v.recv > v.total) return toast("Received cannot be more than the total");
+      more.p_vals = v; }
+    if(isPay(x)){ x.paid_on = more.p_paid_on; x.amount = more.p_amount; }
+    mark(x, "Done", {note: f.querySelector(".pNote").value, more}); };
 }
 function hodTeam(t){
   const team = teamToday();
