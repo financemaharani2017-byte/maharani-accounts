@@ -259,6 +259,7 @@ body[data-theme=midnight] img[src^="data:image/png"]{filter:none}
 .dz-gauge .dz-rw circle:first-of-type{stroke:rgba(255,255,255,.22)}.dz-gauge .dz-gv{font-size:38px;font-weight:800;letter-spacing:-1px}.dz-gauge .dz-gl{font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.6px}
 .dz-geb{font-size:12px;text-transform:uppercase;letter-spacing:.8px;opacity:.85}.dz-grade{font-size:26px;font-weight:800;margin:2px 0 6px;color:#fff!important;text-shadow:0 1px 0 rgba(0,0,0,.15)}.dz-gsub{font-size:12px;opacity:.92;margin-top:4px}.dz-gsub b{color:#fff!important}
 .dz-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+@media(min-width:900px){.dz-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .dz-tile{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
 .dz-tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tc)}.dz-tile:hover{transform:translateY(-2px);box-shadow:0 8px 20px -12px rgba(0,0,0,.3)}
 .dz-ti{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:800;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);flex:none}
@@ -450,7 +451,7 @@ body.is-login header.top .brand{display:none}
 @media (min-width:761px){.tabs.ntabs{top:calc(var(--hdh,92px) + 6px)}.admnav{top:calc(var(--hdh,92px) + 70px)}}
 /* wide content never pushes the page sideways */
 .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
-main{max-width:min(1180px,100%);box-sizing:border-box;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));padding-bottom:max(20px,env(safe-area-inset-bottom))}
+main{max-width:min(1720px,100%);box-sizing:border-box;padding-left:max(clamp(20px,2.5vw,44px),env(safe-area-inset-left));padding-right:max(clamp(20px,2.5vw,44px),env(safe-area-inset-right));padding-bottom:max(20px,env(safe-area-inset-bottom))}
 main input,main select,main textarea{max-width:100%}
 .adm>*{min-width:0}
 pre,code{white-space:pre-wrap;word-break:break-word}
@@ -4462,7 +4463,7 @@ if("serviceWorker" in navigator && location.protocol==="https:") navigator.servi
 </script>
 <script>
 (function(){
-  var APP_VERSION = "2026.12.23-7", BASE = "", KEY = "mwcUpdLater";
+  var APP_VERSION = "2026.12.23-8", BASE = "", KEY = "mwcUpdLater";
   function show(info){
     if(document.getElementById("updPop")) return;
     var notes = (info.notes||[]).slice(0,5).map(function(x){ return "<li>"+String(x).replace(/[<>&]/g,"")+"</li>"; }).join("");
