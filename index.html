@@ -3635,7 +3635,7 @@ function slideBody(d, s, i, total, head){
   case "attention": return `<div class="slide">${head("Needs management attention", `${d.attention.length} delayed / on hold · ${d.pending.length} not started`)}<div class="two"><div><h3>Delayed / on hold</h3>${d.attention.length?`<table class="st">${d.attention.slice(0,8).map(k=>`<tr><td><b>${esc(k.id)}</b> ${esc(k.kpi)}<div class="mut">${esc(ownTxt(k, d.staff))}${k.note?" · "+esc(k.note):""}</div></td><td class="r"><span class="pl" style="background:#${STC[k.status]}">${esc(k.status)}</span></td></tr>`).join("")}</table>`:`<div class="ok" style="font-size:22px">✓ Nothing delayed or on hold</div>`}</div>
     <div><h3>Not yet started</h3>${d.pending.length?`<table class="st">${d.pending.slice(0,9).map(k=>`<tr><td><b>${esc(k.id)}</b> ${esc(k.kpi)}</td></tr>`).join("")}</table>${d.pending.length>9?`<div class="mut">+ ${d.pending.length-9} more</div>`:""}`:`<div class="ok" style="font-size:22px">✓ All KPIs started</div>`}</div></div>${sFoot(d)}</div>`;
   case "team": return `<div class="slide">${head("Team & responsibilities",`${d.staff.length} members`)}<div class="tg">${d.staff.map(m=>{ const ks = d.kpis.filter(k=>k.assignees.includes(m.name)), st = stats(ks), ups = d.today.filter(u=>u.staff===m.name).length;
-      return `<div class="tm"><div class="tmn">${esc(m.name)}</div><div class="tmd">${esc(m.designation||m.role||"")}</div><div class="tmr">${esc((m.responsibilities||"").slice(0,110))}${(m.responsibilities||"").length>110?"…":""}</div><div class="tmf"><span>${m.is_hod?`Supervises ${ks.length} KPIs`:`${ks.length} KPIs`}</span><span>${st.total?(st.c["Completed"]+st.c["On track"])+" done / on track":""}</span><span>${ups?ups+" updates":"no update"}</span></div></div>`; }).join("")}</div>${sFoot(d)}</div>`;
+      return `<div class="tm"><div class="tmn">${esc(m.name)}</div><div class="tmd">${esc(m.designation||m.role||"")}</div><div class="tmr">${esc((m.responsibilities||"").slice(0,300))}${(m.responsibilities||"").length>300?"…":""}</div><div class="tmf"><span>${m.is_hod?`Supervises ${ks.length} KPIs`:`${ks.length} KPIs`}</span><span>${st.total?(st.c["Completed"]+st.c["On track"])+" done / on track":"–"}</span><span>${ups?ups+" updates":"no update"}</span></div></div>`; }).join("")}</div>${sFoot(d)}</div>`;
   case "next": { const a = s.points!=null ? s.points.split(/\n+/).filter(x=>x.trim()) : deckActions(d); return `<div class="slide">${head(r_hasNote(d)?"HOD note & next steps":"Next steps","Actions for the coming month")}<div class="pad"><ol class="acts">${a.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>Continue the current plan.</li>"}</ol></div>${sFoot(d)}</div>`; }
   case "end": return `<div class="slide s-title"><img class="tt-wm" src="${deckTpl().tdark?WM_W:WM}" alt=""><img class="tt-logo" src="${deckTpl().tdark?LOGO_W:LOGO_C}" alt="Maharani Wedding Collections Pvt Ltd"><div class="tt-gold"></div><h1>Thank you</h1><div class="tt-sub" style="font-size:24px">Questions &amp; discussion</div><div class="tt-end"><div class="tt-k">Our vision</div><div class="tt-ev"><span class="tt-q">“</span>${esc(visionText())}<span class="tt-q">”</span></div></div><div class="tt-meta">Accounts Department · ${fmtD(d.r.as_of)}</div></div>`;
   }
@@ -3696,10 +3696,10 @@ const DECK_CSS = `
 .cb i:where(.slide,.slide *,.deckwrap *){display:block;width:100%;background:var(--d-colg);border-radius:8px 8px 0 0}
 .cv:where(.slide,.slide *,.deckwrap *){font-size:15px;font-weight:700;margin-bottom:6px}.cm:where(.slide,.slide *,.deckwrap *){font-weight:700;margin-top:8px}.cp:where(.slide,.slide *,.deckwrap *){font-size:15px;text-align:center;margin-top:4px}
 .leg:where(.slide,.slide *,.deckwrap *){display:flex;gap:18px;margin-top:20px;font-size:14px;color:var(--d-muted)}.leg i:where(.slide,.slide *,.deckwrap *){display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:middle}
-.tg:where(.slide,.slide *,.deckwrap *){display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:24px 60px}
-.tm:where(.slide,.slide *,.deckwrap *){background:var(--d-panel);border-radius:14px;padding:14px 16px;border-left:5px solid var(--d-pri);min-height:150px;position:relative}
-.tmn:where(.slide,.slide *,.deckwrap *){font-size:20px;font-weight:800}.tmd:where(.slide,.slide *,.deckwrap *){font-size:14px;color:var(--d-acc);font-weight:700;margin:2px 0 6px}.tmr:where(.slide,.slide *,.deckwrap *){font-size:13px;color:var(--d-ink2);line-height:1.35}
-.tmf:where(.slide,.slide *,.deckwrap *){position:absolute;bottom:10px;left:16px;right:16px;display:flex;justify-content:space-between;font-size:12.5px;color:var(--d-muted);font-weight:600}
+.tg:where(.slide,.slide *,.deckwrap *){display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:14px;padding:20px 60px 14px;height:calc(100% - 190px);box-sizing:border-box}
+.tm:where(.slide,.slide *,.deckwrap *){background:var(--d-panel);border-radius:14px;padding:12px 16px;border-left:5px solid var(--d-pri);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tmn:where(.slide,.slide *,.deckwrap *){font-size:20px;font-weight:800}.tmd:where(.slide,.slide *,.deckwrap *){font-size:14px;color:var(--d-acc);font-weight:700;margin:2px 0 6px}.tmr:where(.slide,.slide *,.deckwrap *){font-size:12.5px;color:var(--d-ink2);line-height:1.35;flex:1;min-height:0;overflow:hidden}
+.tmf:where(.slide,.slide *,.deckwrap *){margin-top:8px;padding-top:8px;border-top:1px solid rgba(127,127,127,.25);display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--d-muted);font-weight:600;white-space:nowrap}
 .acts:where(.slide,.slide *,.deckwrap *){font-size:24px;line-height:1.5;margin:10px 0 0;padding-left:34px}.acts li:where(.slide,.slide *,.deckwrap *){margin-bottom:12px}.acts li::marker:where(.slide,.slide *,.deckwrap *){color:var(--d-acc);font-weight:800}
 .acts.ach li::marker:where(.slide,.slide *,.deckwrap *){content:"✔  ";color:var(--d-ok)}.acts.wk li::marker:where(.slide,.slide *,.deckwrap *){content:"⚠  ";color:var(--d-warn)}
 .acts.ach li:where(.slide,.slide *,.deckwrap *),.acts.wk li:where(.slide,.slide *,.deckwrap *){font-size:21px;margin-bottom:12px;line-height:1.35}
@@ -3732,7 +3732,7 @@ const DECK_CSS = `
 .vs-q:where(.slide,.slide *,.deckwrap *){font-family:var(--d-vf,var(--d-hf));font-style:italic;font-size:30px;line-height:1.1;font-weight:700;color:var(--d-pri);flex:1;white-space:nowrap}
 .vs-n:where(.slide,.slide *,.deckwrap *){font-size:14px;color:var(--d-muted);font-weight:700;white-space:nowrap}
 .vstrip+.okrs:where(.slide,.slide *,.deckwrap *){padding-top:14px}
-.dk-bar:where(.slide,.slide *,.deckwrap *){position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:201;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:10px;opacity:.15;transition:opacity .2s}.dk-bar:hover:where(.slide,.slide *,.deckwrap *){opacity:1}
+.dk-bar:where(.slide,.slide *,.deckwrap *){position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:201;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:10px;opacity:0;transition:opacity .2s}.dk-bar:hover:where(.slide,.slide *,.deckwrap *){opacity:1}
 .dk-bar button:where(.slide,.slide *,.deckwrap *){background:#fff;border:0;border-radius:7px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
 @media print{ @page{size:13.333in 7.5in;margin:0} body>*:not(.deckwrap){display:none!important} .deckwrap{position:static;background:#fff;display:block} .deckwrap .stage{transform:none!important;width:13.333in;height:auto} .slide{display:block!important;position:relative;width:1280px;height:720px;page-break-after:always;zoom:0.997} .dk-bar:where(.slide,.slide *,.deckwrap *){display:none} }
 `;
@@ -4203,7 +4203,7 @@ async function buildPptx(d, slides, tplId){
         sl.addShape(P.ShapeType.rect,{x,y,w:2.9,h:2.45,fill:{color:C.cream},line:{color:C.cream}}); sl.addShape(P.ShapeType.rect,{x,y,w:0.07,h:2.45,fill:{color:C.maroon},line:{color:C.maroon}});
         sl.addText(m.name,{x:x+0.2,y:y+0.1,w:2.6,h:0.4,fontFace:F,fontSize:15,bold:true,color:C.ink});
         sl.addText(m.designation||m.role||"",{x:x+0.2,y:y+0.48,w:2.6,h:0.3,fontFace:F,fontSize:10.5,bold:true,color:C.gold});
-        sl.addText((m.responsibilities||"").slice(0,140),{x:x+0.2,y:y+0.8,w:2.6,h:1.15,fontFace:F,fontSize:9,color:C.ink2,valign:"top"});
+        sl.addText((m.responsibilities||"").slice(0,260),{x:x+0.2,y:y+0.8,w:2.6,h:1.15,fontFace:F,fontSize:8,color:C.ink2,valign:"top",fit:"shrink"});
         sl.addText(`${m.is_hod?"Supervises "+ks.length:ks.length} KPIs · ${st.total?(st.c["Completed"]+st.c["On track"])+" done / on track":""} · ${ups?ups+" updates":"no update"}`,{x:x+0.2,y:y+2.0,w:2.6,h:0.3,fontFace:F,fontSize:9,bold:true,color:C.muted}); });
       break; }
     case "custom": { head(sl, s.title||"Notes", s.sub||"", i);
@@ -4462,7 +4462,7 @@ if("serviceWorker" in navigator && location.protocol==="https:") navigator.servi
 </script>
 <script>
 (function(){
-  var APP_VERSION = "2026.12.23-6", BASE = "", KEY = "mwcUpdLater";
+  var APP_VERSION = "2026.12.23-7", BASE = "", KEY = "mwcUpdLater";
   function show(info){
     if(document.getElementById("updPop")) return;
     var notes = (info.notes||[]).slice(0,5).map(function(x){ return "<li>"+String(x).replace(/[<>&]/g,"")+"</li>"; }).join("");
