@@ -142,6 +142,72 @@ table.ptab{width:100%;border-collapse:collapse;font-size:14px}table.ptab th,tabl
 .dm.on-Done{background:#15803d;color:#fff;border-color:#15803d}.dm.on-Notdone{background:#b91c1c;color:#fff;border-color:#b91c1c}.dm.on-Notapplicable{background:#6b7280;color:#fff;border-color:#6b7280}
 @media(max-width:640px){.drow{flex-direction:column}.dact{justify-content:flex-start}}
 .okrg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}.okrc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;border-top:4px solid #7a1f2b}.okrh{font-size:15px;margin-bottom:4px}.okrc ul{margin:4px 0 8px 16px;padding:0}.okrk{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0;border-top:1px dashed var(--line)}
+/* ==== PFD ==== */
+.pf-card,.pf-fri,.pf-team{border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.05)}
+.pf-head{display:flex;align-items:center;gap:14px;margin:-16px -16px 12px;padding:16px 18px;border-radius:16px 16px 0 0;background:var(--grad,linear-gradient(120deg,var(--maroon-d),var(--maroon)));color:#fff}
+.pf-ttl{flex:1;min-width:0}.pf-ttl h2{margin:2px 0;font-size:21px;color:#fff}.pf-sub{font-size:13px;opacity:.9}
+.pf-kick{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;opacity:.85;font-weight:700;color:inherit}
+.pf-fri .pf-kick,.pf-team .pf-kick{color:var(--accent,var(--maroon))}
+.pf-ring{--p:0;width:74px;height:74px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;background:conic-gradient(var(--gold) calc(var(--p)*1%),rgba(255,255,255,.22) 0)}
+.pf-ring>div{width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.pf-ring b{font-size:17px}.pf-ring small{font-size:10px;opacity:.85}
+.pf-tools,.pf-chips,.pf-add,.pf-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.pf-tools input[type=date]{width:auto;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.pf-att{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}.pf-att select{width:auto;padding:5px 8px;border-radius:8px;border:1px solid var(--line)}
+.pf-chip{display:inline-flex;gap:4px;align-items:center;font-size:12.5px;padding:4px 10px;border-radius:999px;background:#f3f4f6;color:#374151;white-space:nowrap}
+.pf-pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:#e5e7eb;color:#374151;white-space:nowrap}
+.pf-ok{background:#dcfce7!important;color:#166534!important}.pf-part,.pf-warn{background:#fef3c7!important;color:#92400e!important}.pf-bad{background:#fee2e2!important;color:#991b1b!important}
+.pf-info{background:#dbeafe!important;color:#1e40af!important}.pf-due{background:#eef2ff;color:#3730a3}.pf-grey{background:#f3f4f6;color:#6b7280}
+.pf-rv{margin:8px 0}
+.pf-grp{border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden;background:var(--card)}
+.pf-gh{display:flex;gap:10px;align-items:center;padding:9px 12px;background:linear-gradient(90deg,rgba(184,134,47,.14),rgba(184,134,47,.03));border-bottom:1px solid var(--line)}
+.pf-gh.other{background:#f8fafc}
+.pf-kid{flex:0 0 auto;min-width:38px;text-align:center;font-weight:800;font-size:12.5px;padding:4px 7px;border-radius:8px;background:var(--accent,var(--maroon));color:#fff}
+.pf-gh.other .pf-kid{background:#94a3b8}
+.pf-gt{flex:1;min-width:0;display:flex;flex-direction:column}.pf-gt b{font-size:13.5px;line-height:1.3}.pf-gt small{font-size:11.5px;color:var(--muted)}
+.pf-gc{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.pf-row{display:grid;grid-template-columns:26px 1fr minmax(230px,38%) 28px;gap:8px;align-items:start;padding:8px 12px;border-top:1px solid #f1f1f1;border-left:4px solid transparent}
+.pf-grp .pf-row:first-of-type{border-top:0}
+.pf-row.pf-r-ok{border-left-color:#16a34a;background:#f7fdf9}.pf-row.pf-r-part{border-left-color:#d97706}.pf-row.pf-r-bad{border-left-color:#dc2626;background:#fffafa}
+.pf-n{font-size:12px;color:var(--muted);padding-top:8px;text-align:right}
+.pf-main input,.pf-eod input,.pf-link,.pf-addk,.pf-x,.pf-iss,.pf-wf textarea,.pf-fri textarea,.pf-fri select,.pf-fri input,.pf-tm input,.pf-tm select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px}
+.pf-tx{padding-top:6px}.pf-rm{margin-top:4px;color:var(--muted)}
+.pf-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}.pf-src{font-size:11.5px;color:var(--muted)}
+.pf-link{font-size:12px!important;padding:3px 6px!important;width:auto!important;max-width:100%;color:var(--muted)}
+.pf-seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:5px}
+.pf-seg button{flex:1;border:0;background:#fff;padding:6px 4px;font-size:12.5px;cursor:pointer;color:#4b5563;border-right:1px solid var(--line);white-space:nowrap}
+.pf-seg button:last-child{border-right:0}.pf-seg button.on{font-weight:700}
+.pf-del{border:0;background:none;color:#9ca3af;font-size:16px;cursor:pointer;padding-top:6px}.pf-del:hover{color:#dc2626}
+.pf-empty{padding:18px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:14px;margin:10px 0}
+.pf-addk{width:auto!important;max-width:320px}
+.pf-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pf-two h3{font-size:14px;margin:12px 0 6px}
+.pf-x{margin-bottom:5px}.pf-iss,.pf-fri textarea{min-height:64px}
+.pf-sum{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin:12px 0 4px;padding:9px 12px;background:#faf7f2;border-radius:10px}
+.pf-sum .ok b{color:#15803d}.pf-sum .part b{color:#b45309}.pf-sum .bad b{color:#b91c1c}
+.pf-fh{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.pf-fh h2{margin:2px 0 0}
+.pf-kra{margin:12px 0}.pf-krah{font-weight:800;font-size:13px;color:var(--accent,var(--maroon));padding:6px 0;border-bottom:2px solid var(--gold)}
+.pf-wrow{display:grid;grid-template-columns:1fr minmax(260px,40%);gap:10px;padding:9px 0;border-bottom:1px solid #f1f1f1}
+.pf-wk1{display:flex;gap:10px;align-items:flex-start;font-size:13.5px}.pf-wk2{display:flex;gap:6px}.pf-wk2 select{width:140px!important;flex:0 0 auto}
+.pf-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}
+.pf-tiles>div{border-radius:12px;padding:10px 12px;background:linear-gradient(135deg,#fff,#faf7f2);border:1px solid var(--line)}
+.pf-tiles small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}.pf-tiles b{font-size:22px}.pf-tiles .bad b{color:#b91c1c}
+.pf-tm{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--card)}
+.pf-tmh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pf-av{width:42px;height:42px;border-radius:50%;overflow:hidden;flex:0 0 auto;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--grad,linear-gradient(135deg,var(--maroon),var(--gold)))}.pf-av img{width:100%;height:100%;object-fit:cover}
+.pf-tmn{min-width:140px;display:flex;flex-direction:column}.pf-tmn small{color:var(--muted);font-size:12px}
+.pf-tmc{display:flex;gap:6px;flex-wrap:wrap}
+.pf-tmp{flex:1;min-width:150px}.pf-tmp small{font-size:12px;color:var(--muted)}.pf-tmp .bad{color:#b91c1c}
+.pf-bar{height:9px;border-radius:99px;background:#eee;overflow:hidden}.pf-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent,var(--maroon)),var(--gold))}
+.pf-tmb{margin-top:8px}
+.pf-tmr{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}.pf-tmr select{width:auto!important}.pf-tmr input{flex:1;min-width:180px;width:auto!important}
+.pf-shot{box-shadow:none!important}
+@media(max-width:700px){
+  .pf-row{grid-template-columns:22px 1fr 24px}.pf-eod{grid-column:2/3}
+  .pf-two,.pf-wrow{grid-template-columns:1fr}
+  .pf-head{flex-wrap:nowrap}.pf-ring{width:62px;height:62px}.pf-ring>div{width:48px;height:48px}
+  .pf-addk{max-width:100%;width:100%!important}
+}
+@media print{.pf-head{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -1095,7 +1161,7 @@ function hodKpis(t){
 }
 function hodTeam(t){
   const team = teamToday();
-  t.innerHTML = `<div class="card"><h2>Team updates — ${fmtD(board.date)}</h2>
+  t.innerHTML = `<div class="pf-teambox"></div><div class="card"><h2>Team updates — ${fmtD(board.date)}</h2>
     <div class="row" style="margin-bottom:10px"><label class="small">Show date <input type="date" id="dt" value="${board.date}" style="width:auto"></label></div>
     <table><tr><th>Member</th><th>Updated?</th><th>KPIs</th><th style="width:22%">KPI status</th><th>Today's entries</th></tr>
     ${team.map(m=>`<tr><td><b>${esc(m.name)}</b><div class="small muted">${esc([m.designation,m.role].filter(Boolean).join(" · "))}</div></td>
@@ -1114,7 +1180,356 @@ function hodTeam(t){
     try{ await rpc("hod_reset_pin",{p_staff_id:session.id,p_pin:session.pin,p_target:+t.querySelector("#rpWho").value,p_new_pin:t.querySelector("#rpPin").value.trim()}); toast("PIN reset"); t.querySelector("#rpPin").value=""; }
     catch(e){ toast(e.message); }
   };
+  if(typeof pfTeamBlock==="function") pfTeamBlock(t.querySelector(".pf-teambox"), board.date);
 }
+/* ==================== PFD / EOD inside the main app (PFD agent) ====================
+   Replaces the separate Weekly Review app. Every planned row is linked to a KPI
+   (wr_works.code = kpis.id) or to a duty (duties.kpi_id). EOD status on a duty row
+   ticks the duty list on the server (_wr_sync_duties), so KPI progress updates too. */
+const PF = {tok:null, me:null, sid:null, D:null, from:null, to:null, dmap:null, day:null, week:null, rows:null, rowsKey:null, showFri:null, open:{}};
+const PF_ESTAT = ["Done","Partly","Not done"];
+const PF_WSTAT = ["Completed","In Progress","Pending","N/A"];
+const PF_ATT = [["present","Present"],["leave","Leave"],["half_first","Half day – first half leave"],["half_second","Half day – second half leave"]];
+const PF_IST = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});
+function pfIst(d){ const p = Object.fromEntries(PF_IST.formatToParts(d instanceof Date?d:new Date(d)).map(x=>[x.type,x.value])); return `${p.year}-${p.month}-${p.day}T${p.hour==="24"?"00":p.hour}:${p.minute}`; }
+const pfNow = () => pfIst(new Date());
+const pfToday = () => pfNow().slice(0,10);
+const pfYmd = s => new Date(s+"T00:00:00Z");
+const pfAdd = (s,n) => { const d = pfYmd(s); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+const pfDow = s => pfYmd(s).getUTCDay();
+const pfWeekOf = s => pfAdd(s, -((pfDow(s)+1)%7));            // weeks start on Saturday, Friday update closes the week
+const pfAddMin = (t,m) => { const d = new Date(t+":00Z"); d.setUTCMinutes(d.getUTCMinutes()+m); return d.toISOString().slice(0,16); };
+const pfD = s => s ? pfYmd(String(s).slice(0,10)).toLocaleDateString("en-GB",{timeZone:"UTC",day:"2-digit",month:"short"}) : "";
+const pfDY = s => s ? pfYmd(String(s).slice(0,10)).toLocaleDateString("en-GB",{timeZone:"UTC",weekday:"short",day:"2-digit",month:"short",year:"numeric"}) : "";
+const pfTm = iso => iso ? new Date(pfIst(iso)+":00Z").toLocaleTimeString("en-GB",{timeZone:"UTC",hour:"2-digit",minute:"2-digit",hour12:true}) : "";
+const pfT = k => ((PF.D && PF.D.settings && PF.D.settings.times) || {})[k];
+const pfIsMgr = () => !!(PF.me && PF.me.role !== "staff");
+const pfDaily = (day, uid) => ((PF.D && PF.D.daily) || []).find(x=>x.day===day && x.user_id===uid);
+const pfWeekly = (w, uid) => ((PF.D && PF.D.weekly) || []).find(x=>x.week_start===w && x.user_id===uid);
+const pfWork = id => ((PF.D && PF.D.works) || []).find(w=>w.id===+id);
+const pfWorkByCode = c => ((PF.D && PF.D.works) || []).find(w=>w.code===c);
+const pfUName = id => (((PF.D && PF.D.users) || []).find(u=>u.id===id) || {}).name || "";
+const pfStaffOf = name => ((board && board.staff) || []).find(s=>s.name===name) || {};
+const pfFriWeek = () => { const t = pfToday(); return [6,0,1].includes(pfDow(t)) ? pfAdd(pfWeekOf(t),-7) : pfWeekOf(t); };
+const pfWkLbl = w => `${pfD(w)} – ${pfD(pfAdd(w,6))} ${pfAdd(w,6).slice(0,4)}`;
+
+/* ---- server: silent token from the PIN login, cached for this session ---- */
+async function pfLogin(){
+  const r = await rpc("wr_login_pin",{p_staff_id:session.id, p_pin:session.pin});
+  if(!r || !r.token) throw new Error((r && r.error) || "Could not open PFD / EOD");
+  PF.tok = r.token; PF.me = r; PF.sid = session.id;
+  try{ sessionStorage.setItem("pf_tok", JSON.stringify({sid:session.id, r})); }catch(e){}
+}
+async function pfCall(fn, args={}){
+  if(!PF.tok || PF.sid !== session.id){
+    PF.D = null; PF.dmap = null; PF.rows = null;
+    let c = null; try{ c = JSON.parse(sessionStorage.getItem("pf_tok")||"null"); }catch(e){}
+    if(c && c.sid === session.id && c.r && c.r.token){ PF.tok = c.r.token; PF.me = c.r; PF.sid = session.id; } else await pfLogin();
+  }
+  try{ return await rpc(fn, {p_token:PF.tok, ...args}); }
+  catch(e){ if(!/SESSION_EXPIRED/.test(e.message||"")) throw e; await pfLogin(); return rpc(fn, {p_token:PF.tok, ...args}); }
+}
+async function pfEnsure(from, force){
+  const t = pfToday(); from = (from && from < pfAdd(t,-21)) ? from : pfAdd(t,-21);
+  if(force || !PF.D || from < PF.from || t > PF.to){
+    PF.D = await pfCall("wr_load",{p_from:from, p_to:t}); PF.from = from; PF.to = t;
+    if(PF.D && PF.D.me) PF.me = {...PF.me, ...PF.D.me};
+  }
+  if(!PF.dmap){ // duty -> KPI link (duties.kpi_id)
+    try{ const r = await rpc("duties_get",{p_staff_id:session.id, p_pin:session.pin}); PF.dmap = Object.fromEntries(((r && r.duties) || []).map(x=>[x.id, x])); }
+    catch(e){ PF.dmap = {}; }
+  }
+}
+
+/* ---- day status (same rules as the old Weekly Review) ---- */
+function pfExpect(day, uid){
+  const dd = pfDaily(day, uid), att = (dd && dd.data && dd.data.attendance) || "present";
+  if(att==="leave") return {off:"Leave"};
+  if(pfDow(day)===0 && !(dd && (dd.pfd_at||dd.eod_at))) return {off:"Sunday"};
+  let pfd = `${day}T${pfT("pfd")||"09:30"}`, eod = `${day}T${pfT("eod")||"19:30"}`;
+  if(att==="half_first") pfd = `${day}T${pfT("split")||"13:00"}`;
+  if(att==="half_second") eod = `${day}T${pfT("split")||"13:00"}`;
+  return {pfdDue: pfAddMin(pfd, +(pfT("grace")||30)), eodDue: eod, att};
+}
+function pfStat(day, uid){
+  const dd0 = pfDaily(day, uid) || {}, dd = {...dd0, data: dd0.data || {}}, ex = pfExpect(day, uid), n = pfNow();
+  const pfd = dd.data.pfd || [], eod = dd.data.eod || [];
+  const cnt = s => eod.filter(e=>e && e.status===s).length;
+  const r = {dd, ex, planned: pfd.filter(p=>p && p.text).length, done: cnt("Done"), partly: cnt("Partly"), notdone: cnt("Not done"), extra: (dd.data.extra||[]).filter(Boolean).length, issues: dd.data.issues||""};
+  r.comp = r.planned ? Math.round((r.done + r.partly*0.5)*100/r.planned) : null;
+  r.pfdState = ex.off ? ex.off : dd.pfd_at ? (pfIst(dd.pfd_at) > ex.pfdDue ? "Late" : "On time") : (n > ex.pfdDue ? "Missing" : "Due");
+  r.eodState = ex.off ? ex.off : dd.eod_at ? (pfIst(dd.eod_at) > pfAddMin(ex.eodDue, +(pfT("grace")||30)) ? "Late" : "On time") : (n > ex.eodDue ? "Missing" : "Due");
+  return r;
+}
+
+/* ---- KPI links ---- */
+function pfKpiId(p){
+  if(!p) return null;
+  if(p.kpi) return p.kpi;
+  if(p.work){ const w = pfWork(p.work); if(w && w.code) return w.code; }
+  if(p.duty){ const d = (PF.dmap||{})[p.duty]; if(d && d.kpi_id) return d.kpi_id; }
+  return null;
+}
+function pfKpi(id){
+  if(!id) return null;
+  const k = ((board && board.kpis) || []).find(x=>x.id===id); if(k) return k;
+  const w = pfWorkByCode(id); return w ? {id, kpi:w.kpi, kra_no:w.kra_no, kra:w.kra, frequency:w.frequency} : null;
+}
+function pfKraName(no, k){ const x = ((board && board.kras) || []).find(r=>+r.no===+no); return x ? x.name : ((k && k.kra) || ""); }
+function pfKpiOrd(id){ const L = (board && board.kpis) || [], i = L.findIndex(k=>k.id===id), k = pfKpi(id);
+  return k ? (+k.kra_no||99)*1000 + (i<0?999:i) : 1e9; }
+function pfMyKpis(uid){
+  const name = pfUName(uid), L = (board && board.kpis) || [];
+  let mine = L.filter(k=>{ const o = typeof kpiOwn==="function" ? kpiOwn(k) : {resp:k.assignees||[]}; return (o.resp||[]).includes(name); });
+  if(!mine.length) mine = L.filter(k=>(k.assignees||[]).includes(name));
+  const ids = new Set(mine.map(k=>k.id));
+  ((PF.D && PF.D.works) || []).filter(w=>(w.owners||[]).includes(uid) && w.code && !ids.has(w.code) && !L.length).forEach(w=>{ mine.push(pfKpi(w.code)); ids.add(w.code); });
+  return mine.filter(Boolean).sort((a,b)=>pfKpiOrd(a.id)-pfKpiOrd(b.id));
+}
+function pfGroups(rows){ // rows: [{p,e}] -> [{kid,k,items:[{r,i}]}] ordered KRA -> KPI, "Other work" last
+  const g = new Map();
+  rows.forEach((r,i)=>{ const kid = pfKpiId(r.p); const key = kid && pfKpi(kid) ? kid : ""; if(!g.has(key)) g.set(key, {kid:key, k:pfKpi(key), items:[]}); g.get(key).items.push({r,i}); });
+  return [...g.values()].sort((a,b)=>(a.kid?pfKpiOrd(a.kid):2e9)-(b.kid?pfKpiOrd(b.kid):2e9));
+}
+function pfOrderRows(rows){ const out = []; pfGroups(rows).forEach(g=>g.items.forEach(x=>out.push(x.r))); return out; }
+const pfStCls = s => ({"Done":"ok","Partly":"part","Not done":"bad","On time":"ok","Late":"warn","Missing":"bad","Due":"due","Completed":"ok","In Progress":"info","Pending":"warn","N/A":"grey","OK":"ok","Follow up":"bad"})[s] || "grey";
+const pfPill = s => s ? `<span class="pf-pill pf-${pfStCls(s)}">${esc(s)}</span>` : "";
+function pfGroupHead(g, items){
+  const n = items.length, dn = items.filter(x=>x.r.e && x.r.e.status==="Done").length;
+  if(!g.kid) return `<div class="pf-gh other"><span class="pf-kid">＋</span><div class="pf-gt"><b>Other work</b><small>Not linked to a KPI</small></div><span class="pf-gc">${dn}/${n}</span></div>`;
+  const k = g.k || {};
+  return `<div class="pf-gh"><span class="pf-kid">${esc(g.kid)}</span><div class="pf-gt"><b>${esc(k.kpi||"")}</b><small>KRA ${esc(k.kra_no||"")} · ${esc(pfKraName(k.kra_no,k))}${k.weight!=null?` · weight ${+k.weight}%`:""}${k.frequency?` · ${esc(k.frequency)}`:""}</small></div><span class="pf-gc">${dn}/${n}</span></div>`;
+}
+function pfRowHtml(r, i, locked, myK){
+  const p = r.p, e = r.e || {}, kid = pfKpiId(p);
+  const src = p.duty ? `<span class="pf-src">✅ Duty · ticks your duty list</span>` : p.task ? `<span class="pf-src">📌 Special task · Done closes the task</span>` : "";
+  const link = (!locked && !p.duty && !p.task) ? `<select class="pf-link" title="Link this work to a KPI"><option value="">Other work (no KPI)</option>${myK.map(k=>`<option value="${esc(k.id)}" ${kid===k.id?"selected":""}>${esc(k.id)} · ${esc(String(k.kpi||"").slice(0,60))}</option>`).join("")}${kid && !myK.find(k=>k.id===kid)?`<option value="${esc(kid)}" selected>${esc(kid)}</option>`:""}</select>` : "";
+  const seg = locked ? (e.status ? pfPill(e.status) : `<span class="muted small">No status</span>`)
+    : `<div class="pf-seg">${PF_ESTAT.map(s=>`<button type="button" data-s="${s}" class="${e.status===s?"on pf-"+pfStCls(s):""}">${s==="Done"?"✓ ":s==="Not done"?"✗ ":"◐ "}${s}</button>`).join("")}</div>`;
+  return `<div class="pf-row pf-r-${pfStCls(e.status||"")}" data-i="${i}">
+    <div class="pf-n">${i+1}</div>
+    <div class="pf-main">${locked?`<div class="pf-tx">${esc(p.text||"")}</div>`:`<input type="text" class="pf-t" value="${esc(p.text||"")}" placeholder="Work planned">`}${src||link?`<div class="pf-meta">${src}${link}</div>`:""}</div>
+    <div class="pf-eod">${seg}${locked?(e.remark?`<div class="small pf-rm">${esc(e.remark)}</div>`:""):`<input type="text" class="pf-r" placeholder="Remark" value="${esc(e.remark||"")}">`}</div>
+    ${locked?"":`<button type="button" class="pf-del noprint" title="Remove">✕</button>`}</div>`;
+}
+function pfRowsHtml(rows, locked, myK){
+  if(!rows.length) return `<div class="pf-empty">No work planned yet.${locked?"":" Tap <b>✅ Add my duties for today</b> or add from your KPIs."}</div>`;
+  return pfGroups(rows).map(g=>`<div class="pf-grp">${pfGroupHead(g, g.items)}${g.items.map(x=>pfRowHtml(x.r, x.i, locked, myK)).join("")}</div>`).join("");
+}
+async function pfJpg(node, name){
+  try{
+    if(!window.html2canvas) await new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"; s.onload=res; s.onerror=()=>rej(new Error("Could not load the image tool. Check the internet.")); document.head.appendChild(s); });
+    node.classList.add("pf-shot");
+    const c = await html2canvas(node,{backgroundColor:"#ffffff",scale:2,ignoreElements:x=>x.classList && x.classList.contains("noprint")});
+    node.classList.remove("pf-shot");
+    const a = document.createElement("a"); a.href = c.toDataURL("image/jpeg",0.92); a.download = name; a.click();
+  }catch(e){ node.classList.remove("pf-shot"); toast(e.message); }
+}
+
+/* ---- Staff front interface: today's PFD / EOD + Friday weekly update ---- */
+async function pfdBlock(el){
+  if(!el || !session) return;
+  if(!el.querySelector(".pf-card")) el.innerHTML = `<div class="card pf-card"><div class="muted">Loading your PFD / EOD…</div></div>`;
+  PF.day = PF.day || pfToday();
+  if(PF.showFri === null) PF.showFri = [4,5,6].includes(pfDow(pfToday()));
+  PF.week = PF.week || pfFriWeek();
+  try{ await pfEnsure([PF.day, PF.week].sort()[0], true); }
+  catch(e){
+    el.innerHTML = `<div class="card pf-card"><h2>Today's PFD / EOD</h2><div class="banner warn">${esc(e.message)}</div><button class="btn sm" data-pf="retry">Try again</button></div>`;
+    el.querySelector('[data-pf="retry"]').onclick = ()=>{ PF.tok = null; pfdBlock(el); };
+    return;
+  }
+  el.innerHTML = `<div class="pf-block" id="pfdBlock"><div class="card pf-card"></div><div class="pf-fribox"></div></div>`;
+  PF.rows = null; pfDrawDay(el);
+  pfDrawFri(el);
+}
+function pfSyncRows(card){
+  if(!PF.rows) return;
+  card.querySelectorAll(".pf-row[data-i]").forEach(row=>{ const r = PF.rows[+row.dataset.i]; if(!r) return;
+    const t = row.querySelector(".pf-t"), m = row.querySelector(".pf-r"); if(t) r.p.text = t.value; if(m) r.e.remark = m.value; });
+}
+function pfDrawDay(el){
+  const card = el.querySelector(".pf-card"), uid = PF.me.id, day = PF.day, dd0 = pfDaily(day, uid) || {}, d = dd0.data || {};
+  if(!PF.rows || PF.rowsKey !== day+"|"+uid){
+    PF.rows = pfOrderRows((d.pfd||[]).map((p,i)=>({p:{...p}, e:{...((d.eod||[])[i]||{})}})));
+    PF.rowsKey = day+"|"+uid; PF.extra = (d.extra||[]).slice(); PF.issues = d.issues||""; PF.att = d.attendance||"present";
+  }
+  const st = pfStat(day, uid), lim = `${pfAdd(day,1)}T${pfT("edit_until")||"10:00"}`;
+  const locked = !pfIsMgr() && (pfNow() > lim || day > pfToday());
+  const rv = dd0.review || {}, myK = pfMyKpis(uid), me = pfStaffOf(PF.me.name);
+  const comp = st.comp == null ? 0 : st.comp;
+  const chip = (lbl, at, s) => `<span class="pf-chip pf-${pfStCls(s)}"><b>${lbl}</b> ${at?pfTm(at)+" · ":""}${esc(s)}</span>`;
+  card.innerHTML = `
+    <div class="pf-head">
+      <div class="pf-ttl"><div class="pf-kick">Plan for the day · End of day</div><h2>${esc(PF.me.name)}</h2><div class="pf-sub">${esc(me.designation||PF.me.title||"")}${me.designation||PF.me.title?" · ":""}${pfDY(day)}</div></div>
+      <div class="pf-ring" style="--p:${comp}"><div><b>${st.comp==null?"–":st.comp+"%"}</b><small>done</small></div></div>
+    </div>
+    <div class="pf-tools noprint">
+      <input type="date" class="pf-day" value="${day}" max="${pfToday()}">
+      ${day!==pfToday()?`<button class="btn sm" data-pf="today">Today</button>`:""}
+      <span style="flex:1"></span>
+      <button class="btn sm" data-pf="fri">📝 Weekly update</button>
+      <button class="btn sm" data-pf="jpg">⬇ JPG for WhatsApp</button>
+    </div>
+    <div class="pf-chips">
+      <label class="pf-att">Attendance <select class="pf-attsel" ${locked?"disabled":""}>${PF_ATT.map(([v,l])=>`<option value="${v}" ${PF.att===v?"selected":""}>${l}</option>`).join("")}</select></label>
+      ${st.ex.off ? `<span class="pf-chip pf-grey">${esc(st.ex.off)}</span>` : `${chip("PFD", st.dd.pfd_at, st.pfdState)}${chip("EOD", st.dd.eod_at, st.eodState)}`}
+      ${locked?`<span class="pf-chip pf-warn">🔒 Locked for editing</span>`:""}
+    </div>
+    ${!st.ex.off && !st.dd.pfd_at ? `<div class="small muted pf-dueline">PFD due by ${st.ex.pfdDue.slice(11)} · EOD due by ${st.ex.eodDue.slice(11)}</div>` : ""}
+    ${rv.verdict||rv.comment?`<div class="banner ${rv.verdict==="Follow up"?"warn":"good"} pf-rv"><b>HOD review:</b> ${pfPill(rv.verdict)} ${esc(rv.comment||"")}</div>`:""}
+    <div class="pf-rows">${pfRowsHtml(PF.rows, locked, myK)}</div>
+    ${locked?"":`<div class="pf-add noprint">
+      <button class="btn sm primary" data-pf="duties">✅ Add my duties for today</button>
+      <select class="pf-addk"><option value="">＋ Add from my KPIs…</option>${myK.map(k=>`<option value="${esc(k.id)}">${esc(k.id)} · ${esc(String(k.kpi||"").slice(0,70))}</option>`).join("")}</select>
+      <button class="btn sm" data-pf="other">＋ Other work</button></div>`}
+    <div class="pf-two">
+      <div><h3>Extra works done (not in plan)</h3><div class="pf-extra">${PF.extra.map(x=>locked?`<div class="pf-xt">• ${esc(x)}</div>`:`<input type="text" class="pf-x" value="${esc(x)}">`).join("")||(locked?'<div class="muted small">None</div>':"")}</div>
+        ${locked?"":`<button class="btn sm noprint" data-pf="addx">＋ Add extra work</button>`}</div>
+      <div><h3>Issues / support needed</h3>${locked?`<div class="small">${esc(PF.issues)||'<span class="muted">None</span>'}</div>`:`<textarea class="pf-iss" placeholder="Anything blocking your work?">${esc(PF.issues)}</textarea>`}</div>
+    </div>
+    <div class="pf-sum"><span>Planned <b>${st.planned}</b></span><span class="ok">Done <b>${st.done}</b></span><span class="part">Partly <b>${st.partly}</b></span><span class="bad">Not done <b>${st.notdone}</b></span><span>Extra <b>${st.extra}</b></span></div>
+    ${locked?"":`<div class="pf-act noprint"><button class="btn" data-pf="save">Save</button><button class="btn primary" data-pf="subp">${st.dd.pfd_at?"Update PFD":"Submit PFD"}</button><button class="btn gold" data-pf="sube">${st.dd.eod_at?"Update EOD":"Submit EOD"}</button>
+      <span class="small muted">You can edit until ${pfD(pfAdd(day,1))} ${pfT("edit_until")||"10:00"}.</span></div>`}`;
+  const q = s => card.querySelector(s), btn = k => card.querySelector(`[data-pf="${k}"]`);
+  q(".pf-day").onchange = async e=>{ if(!locked) pfSyncRows(card); const v = e.target.value; if(!v) return; PF.day = v > pfToday() ? pfToday() : v; PF.rows = null;
+    try{ await pfEnsure(PF.day); }catch(err){ toast(err.message); } pfDrawDay(el); };
+  if(btn("today")) btn("today").onclick = ()=>{ PF.day = pfToday(); PF.rows = null; pfDrawDay(el); };
+  btn("fri").onclick = ()=>{ PF.showFri = !PF.showFri; pfDrawFri(el); if(PF.showFri) el.querySelector(".pf-fribox").scrollIntoView({behavior:"smooth", block:"start"}); };
+  btn("jpg").onclick = ()=>pfJpg(card, `PFD_EOD_${String(PF.me.name).replace(/\W+/g,"_")}_${day}.jpg`);
+  if(locked) return;
+  const redraw = ()=>{ pfSyncRows(card); PF.extra = [...card.querySelectorAll(".pf-x")].map(i=>i.value); PF.issues = q(".pf-iss").value; PF.att = q(".pf-attsel").value; PF.rows = pfOrderRows(PF.rows); pfDrawDay(el); };
+  const addRow = (p, focus)=>{ pfSyncRows(card); PF.rows.push({p, e:{}}); redraw();
+    if(focus){ const i = PF.rows.findIndex(r=>r.p===p); const inp = card.querySelector(`.pf-row[data-i="${i}"] .pf-t`); if(inp) inp.focus(); } };
+  card.querySelectorAll(".pf-row[data-i]").forEach(row=>{
+    const r = PF.rows[+row.dataset.i];
+    row.querySelectorAll(".pf-seg button").forEach(b=>b.onclick=()=>{ pfSyncRows(card); r.e.status = r.e.status===b.dataset.s ? null : b.dataset.s; redraw(); });
+    const del = row.querySelector(".pf-del"); if(del) del.onclick = ()=>{ pfSyncRows(card); PF.rows.splice(+row.dataset.i,1); redraw(); };
+    const ln = row.querySelector(".pf-link"); if(ln) ln.onchange = ()=>{ pfSyncRows(card); const w = ln.value ? pfWorkByCode(ln.value) : null; r.p.kpi = ln.value || null; r.p.work = w ? w.id : null; if(!r.p.kpi) delete r.p.kpi; redraw(); };
+  });
+  btn("duties").onclick = async e=>{ e.target.disabled = true;
+    try{ const r = await pfCall("wr_my_duties",{p_day:day, p_user:uid}); if(r && r.error) throw new Error(r.error);
+      pfSyncRows(card);
+      const have = new Set(PF.rows.map(x=>x.p.duty?"d"+x.p.duty:x.p.task?"t"+x.p.task:"").filter(Boolean));
+      const add = ((r && r.items) || []).filter(x=>!have.has(x.duty?"d"+x.duty:"t"+x.task));
+      add.forEach(x=>{ const kid = x.duty ? ((PF.dmap||{})[x.duty]||{}).kpi_id : null, w = kid ? pfWorkByCode(kid) : null;
+        PF.rows.push({p:{text:x.text, work: w?w.id:null, ...(kid?{kpi:kid}:{}), ...(x.duty?{duty:x.duty}:{}), ...(x.task?{task:x.task}:{})}, e:{}}); });
+      toast(add.length ? `Added ${add.length} duties and tasks` : "Nothing more due today"); redraw();
+    }catch(err){ toast(err.message); e.target.disabled = false; } };
+  q(".pf-addk").onchange = e=>{ const k = pfKpi(e.target.value); if(!k) return; const w = pfWorkByCode(k.id); addRow({text:k.kpi||k.id, work: w?w.id:null, kpi:k.id}, true); };
+  btn("other").onclick = ()=>addRow({text:""}, true);
+  btn("addx").onclick = ()=>{ const i = document.createElement("input"); i.type = "text"; i.className = "pf-x"; q(".pf-extra").appendChild(i); i.focus(); };
+  const collect = ()=>{
+    pfSyncRows(card); const pfd = [], eod = [];
+    PF.rows.forEach(r=>{ const t = String(r.p.text||"").trim(); if(!t) return; const kid = pfKpiId(r.p), w = r.p.work ? pfWork(r.p.work) : (kid ? pfWorkByCode(kid) : null);
+      pfd.push({text:t, work: w?w.id:null, ...(kid?{kpi:kid}:{}), ...(r.p.duty?{duty:+r.p.duty}:{}), ...(r.p.task?{task:+r.p.task}:{})});
+      eod.push({status: r.e.status||null, remark: String(r.e.remark||"").trim()}); });
+    return {attendance: q(".pf-attsel").value, pfd, eod, extra:[...card.querySelectorAll(".pf-x")].map(i=>i.value.trim()).filter(Boolean), issues: q(".pf-iss").value};
+  };
+  const save = async (action, b)=>{
+    const data = collect();
+    if(action==="pfd" && !data.pfd.length && data.attendance!=="leave") return toast("Add at least one planned work");
+    if(action==="eod"){ const un = data.eod.filter(x=>!x.status).length; if(un && !confirm(`${un} planned work(s) have no EOD status. Submit EOD anyway?`)) return; }
+    b.disabled = true;
+    try{
+      await pfCall("wr_save_daily",{p_day:day, p_user:uid, p_data:data, p_action:action});
+      toast(action==="pfd"?"PFD submitted":action==="eod"?"EOD submitted — duties and KPIs updated":"Saved");
+      PF.rows = null;
+      if((action==="eod" || data.eod.some(x=>x.status)) && typeof loadBoard==="function"){
+        const y = window.scrollY; await loadBoard(); // dashboard, KPI progress and duty ticks refresh everywhere
+        if(document.body.contains(el)) await pfdBlock(el);
+        setTimeout(()=>window.scrollTo(0,y), 350);
+      }else await pfdBlock(el);
+    }catch(err){ toast(err.message); b.disabled = false; }
+  };
+  btn("save").onclick = e=>save("save", e.target);
+  btn("subp").onclick = e=>save("pfd", e.target);
+  btn("sube").onclick = e=>save("eod", e.target);
+}
+function pfDrawFri(el){
+  const box = el.querySelector(".pf-fribox"); if(!box) return;
+  if(!PF.showFri){ box.innerHTML = ""; return; }
+  const uid = PF.me.id, week = PF.week, wr = pfWeekly(week, uid) || {data:{items:{}}, review:{items:{}}}, data = wr.data || {}, items = data.items || {}, rv = wr.review || {items:{}};
+  const lock = `${pfAdd(week,6)}T${pfT("fri_lock")||"21:00"}`, locked = !pfIsMgr() && pfNow() > lock;
+  const fst = !wr.submitted_at ? (pfNow() > lock ? "Missing" : "Not yet") : (pfIst(wr.submitted_at) <= lock ? "On time" : "Late");
+  const kpis = pfMyKpis(uid), byKra = new Map();
+  kpis.forEach(k=>{ const n = +k.kra_no||0; if(!byKra.has(n)) byKra.set(n, []); byKra.get(n).push(k); });
+  const days = [...Array(7)].map((_,i)=>pfAdd(week,i));
+  const wkCount = kid => { const c = {Done:0, Partly:0, "Not done":0}; days.forEach(dy=>{ const dd = pfDaily(dy, uid); if(!dd || !dd.data) return; (dd.data.pfd||[]).forEach((p,i)=>{ if(pfKpiId(p)===kid){ const s = ((dd.data.eod||[])[i]||{}).status; if(s in c) c[s]++; } }); }); return c; };
+  const keyOf = k => { const w = pfWorkByCode(k.id); return w ? String(w.id) : "k"+k.id; };
+  box.innerHTML = `<div class="card pf-fri">
+    <div class="pf-fh"><div><div class="pf-kick">Friday weekly update</div><h2>Week ${pfWkLbl(week)}</h2></div>
+      <div class="pf-wk noprint"><button class="btn sm" data-pf="wprev">‹</button><button class="btn sm" data-pf="wnext" ${week>=pfWeekOf(pfToday())?"disabled":""}>›</button></div></div>
+    <div class="pf-chips">${pfPill(fst==="Not yet"?"Due":fst)} <span class="small muted">Due Friday ${pfD(pfAdd(week,6))}, locks at ${pfT("fri_lock")||"21:00"}. ${wr.submitted_at?`Submitted ${pfD(pfIst(wr.submitted_at))} ${pfTm(wr.submitted_at)}`:wr.saved_at?`Draft saved ${pfD(pfIst(wr.saved_at))} ${pfTm(wr.saved_at)}`:"Not started"}</span>
+      ${locked?`<span class="pf-chip pf-warn">🔒 Locked</span>`:""}</div>
+    ${rv.note?`<div class="banner good"><b>HOD note:</b> ${esc(rv.note)}</div>`:""}
+    ${[...byKra.entries()].map(([no, L])=>`<div class="pf-kra"><div class="pf-krah">KRA ${no} · ${esc(pfKraName(no, L[0]))}</div>
+      ${L.map(k=>{ const key = keyOf(k), it = items[key] || {}, r = (rv.items||{})[key] || {}, c = wkCount(k.id), tot = c.Done + c.Partly + c["Not done"];
+        return `<div class="pf-wrow" data-k="${esc(key)}"><div class="pf-wk1"><span class="pf-kid">${esc(k.id)}</span><div><div>${esc(k.kpi||"")}</div>
+          <div class="small muted">${esc(k.frequency||"")}${tot?` · This week from EOD: ${c.Done} done, ${c.Partly} partly, ${c["Not done"]} not done`:" · No EOD rows this week"}${r.verdict||r.comment?` · <b>HOD:</b> ${pfPill(r.verdict)} ${esc(r.comment||"")}`:""}</div></div></div>
+          <div class="pf-wk2"><select class="pf-ws" ${locked?"disabled":""}><option value="">— status —</option>${PF_WSTAT.map(s=>`<option ${it.status===s?"selected":""}>${s}</option>`).join("")}</select>
+          <input type="text" class="pf-wr" placeholder="Remark" value="${esc(it.remark||"")}" ${locked?"disabled":""}></div></div>`; }).join("")}</div>`).join("") || '<div class="muted">No KPIs are assigned to you yet. Ask your HOD.</div>'}
+    <div class="pf-two"><div><h3>Highlights of the week</h3><textarea class="pf-wh" ${locked?"disabled":""}>${esc(data.highlights||"")}</textarea></div>
+      <div><h3>Issues / support needed</h3><textarea class="pf-wi" ${locked?"disabled":""}>${esc(data.issues||"")}</textarea></div></div>
+    ${locked?"":`<div class="pf-act noprint"><button class="btn" data-pf="wsave">Save draft</button><button class="btn primary" data-pf="wsub">Submit weekly update</button></div>`}</div>`;
+  const b = k => box.querySelector(`[data-pf="${k}"]`);
+  b("wprev").onclick = async ()=>{ PF.week = pfAdd(week,-7); try{ await pfEnsure(PF.week); }catch(e){ toast(e.message); } pfDrawFri(el); };
+  b("wnext").onclick = ()=>{ PF.week = pfAdd(week,7); pfDrawFri(el); };
+  if(locked) return;
+  const save = async (submit, btn)=>{
+    const it = {}; box.querySelectorAll(".pf-wrow").forEach(r=>{ const s = r.querySelector(".pf-ws").value, m = r.querySelector(".pf-wr").value.trim(); if(s||m) it[r.dataset.k] = {status:s||null, remark:m}; });
+    const d = {items: it, highlights: box.querySelector(".pf-wh").value, issues: box.querySelector(".pf-wi").value};
+    if(submit){ const miss = kpis.filter(k=>!(it[keyOf(k)]||{}).status).length; if(miss && !confirm(`${miss} KPI(s) have no status. Submit anyway?`)) return; }
+    btn.disabled = true;
+    try{ await pfCall("wr_save_weekly",{p_week:week, p_user:uid, p_data:d, p_submit:submit}); toast(submit?"Weekly update submitted":"Draft saved"); await pfEnsure(PF.week, true); pfDrawFri(el); }
+    catch(e){ toast(e.message); btn.disabled = false; }
+  };
+  b("wsave").onclick = e=>save(false, e.target);
+  b("wsub").onclick = e=>save(true, e.target);
+}
+
+/* ---- HOD: team PFD / EOD for the chosen day, with review ---- */
+async function pfTeamBlock(box, day, noLoad){
+  if(!box || !session) return;
+  if(!noLoad || !PF.D) box.innerHTML = `<div class="card pf-team"><div class="muted">Loading team PFD / EOD…</div></div>`;
+  try{ if(!noLoad || !PF.D) await pfEnsure(day, true); }
+  catch(e){ box.innerHTML = `<div class="card pf-team"><h2>Team PFD / EOD</h2><div class="banner warn">${esc(e.message)}</div></div>`; return; }
+  const us = ((PF.D && PF.D.users) || []).filter(u=>u.active && u.role==="staff");
+  const rows = us.map(u=>({u, s: pfStaffOf(u.name), st: pfStat(day, u.id)}));
+  const exp = rows.filter(x=>!x.st.ex.off), pin = exp.filter(x=>x.st.dd.pfd_at).length, ein = exp.filter(x=>x.st.dd.eod_at).length;
+  const cs = exp.map(x=>x.st.comp).filter(v=>v!=null), avg = cs.length ? Math.round(cs.reduce((a,b)=>a+b,0)/cs.length) : null;
+  const nd = rows.reduce((a,x)=>a+x.st.notdone,0), iss = rows.filter(x=>String(x.st.issues).trim()).length;
+  const ini = n => String(n||"?").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+  box.innerHTML = `<div class="card pf-team"><div class="pf-fh"><div><div class="pf-kick">PFD · EOD</div><h2>Team PFD / EOD — ${pfDY(day)}</h2></div></div>
+    <div class="pf-tiles"><div><small>PFD in</small><b>${pin}/${exp.length}</b></div><div><small>EOD in</small><b>${ein}/${exp.length}</b></div><div><small>Avg. completion</small><b>${avg==null?"–":avg+"%"}</b></div><div class="${nd?"bad":""}"><small>Works not done</small><b>${nd}</b></div><div><small>Issues raised</small><b>${iss}</b></div></div>
+    ${rows.map(({u,s,st})=>{ const rv = st.dd.review || {}, open = PF.open[u.id+"|"+day], d = st.dd.data || {};
+      const pr = pfOrderRows((d.pfd||[]).map((p,i)=>({p, e:(d.eod||[])[i]||{}})));
+      const photo = s.photo || s.photo_url || s.image || "";
+      return `<div class="pf-tm" data-u="${u.id}">
+      <div class="pf-tmh">
+        <div class="pf-av">${photo?`<img src="${esc(photo)}" alt="">`:esc(ini(u.name))}</div>
+        <div class="pf-tmn"><b>${esc(u.name)}</b><small>${esc(s.designation||u.title||"")}</small></div>
+        <div class="pf-tmc">${st.ex.off?`<span class="pf-chip pf-grey">${esc(st.ex.off)}</span>`:`<span class="pf-chip pf-${pfStCls(st.pfdState)}"><b>PFD</b> ${st.dd.pfd_at?pfTm(st.dd.pfd_at)+" · ":""}${esc(st.pfdState)}</span><span class="pf-chip pf-${pfStCls(st.eodState)}"><b>EOD</b> ${st.dd.eod_at?pfTm(st.dd.eod_at)+" · ":""}${esc(st.eodState)}</span>`}</div>
+        <div class="pf-tmp"><div class="pf-bar"><i style="width:${st.comp||0}%"></i></div><small>${st.comp==null?"–":st.comp+"%"} · ${st.done}/${st.planned} done${st.notdone?` · <span class="bad">${st.notdone} not done</span>`:""}</small></div>
+        <button class="btn sm pf-open">${open?"Hide ▴":"View ▾"}</button>
+      </div>
+      ${open?`<div class="pf-tmb">${pfRowsHtml(pr, true, [])}
+        ${(d.extra||[]).filter(Boolean).length?`<div class="small"><b>Extra works:</b> ${(d.extra||[]).filter(Boolean).map(esc).join("; ")}</div>`:""}
+        ${st.issues?`<div class="small"><b>Issues:</b> ${esc(st.issues)}</div>`:""}</div>`:""}
+      <div class="pf-tmr noprint"><select class="pf-tv"><option value="">Review…</option>${["OK","Follow up"].map(v=>`<option ${rv.verdict===v?"selected":""}>${v}</option>`).join("")}</select>
+        <input type="text" class="pf-tc" placeholder="Review note for ${esc(u.name.split(" ")[0])}" value="${esc(rv.comment||"")}">
+        <button class="btn sm primary pf-tsave">Save review</button>${rv.verdict||rv.comment?`<span class="small muted">Saved ${pfPill(rv.verdict)}</span>`:""}</div>
+    </div>`; }).join("") || '<div class="muted">No staff found.</div>'}</div>`;
+  box.querySelectorAll(".pf-tm").forEach(m=>{
+    const uid = +m.dataset.u, row = rows.find(x=>x.u.id===uid);
+    m.querySelector(".pf-open").onclick = ()=>{ const k = uid+"|"+day; PF.open[k] = !PF.open[k]; pfTeamBlock(box, day, true); };
+    m.querySelector(".pf-tsave").onclick = async e=>{ e.target.disabled = true;
+      try{ await pfCall("wr_save_daily_review",{p_day:day, p_user:uid, p_review:{verdict:m.querySelector(".pf-tv").value||null, comment:m.querySelector(".pf-tc").value.trim()}, p_attendance:(row.st.dd.data||{}).attendance||"present"});
+        toast("Review saved"); await pfTeamBlock(box, day); }
+      catch(err){ toast(err.message); e.target.disabled = false; } };
+  });
+}
+/* ==================== end PFD / EOD ==================== */
 function hodMine(t){
   const mine = board.kpis.filter(k=>(k.assignees||[]).includes(session.name));
   t.innerHTML = `<div class="card"><h2>My KPIs (${mine.length})</h2>${mine.map(kpiCard).join("")}</div>${workLogCard()}`;
