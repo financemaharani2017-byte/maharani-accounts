@@ -1,12 +1,13 @@
 {
-  "v": "2026.12.23-1",
-  "date": "22 Dec 2026",
+  "v": "2026.12.23-2",
+  "date": "23 Dec 2026",
   "notes": [
+    "New 🔔 reminders: PFD, EOD, duties, statutory dates, rent and bills",
+    "Popup when something is due, plus optional device alerts",
+    "Tracking starts 23 Dec 2026: nothing before it counts as missed",
     "New look: Lekha, with your photo, profile and colour themes",
     "Dashboard with KRA weightage, OKR · KRA · KPI sheets",
     "Your duties now sit under your KPIs; ticks update everywhere",
-    "PFD / EOD and Friday update are now inside this app",
-    "Finance: TB review inside, with add and clear options",
-    "HOD report: 7 slide designs"
+    "PFD / EOD and Friday update are now inside this app"
   ]
 }

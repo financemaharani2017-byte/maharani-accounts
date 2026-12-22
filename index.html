@@ -405,6 +405,21 @@ body[data-theme=midnight] img[src^="data:image/png"]{filter:none}
   .pf-addk{max-width:100%;width:100%!important}
 }
 @media print{.pf-head{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* ==== REMINDERS ==== */
+.rem-btn{position:relative}.rem-btn b{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;font-size:11px;line-height:18px;padding:0 4px;color:#fff;display:none}
+.rem-btn b.od{display:block;background:#dc2626;animation:remPulse 1.6s infinite}.rem-btn b.soon{display:block;background:#d97706}
+@keyframes remPulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.6)}70%{box-shadow:0 0 0 8px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
+.rem-wrap{position:fixed;inset:0;z-index:300;background:rgba(10,10,20,.45);display:flex;align-items:flex-start;justify-content:center;padding:70px 14px 14px;animation:remIn .25s ease}
+@keyframes remIn{from{opacity:0}to{opacity:1}}
+.rem-card{background:var(--card);color:var(--ink);width:100%;max-width:520px;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden;animation:remUp .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes remUp{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+.rem-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--grad,var(--maroon));color:#fff}.rem-h .btn{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.35)}
+.rem-k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}.rem-h b{font-size:17px}
+.rem-b{max-height:60vh;overflow:auto;padding:6px 12px 10px}.rem-g{font-size:12px;font-weight:700;color:var(--muted);margin:12px 4px 6px;text-transform:uppercase;letter-spacing:.05em}
+.rem-i{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;margin-bottom:6px;border:1px solid var(--line);border-left-width:4px}
+.rem-i.od{border-left-color:#dc2626;background:rgba(220,38,38,.06)}.rem-i.soon{border-left-color:#d97706;background:rgba(217,119,6,.07)}.rem-i.next{border-left-color:var(--accent-2,var(--gold))}
+.rem-ic{font-size:20px;line-height:1.2}.rem-t{font-weight:600;font-size:14px}.rem-s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.rem-f{display:flex;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -412,6 +427,7 @@ body[data-theme=midnight] img[src^="data:image/png"]{filter:none}
   <img id="hdLogo" alt="Maharani" style="height:40px;margin-right:12px;display:block"><div class="brand"><span class="wordmark" id="hdName">Lekha</span><small id="hdSub">Maharani Accounts</small></div>
   <div class="sp"></div>
   <div class="who" id="who"></div>
+  <button class="btn ghost sm hidden rem-btn" id="remBtn" title="Reminders">🔔<b></b></button>
   <button class="btn ghost sm hidden" id="themeBtn" title="Change colours">🎨 Theme</button>
   <button class="btn ghost sm hidden" id="installBtn">⬇ Install app</button>
   <button class="btn ghost sm hidden" id="pinBtn">Change PIN</button>
@@ -792,7 +808,7 @@ async function dcView(box){
   DC_MONTH = DC_MONTH || (board.date||"").slice(0,7);
   const from = DC_MONTH+"-01", end = monthEnd(from), to = end > board.date ? board.date : end;
   box.innerHTML = '<div class="muted">Loading…</div>';
-  let R; try{ R = await A("duty_staff_stats",{p_from:from, p_to:to}); if(R.error) throw new Error(R.error); }catch(e){ box.innerHTML = `<div class="muted">${esc(e.message)}</div>`; return; }
+  let R; try{ R = await A("duty_staff_stats",{p_from:trk(from), p_to:to}); if(R.error) throw new Error(R.error); }catch(e){ box.innerHTML = `<div class="muted">${esc(e.message)}</div>`; return; }
   const c = v => v==null ? "#6b7280" : v>=90 ? "var(--s-done)" : v>=70 ? "var(--s-hold)" : "var(--s-delay)";
   box.innerHTML = `<div class="row" style="align-items:flex-end"><div><label class="f">Month</label><input type="month" id="dcM" value="${DC_MONTH}" max="${board.date.slice(0,7)}" style="width:auto"></div><span class="small muted">${fmtD(from)} to ${fmtD(to)} · Sundays excluded</span></div>
     ${R.staff.length?`<table class="ptab" style="margin-top:10px"><tr><th>Staff</th><th class="r">Daily duties ticked</th><th class="r">Monthly on time</th><th class="r">Special tasks done</th><th class="r">Open (overdue)</th><th class="r">Duty lines in PFD</th></tr>
@@ -806,7 +822,7 @@ async function trackView(box){
   TR_MONTH = TR_MONTH || (board.date||"").slice(0,7);
   const from = TR_MONTH+"-01", end = monthEnd(from), to = end > board.date ? board.date : end;
   box.innerHTML = '<div class="muted">Loading…</div>';
-  let R; try{ R = await A("duty_tracker_report",{p_from:from, p_to:to}); if(R.error) throw new Error(R.error); }catch(e){ box.innerHTML = `<div class="muted">${esc(e.message)}</div>`; return; }
+  let R; try{ R = await A("duty_tracker_report",{p_from:trk(from), p_to:to}); if(R.error) throw new Error(R.error); }catch(e){ box.innerHTML = `<div class="muted">${esc(e.message)}</div>`; return; }
   const sums = x => x.fields.filter(f=>f.t==="num" && !f.keep).map(f=>{ const t = x.logs.reduce((a,l)=>a+(+((l.vals||{})[f.k])||0),0); return `${esc(f.l.replace(/ today$/,""))}: <b>${t}</b>`; }).join(" · ");
   box.innerHTML = `<div class="row" style="align-items:flex-end"><div><label class="f">Month</label><input type="month" id="trM" value="${TR_MONTH}" max="${board.date.slice(0,7)}" style="width:auto"></div><span class="small muted">${fmtD(from)} to ${fmtD(to)}</span></div>
     ${R.duties.length?`<table class="ptab" style="margin-top:10px"><tr><th>Staff</th><th>Duty</th><th>Latest position</th><th>This month (total of entries)</th></tr>
@@ -821,7 +837,7 @@ async function payAccView(box){
   PA_MONTH = PA_MONTH || (board.date||"").slice(0,7);
   const from = PA_MONTH+"-01", end = monthEnd(from), to = end > board.date ? board.date : end;
   box.innerHTML = '<div class="muted">Loading…</div>';
-  let P; try{ P = await A("duty_pay_stats",{p_from:from, p_to:to}); if(P.error) throw new Error(P.error); }catch(e){ box.innerHTML = `<div class="muted">${esc(e.message)}</div>`; return; }
+  let P; try{ P = await A("duty_pay_stats",{p_from:trk(from), p_to:to}); if(P.error) throw new Error(P.error); }catch(e){ box.innerHTML = `<div class="muted">${esc(e.message)}</div>`; return; }
   const pct = payPct(P), col = pct==null?"#6b7280":pct>=95?"var(--s-done)":pct>=80?"var(--s-hold)":"var(--s-delay)";
   const bar = o => o.total ? `<div class="bar"><i style="width:${o.ontime*100/o.total}%;background:#15803d"></i><i style="width:${o.late*100/o.total}%;background:#d97706"></i><i style="width:${o.overdue*100/o.total}%;background:#b91c1c"></i></div>` : "";
   box.innerHTML = `<div class="row" style="align-items:flex-end"><div><label class="f">Month</label><input type="month" id="paM" value="${PA_MONTH}" max="${board.date.slice(0,7)}" style="width:auto"></div><span class="small muted">${fmtD(from)} to ${fmtD(to)}</span></div>
@@ -1099,6 +1115,7 @@ async function showLogin(msg=""){
   document.getElementById("who").innerHTML="";
   ["pinBtn","logoutBtn","themeBtn"].forEach(id=>document.getElementById(id).classList.add("hidden"));
   PROFILE = null; PHOTOS = null;
+  if(typeof remStop==="function") remStop();
   try{ applyTheme(localStorage.getItem(themeKey())||"maroon"); }catch(e){}
   app.innerHTML = `<div class="card login2">
     <div class="lhead"><img src="${LOGO_W}" alt="Maharani Wedding Collections"><span class="wordmark">${esc(APP_NAME)}</span>
@@ -1135,9 +1152,12 @@ async function loadBoard(){
   renderWho();
   ["pinBtn","logoutBtn","themeBtn"].forEach(id=>document.getElementById(id).classList.remove("hidden"));
   session.is_hod ? renderHod() : renderStaff();
+  if(typeof remStart==="function" && (!REM.timer || REM.sid!==session.id)) remStart(); else if(typeof remRefresh==="function") remRefresh(true);
 }
 
 /* ---------- SHELL: app name, themes, photos, profile ---------- */
+const TRACK_FROM = "2026-12-23"; // app issued to all staff: nothing before this date counts as missed
+const trk = d => (d && d < TRACK_FROM) ? TRACK_FROM : d;
 const APP_NAME = "Lekha", APP_SUB = "Maharani Accounts", APP_TAG = "Accurate Today, Stronger Tomorrow";
 const THEMES = [
   {k:"maroon",   n:"Maharani Maroon", c:["#4a111a","#7a1f2b","#b8862f"]},
@@ -1780,6 +1800,7 @@ async function pfEnsure(from, force){
 
 /* ---- day status (same rules as the old Weekly Review) ---- */
 function pfExpect(day, uid){
+  if(day < TRACK_FROM) return {off:"Before start"};
   const dd = pfDaily(day, uid), att = (dd && dd.data && dd.data.attendance) || "present";
   if(att==="leave") return {off:"Leave"};
   if(pfDow(day)===0 && !(dd && (dd.pfd_at||dd.eod_at))) return {off:"Sunday"};
@@ -3057,10 +3078,10 @@ async function livePptReport(asOf, finMonth, note, pFrom, pTo){
   const fm = finMonth || monthStart(asOf);
   const from = addMonths(fm.slice(0,7), -5), to = monthEnd(fm) > asOf ? monthEnd(fm) : asOf;
   const fin = await A("fin_get",{p_from:from, p_to:to});
-  let perf = null; try{ perf = await A("perf_period",{p_from: pFrom || monthStart(asOf), p_to: pTo || asOf}); if(perf && perf.error) perf = null; }catch(e){ perf = null; }
-  let pay = null; try{ const P = await A("duty_pay_stats",{p_from: pFrom || monthStart(asOf), p_to: pTo || asOf}); if(P && !P.error && P.total){ const lateD = P.items.filter(x=>x.k==="late").map(x=>+x.days_late);
+  let perf = null; try{ perf = await A("perf_period",{p_from: trk(pFrom || monthStart(asOf)), p_to: pTo || asOf}); if(perf && perf.error) perf = null; }catch(e){ perf = null; }
+  let pay = null; try{ const P = await A("duty_pay_stats",{p_from: trk(pFrom || monthStart(asOf)), p_to: pTo || asOf}); if(P && !P.error && P.total){ const lateD = P.items.filter(x=>x.k==="late").map(x=>+x.days_late);
       pay = {from:P.from, to:P.to, total:P.total, ontime:P.ontime, late:P.late, overdue:P.overdue, notdue:P.notdue, by_category:P.by_category, by_staff:P.by_staff.map(x=>({...x})), avg_late: lateD.length ? Math.round(lateD.reduce((a,b)=>a+b,0)/lateD.length*10)/10 : 0}; } }catch(e){ pay = null; }
-  let dstat = null; try{ const R = await A("duty_staff_stats",{p_from: pFrom || monthStart(asOf), p_to: pTo || asOf}); if(R && !R.error && R.staff && R.staff.length) dstat = {from:R.from, to:R.to, staff:R.staff}; }catch(e){ dstat = null; }
+  let dstat = null; try{ const R = await A("duty_staff_stats",{p_from: trk(pFrom || monthStart(asOf)), p_to: pTo || asOf}); if(R && !R.error && R.staff && R.staff.length) dstat = {from:R.from, to:R.to, staff:R.staff}; }catch(e){ dstat = null; }
   const tb = await tbReport(asOf);
   return {as_of: asOf, submitted_by: session.name, hod_note: note, fin_month: finMonth || null, perf, pay, dstat, tb,
     snapshot:{kpis: b.kpis, kra_weights: b.kra_weights||null, okrs: b.okrs||null, kra_defs: b.kras||null, staff: b.staff, today: b.updates.map(u=>({staff:u.staff, kpi_id:u.kpi_id, status:u.status, pct:u.pct, note:u.note, at:u.created_at})), finance: fin}};
@@ -4096,9 +4117,120 @@ async function showReport(token){
   if(new URLSearchParams(location.search).get("slides")) openDeck(r);
 }
 
+/* ---------- REMINDERS: PFD / EOD, duties, statutory dates, rent & bills ---------- */
+const REM = {duties:null, at:0, timer:null, seen:{}, items:[], shownAt:0};
+const REM_PAYCAT = ["Rent","Electricity","Water bill","Credit card bill"], REM_STAT = ["GST","TDS","PF & ESI","Statutory"];
+function remTime(s){ // "Before 11:30 AM" -> "11:30" (24h); null if no clock time or it is for the next day
+  if(!s || /next day/i.test(s)) return null;
+  const m = [...String(s).matchAll(/(\d{1,2}):(\d{2})\s*(AM|PM)?/gi)]; if(!m.length) return null;
+  const last = m[m.length-1], ap = (last[3] || (String(s).match(/AM|PM/i)||[""])[0]).toUpperCase();
+  let h = +last[1]; if(ap==="PM" && h<12) h += 12; if(ap==="AM" && h===12) h = 0;
+  return String(h).padStart(2,"0")+":"+last[2];
+}
+const remKind = x => (x.is_payment || REM_PAYCAT.includes(x.category)) ? "pay" : (REM_STAT.includes(x.category) || /^4\./.test(x.kpi_id||"")) ? "stat" : "work";
+const REM_ICON = {pfd:"📝", eod:"🌙", pay:"💳", stat:"🏛️", work:"✅", team:"👥"};
+function remCompute(){
+  const out = [], now = pfNow(), today = now.slice(0,10), hm = now.slice(11,16), me = session.id;
+  const add = (o)=>out.push(o);
+  // PFD / EOD for me (staff only; HODs are not in the PFD list)
+  if(PF.D && PF.me && PF.me.role==="staff" && typeof pfStat==="function"){
+    const st = pfStat(today, PF.me.id), ex = st.ex || {};
+    if(!ex.off){
+      if(st.pfdState==="Missing") add({k:"pfd-miss", kind:"pfd", lvl:"od", t:"Your PFD (Plan for the Day) is not submitted", s:`It was due by ${ex.pfdDue.slice(11)}. Submit it now in "Plan for the day".`});
+      else if(st.pfdState==="Due") add({k:"pfd-due", kind:"pfd", lvl:"soon", t:"Submit your PFD (Plan for the Day)", s:`Due by ${ex.pfdDue.slice(11)} today.`});
+      if(st.eodState==="Missing") add({k:"eod-miss", kind:"eod", lvl:"od", t:"Your EOD (End of Day) is not submitted", s:`It was due by ${ex.eodDue.slice(11)}. Mark Done / Partly / Not done for each planned work.`});
+      else if(st.eodState==="Due" && ex.eodDue && pfAddMin(now,60) >= ex.eodDue) add({k:"eod-due", kind:"eod", lvl:"soon", t:"EOD due soon", s:`Submit your End of Day by ${ex.eodDue.slice(11)}.`});
+    }
+  }
+  // my duties
+  const ds = (REM.duties||[]).filter(x=>x.active!==false);
+  const dueOf = x => {
+    if(x.status) return null;
+    if(x.freq==="Daily"){ const t = remTime(x.due_time); if(!t || pfDow(today)===0) return null;
+      if(hm > t) return {lvl:"od", label:`Was due at ${t}`}; if(pfAddMin(now,60).slice(11,16) >= t) return {lvl:"soon", label:`Due at ${t}`}; return null; }
+    const dd0 = (typeof dutDueDate==="function") ? dutDueDate(x) : null; if(dd0 && dd0 < TRACK_FROM) return null;
+    const d = (typeof dutDue==="function") ? dutDue(x, today) : null; if(!d || d.cls==="nd") return null;
+    if(d.cls==="od") return {lvl:"od", label:d.label};
+    if(d.cls==="soon") return {lvl:"soon", label:d.label};
+    if(x.freq==="Monthly" && (x.is_payment || remKind(x)!=="work") && d.left!=null && d.left<=5) return {lvl:"next", label:d.label};
+    return null;
+  };
+  ds.filter(x=>x.staff_id===me).forEach(x=>{ const d = dueOf(x); if(!d) return; const kind = remKind(x);
+    add({k:"d"+x.id+"-"+x.period+"-"+d.lvl, kind, lvl:d.lvl, t:x.title, s:`${d.label}${x.ref?" · Ref "+x.ref:""}${x.kpi_id?" · KPI "+x.kpi_id:""}`, duty:x.id}); });
+  // HOD: team view
+  if(session.is_hod){
+    if(PF.D && typeof pfStat==="function"){
+      const act = new Set((board.staff||[]).map(x=>x.id)), us = (PF.D.users||[]).filter(u=>u.active && u.role==="staff" && (!u.staff_id || act.has(u.staff_id)));
+      const miss = us.filter(u=>pfStat(today,u.id).pfdState==="Missing").map(u=>u.name), emiss = us.filter(u=>pfStat(today,u.id).eodState==="Missing").map(u=>u.name);
+      if(miss.length) add({k:"t-pfd-"+miss.join(), kind:"team", lvl:"od", t:`PFD not submitted: ${miss.length} staff`, s:miss.join(", ")});
+      if(emiss.length) add({k:"t-eod-"+emiss.join(), kind:"team", lvl:"od", t:`EOD not submitted: ${emiss.length} staff`, s:emiss.join(", ")});
+    }
+    ds.filter(x=>x.staff_id!==me && remKind(x)!=="work").forEach(x=>{ const d = dueOf(x); if(!d || d.lvl==="next") return;
+      add({k:"t"+x.id+"-"+x.period+"-"+d.lvl, kind:remKind(x), lvl:d.lvl, t:`${x.staff}: ${x.title}`, s:d.label+(x.ref?" · Ref "+x.ref:"")}); });
+    const late = ds.filter(x=>x.staff_id!==me && remKind(x)==="work" && (dueOf(x)||{}).lvl==="od");
+    if(late.length) add({k:"t-late-"+late.length, kind:"team", lvl:"od", t:`${late.length} team duties are overdue`, s:[...new Set(late.map(x=>x.staff))].join(", ")+". See Team today."});
+  }
+  const ord = {od:0, soon:1, next:2};
+  return out.sort((a,b)=>ord[a.lvl]-ord[b.lvl]);
+}
+async function remRefresh(force){
+  if(!session) return;
+  try{
+    if(force || !REM.duties || Date.now()-REM.at > 10*60e3){ const r = await rpc("duties_get",{p_staff_id:session.id,p_pin:session.pin}); REM.duties = (r && r.duties) || []; REM.at = Date.now(); }
+    if(typeof pfEnsure==="function"){ try{ await pfEnsure(); }catch(e){} }
+  }catch(e){ return; }
+  REM.items = remCompute(); remBadge();
+  const snooze = +(localStorage.getItem("lekha_rem_snooze_"+session.id)||0);
+  const fresh = REM.items.filter(i=>!REM.seen[i.k] && i.lvl!=="next");
+  fresh.forEach(i=>REM.seen[i.k]=1);
+  if(fresh.length && Date.now() > snooze){
+    if(document.visibilityState==="visible") remOpen(); 
+    remNotify(fresh);
+  }
+}
+function remBadge(){
+  const b = document.getElementById("remBtn"); if(!b) return;
+  const n = REM.items.filter(i=>i.lvl!=="next").length, od = REM.items.some(i=>i.lvl==="od");
+  b.classList.toggle("hidden", !session); b.querySelector("b").textContent = n || ""; b.querySelector("b").className = n ? (od?"od":"soon") : "";
+}
+function remNotify(list){
+  try{
+    if(!("Notification" in window) || Notification.permission!=="granted" || document.visibilityState==="visible") return;
+    const top = list[0], more = list.length>1 ? ` (+${list.length-1} more)` : "";
+    const n = new Notification(`${APP_NAME||"Lekha"}: ${top.t}`, {body: top.s + more, icon:"icon-192.png", tag:"lekha-rem"});
+    n.onclick = ()=>{ window.focus(); remOpen(); n.close(); };
+  }catch(e){}
+}
+function remOpen(){
+  document.querySelectorAll(".rem-wrap").forEach(x=>x.remove());
+  const it = REM.items, grp = [["od","⚠️ Overdue / missed"],["soon","⏰ Due today"],["next","📅 Coming up (next 5 days)"]];
+  const w = document.createElement("div"); w.className = "rem-wrap";
+  const canAsk = ("Notification" in window) && Notification.permission==="default";
+  w.innerHTML = `<div class="rem-card" role="dialog" aria-label="Reminders"><div class="rem-h"><div><div class="rem-k">Reminders</div><b>${it.length?`${it.filter(i=>i.lvl!=="next").length} need your attention`:"All clear 🎉"}</b></div><button class="btn sm" id="remX">Close</button></div>
+    <div class="rem-b">${it.length?grp.map(([l,h])=>{ const g = it.filter(i=>i.lvl===l); const row = (i,x)=>`<div class="rem-i ${i.lvl}${x>=6?" rem-more hidden":""}"><span class="rem-ic">${REM_ICON[i.kind]||"🔔"}</span><div><div class="rem-t">${esc(i.t)}</div><div class="rem-s">${esc(i.s)}</div></div></div>`;
+      return g.length?`<div class="rem-g">${h} (${g.length})</div>${g.map(row).join("")}${g.length>6?`<button class="btn sm rem-all" style="margin:2px 0 6px">Show all ${g.length}</button>`:""}`:""; }).join(""):'<div class="muted" style="padding:14px 4px">Nothing due right now. PFD, EOD, duties, statutory dates and bill payments will show here when they are due.</div>'}</div>
+    <div class="rem-f">${canAsk?'<button class="btn sm" id="remPerm">🔔 Also alert me on this device</button>':""}<span style="flex:1"></span><button class="btn sm" id="remSn">Remind me in 1 hour</button><button class="btn sm primary" id="remOk">OK</button></div></div>`;
+  document.body.appendChild(w);
+  const close = ()=>w.remove();
+  w.onclick = e=>{ if(e.target===w) close(); };
+  w.querySelectorAll(".rem-all").forEach(b=>b.onclick=()=>{ let n=b.previousElementSibling; while(n && n.classList.contains("rem-i")){ n.classList.remove("hidden"); n=n.previousElementSibling; } b.remove(); });
+  w.querySelector("#remX").onclick = close; w.querySelector("#remOk").onclick = close;
+  w.querySelector("#remSn").onclick = ()=>{ localStorage.setItem("lekha_rem_snooze_"+session.id, Date.now()+3600e3); close(); toast("OK, I will remind you again in 1 hour"); };
+  const p = w.querySelector("#remPerm"); if(p) p.onclick = async ()=>{ try{ const r = await Notification.requestPermission(); toast(r==="granted"?"Device alerts are on":"Device alerts are off"); p.remove(); }catch(e){} };
+}
+function remStart(){
+  if(REM.timer) clearInterval(REM.timer);
+  if(REM.sid !== session.id){ REM.seen = {}; REM.duties = null; REM.sid = session.id; }
+  remRefresh(true);
+  REM.timer = setInterval(()=>{ if(session) remRefresh(false); }, 5*60e3);
+}
+function remStop(){ if(REM.timer) clearInterval(REM.timer); REM.timer = null; REM.items = []; const b = document.getElementById("remBtn"); if(b) b.classList.add("hidden"); }
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible" && session && REM.timer) remRefresh(false); });
+
 /* ---------- PIN change & boot ---------- */
 document.getElementById("logoutBtn").onclick = ()=>{ clearSession(); session=null; showLogin(); };
 document.getElementById("themeBtn").onclick = ()=>openThemeModal();
+document.getElementById("remBtn").onclick = ()=>{ remOpen(); remRefresh(true).then(()=>{ if(document.querySelector(".rem-wrap")) remOpen(); }); };
 document.getElementById("pinBtn").onclick = async ()=>{
   const n = prompt("New PIN (4–8 digits):"); if(!n) return;
   try{ await rpc("change_pin",{p_staff_id:session.id,p_pin:session.pin,p_new_pin:n.trim()}); session.pin=n.trim();
@@ -4155,7 +4287,7 @@ if("serviceWorker" in navigator && location.protocol==="https:") navigator.servi
 </script>
 <script>
 (function(){
-  var APP_VERSION = "2026.12.23-1", BASE = "", KEY = "mwcUpdLater";
+  var APP_VERSION = "2026.12.23-2", BASE = "", KEY = "mwcUpdLater";
   function show(info){
     if(document.getElementById("updPop")) return;
     var notes = (info.notes||[]).slice(0,5).map(function(x){ return "<li>"+String(x).replace(/[<>&]/g,"")+"</li>"; }).join("");
