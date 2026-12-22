@@ -2,16 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lekha – Maharani Accounts</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600;1,700&family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#7a1f2b">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-title" content="Lekha">
 <style>
 :root{
@@ -420,18 +422,81 @@ body[data-theme=midnight] img[src^="data:image/png"]{filter:none}
 .rem-i.od{border-left-color:#dc2626;background:rgba(220,38,38,.06)}.rem-i.soon{border-left-color:#d97706;background:rgba(217,119,6,.07)}.rem-i.next{border-left-color:var(--accent-2,var(--gold))}
 .rem-ic{font-size:20px;line-height:1.2}.rem-t{font-weight:600;font-size:14px}.rem-s{font-size:12.5px;color:var(--muted);margin-top:2px}
 .rem-f{display:flex;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
+/* ==== HEAD ==== Lekha wordmark + tagline, phone auto-fit */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:clip}
+img,svg,canvas,video{max-width:100%}
+header.top{padding-top:max(12px,env(safe-area-inset-top));padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+header.top .brand{display:flex;flex-direction:column;align-items:flex-start;line-height:1;min-width:0}
+.wordmark{text-transform:uppercase;font-size:31px;letter-spacing:6px;line-height:1;padding-right:2px;
+  background:linear-gradient(105deg,#d9a441 0%,#f6e3b4 16%,#fffaf0 24%,#f6e3b4 32%,#e2b65c 50%,#f6e3b4 66%,#fffaf0 74%,#f6e3b4 82%,#d9a441 100%);
+  background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));animation:lkShine 7s linear infinite}
+@keyframes lkShine{from{background-position:0 0}to{background-position:-200% 0}}
+.lk-tag{font-family:"Cormorant Garamond","Playfair Display",Georgia,"Times New Roman",serif;font-style:italic;font-weight:600;font-size:16.5px;letter-spacing:.4px;line-height:1.15;
+  color:#f6e3b4;margin-top:5px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+header.top .brand small{display:block;margin-top:5px;font-size:9.5px;letter-spacing:2.6px;opacity:.75;font-weight:600}
+.hbtns{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hbtns .bi{margin-right:5px}
+body.is-login header.top .brand{display:none}
+/* login card */
+.login2{max-width:min(420px,calc(100vw - 24px))}
+.login2 .lhead .wordmark{font-size:50px;letter-spacing:9px;padding-left:9px}
+.login2 .lhead .lk-tag{font-size:20px;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:10px}
+.login2 .lhead .lk-tag:before,.login2 .lhead .lk-tag:after{content:"";height:1px;flex:0 0 22px;background:linear-gradient(90deg,transparent,#e2b65c)}
+.login2 .lhead .lk-tag:after{background:linear-gradient(270deg,transparent,#e2b65c)}
+.login2 .lhead .lsub{margin-top:10px}
+@media (prefers-reduced-motion:reduce){.wordmark{animation:none}}
+@media (min-width:761px){.tabs.ntabs{top:calc(var(--hdh,92px) + 6px)}.admnav{top:calc(var(--hdh,92px) + 70px)}}
+/* wide content never pushes the page sideways */
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+main{max-width:min(1180px,100%);box-sizing:border-box;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));padding-bottom:max(20px,env(safe-area-inset-bottom))}
+main input,main select,main textarea{max-width:100%}
+.adm>*{min-width:0}
+pre,code{white-space:pre-wrap;word-break:break-word}
+@media (max-width:760px){
+  main{padding:12px max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  input[type=text],input[type=password],input[type=number],input[type=date],input[type=email],input[type=tel],input:not([type]),select,textarea{font-size:16px!important}
+  .tabs.ntabs{margin-left:-2px;margin-right:-2px;scroll-snap-type:x proximity}
+  .tabs.ntabs button{scroll-snap-align:start;padding:9px 12px}
+}
+@media (max-width:640px){
+  header.top{gap:8px 8px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left))}
+  #hdLogo{height:28px!important;margin-right:0!important;order:0}
+  header.top .sp{order:1;flex:1}
+  header.top .who{order:2;gap:0} header.top .who .wn{display:none}
+  .hbtns{order:3;gap:5px;flex-wrap:nowrap}
+  .hbtns .btn.sm{padding:6px 8px;min-width:34px;min-height:34px;font-size:14px;line-height:1}
+  .hbtns .bl{display:none} .hbtns .bi{margin:0}
+  header.top .brand{order:4;flex:1 0 100%;align-items:center;text-align:center;padding:6px 0 2px;border-top:1px solid rgba(255,255,255,.14);margin-top:2px}
+  .wordmark{font-size:30px;letter-spacing:7px;padding-left:7px}
+  .lk-tag{font-size:16px}
+  header.top .brand small{font-size:9px}
+  .login2{margin:18px auto}
+  .login2 .lhead{padding:22px 16px 18px}
+  .login2 .lhead .wordmark{font-size:44px;letter-spacing:8px;padding-left:8px}
+  .login2 .lhead .lk-tag{font-size:18px;gap:0}
+  .login2 .lhead .lk-tag:before,.login2 .lhead .lk-tag:after{display:none}
+  .login2 .lbody{padding:16px 16px 20px}
+  .rem-wrap{padding:max(14px,env(safe-area-inset-top)) 10px 10px}
+  .rem-b{max-height:calc(100vh - 190px);max-height:calc(100dvh - 190px)}
+}
+@media (max-width:640px){ .prof .pin{flex-direction:column;align-items:center;text-align:center;gap:8px;padding:0 16px 16px} .prof .ptxt{padding-top:0!important;min-width:0!important;width:100%} .prof .pmeta{justify-content:center} .prof .pact{margin-left:0;justify-content:center} }
+@media (max-width:360px){ .wordmark{font-size:27px;letter-spacing:6px} .lk-tag{font-size:15px} }
 </style>
 </head>
 <body>
 <header class="top noprint" id="topbar">
-  <img id="hdLogo" alt="Maharani" style="height:40px;margin-right:12px;display:block"><div class="brand"><span class="wordmark" id="hdName">Lekha</span><small id="hdSub">Maharani Accounts</small></div>
+  <img id="hdLogo" alt="Maharani" style="height:40px;margin-right:12px;display:block"><div class="brand"><span class="wordmark" id="hdName">Lekha</span><span class="lk-tag" id="hdTag">The Account Book, The Written Record</span><small id="hdSub">Maharani Accounts</small></div>
   <div class="sp"></div>
   <div class="who" id="who"></div>
-  <button class="btn ghost sm hidden rem-btn" id="remBtn" title="Reminders">🔔<b></b></button>
-  <button class="btn ghost sm hidden" id="themeBtn" title="Change colours">🎨 Theme</button>
-  <button class="btn ghost sm hidden" id="installBtn">⬇ Install app</button>
-  <button class="btn ghost sm hidden" id="pinBtn">Change PIN</button>
-  <button class="btn ghost sm hidden" id="logoutBtn">Log out</button>
+  <div class="hbtns">
+  <button class="btn ghost sm hidden rem-btn" id="remBtn" title="Reminders" aria-label="Reminders">🔔<b></b></button>
+  <button class="btn ghost sm hidden" id="themeBtn" title="Change colours" aria-label="Theme">🎨<span class="bl"> Theme</span></button>
+  <button class="btn ghost sm hidden" id="installBtn" title="Install app" aria-label="Install app">⬇<span class="bl"> Install app</span></button>
+  <button class="btn ghost sm hidden" id="pinBtn" title="Change PIN" aria-label="Change PIN"><span class="bi">🔑</span><span class="bl">Change PIN</span></button>
+  <button class="btn ghost sm hidden" id="logoutBtn" title="Log out" aria-label="Log out"><span class="bi">⏻</span><span class="bl">Log out</span></button>
+  </div>
 </header>
 <main id="app"></main>
 
@@ -1114,11 +1179,11 @@ async function tbReport(asOf){
 async function showLogin(msg=""){
   document.getElementById("who").innerHTML="";
   ["pinBtn","logoutBtn","themeBtn"].forEach(id=>document.getElementById(id).classList.add("hidden"));
-  PROFILE = null; PHOTOS = null;
+  PROFILE = null; PHOTOS = null; document.body.classList.add("is-login");
   if(typeof remStop==="function") remStop();
   try{ applyTheme(localStorage.getItem(themeKey())||"maroon"); }catch(e){}
   app.innerHTML = `<div class="card login2">
-    <div class="lhead"><img src="${LOGO_W}" alt="Maharani Wedding Collections"><span class="wordmark">${esc(APP_NAME)}</span>
+    <div class="lhead"><img src="${LOGO_W}" alt="Maharani Wedding Collections"><span class="wordmark">${esc(APP_NAME)}</span><div class="lk-tag">${esc(APP_TAGLINE)}</div>
       <div class="lsub">${esc(APP_SUB)} · Maharani Wedding Collections</div><div class="tag">“${esc(APP_TAG)}”</div></div>
     <div class="lbody">
     <label class="f">Your name</label><select id="lgName"><option value="">Loading…</option></select>
@@ -1150,7 +1215,7 @@ async function loadBoard(){
   catch(e){ clearSession(); session=null; return showLogin(e.message); }
   await loadProfile();
   renderWho();
-  ["pinBtn","logoutBtn","themeBtn"].forEach(id=>document.getElementById(id).classList.remove("hidden"));
+  ["pinBtn","logoutBtn","themeBtn"].forEach(id=>document.getElementById(id).classList.remove("hidden")); document.body.classList.remove("is-login");
   session.is_hod ? renderHod() : renderStaff();
   if(typeof remStart==="function" && (!REM.timer || REM.sid!==session.id)) remStart(); else if(typeof remRefresh==="function") remRefresh(true);
 }
@@ -1158,7 +1223,7 @@ async function loadBoard(){
 /* ---------- SHELL: app name, themes, photos, profile ---------- */
 const TRACK_FROM = "2026-12-23"; // app issued to all staff: nothing before this date counts as missed
 const trk = d => (d && d < TRACK_FROM) ? TRACK_FROM : d;
-const APP_NAME = "Lekha", APP_SUB = "Maharani Accounts", APP_TAG = "Accurate Today, Stronger Tomorrow";
+const APP_NAME = "Lekha", APP_TAGLINE = "The Account Book, The Written Record", APP_SUB = "Maharani Accounts", APP_TAG = "Accurate Today, Stronger Tomorrow";
 const THEMES = [
   {k:"maroon",   n:"Maharani Maroon", c:["#4a111a","#7a1f2b","#b8862f"]},
   {k:"navy",     n:"Royal Navy",      c:["#0b1a45","#1e3a8a","#c9a227"]},
@@ -4255,6 +4320,18 @@ if("serviceWorker" in navigator && location.protocol==="https:") navigator.servi
   try{ applyTheme(localStorage.getItem(themeKey((loadSession()||{}).id) ) || localStorage.getItem(themeKey()) || "maroon"); }catch(e){}
   session = loadSession();
   session ? loadBoard() : showLogin();
+})();
+
+/* ==== HEAD ==== wrap wide tables so phones scroll the table, not the page */
+(function(){
+  const scrolls = el => { for(let a = el.parentElement; a && a !== document.body; a = a.parentElement){ if(/(auto|scroll)/.test(getComputedStyle(a).overflowX)) return true; } return false; };
+  const wrap = () => { document.querySelectorAll("#app table").forEach(t=>{
+    if(t.closest(".tscroll,.pthumb,.dk,.slide,.dkc") || scrolls(t)) return;
+    const d = document.createElement("div"); d.className = "tscroll"; t.parentNode.insertBefore(d, t); d.appendChild(t); }); };
+  let q = 0; const kick = () => { if(!q) q = requestAnimationFrame(()=>{ q = 0; wrap(); }); };
+  const hdh = () => { const h = document.getElementById("topbar"); if(h) document.documentElement.style.setProperty("--hdh", h.offsetHeight + "px"); };
+  const go = () => { hdh(); const h = document.getElementById("topbar"); if(h && window.ResizeObserver) new ResizeObserver(hdh).observe(h); const app = document.getElementById("app"); if(app) new MutationObserver(kick).observe(app, {childList:true, subtree:true}); kick(); };
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go();
 })();
 </script>
 <script>
