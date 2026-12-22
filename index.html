@@ -451,7 +451,7 @@ body.is-login header.top .brand{display:none}
 @media (min-width:761px){.tabs.ntabs{top:calc(var(--hdh,92px) + 6px)}.admnav{top:calc(var(--hdh,92px) + 70px)}}
 /* wide content never pushes the page sideways */
 .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
-main{max-width:min(1720px,100%);box-sizing:border-box;padding-left:max(clamp(20px,2.5vw,44px),env(safe-area-inset-left));padding-right:max(clamp(20px,2.5vw,44px),env(safe-area-inset-right));padding-bottom:max(20px,env(safe-area-inset-bottom))}
+main{max-width:100%;box-sizing:border-box;padding-left:max(clamp(16px,1.6vw,28px),env(safe-area-inset-left));padding-right:max(clamp(16px,1.6vw,28px),env(safe-area-inset-right));padding-bottom:max(20px,env(safe-area-inset-bottom))}
 main input,main select,main textarea{max-width:100%}
 .adm>*{min-width:0}
 pre,code{white-space:pre-wrap;word-break:break-word}
@@ -4463,7 +4463,7 @@ if("serviceWorker" in navigator && location.protocol==="https:") navigator.servi
 </script>
 <script>
 (function(){
-  var APP_VERSION = "2026.12.23-8", BASE = "", KEY = "mwcUpdLater";
+  var APP_VERSION = "2026.12.23-9", BASE = "", KEY = "mwcUpdLater";
   function show(info){
     if(document.getElementById("updPop")) return;
     var notes = (info.notes||[]).slice(0,5).map(function(x){ return "<li>"+String(x).replace(/[<>&]/g,"")+"</li>"; }).join("");
