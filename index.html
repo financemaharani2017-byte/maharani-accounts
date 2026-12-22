@@ -314,6 +314,31 @@ body[data-theme=midnight] img[src^="data:image/png"]{filter:none}
 .skd-tk:active{transform:scale(.9)}.skd.done .skd-tk{background:var(--s-done);border-color:var(--s-done)}
 .skd-m{flex:1;min-width:0;font-size:14px}.skd-a{display:flex;gap:4px}.skd-a .btn.sm{padding:2px 7px;font-size:12px}.skd-b.on{background:var(--muted);color:#fff}
 @media print{.dz-bar>i,.dz-w,.dz-oid,.ks-vis,.ks-dc,.pill{-webkit-print-color-adjust:exact;print-color-adjust:exact}.ks-okr{border:0;padding:0}}
+/* ==== FIN ==== */
+.fin-nav{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:14px;position:sticky;top:0;z-index:5}
+.fin-nav button{flex:1 1 auto;border:0;background:transparent;color:var(--muted);font-weight:700;font-size:14px;padding:9px 14px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.fin-nav button:hover{color:var(--maroon);background:var(--bg)}
+.fin-nav button.on{background:var(--grad,linear-gradient(135deg,var(--maroon),var(--maroon-d)));color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.fin-sts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.fin-st{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent,var(--gold));border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}
+.fin-st:hover{border-color:var(--maroon)}
+.fin-st-n{font-size:11px;font-weight:800;color:#fff;background:var(--maroon);border-radius:999px;padding:1px 8px}
+.fin-st-t{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.fin-st b{font-size:20px}
+.fin-ld td,.fin-ld th{vertical-align:middle}
+.fin-ld tr.fin-cur td{background:var(--bg)}
+.fin-acts{display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.btn.fin-del{color:var(--s-delay);border-color:var(--s-delay);background:transparent}
+.btn.fin-del:hover{background:var(--s-delay);color:#fff}
+.fin-x{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;padding:2px 6px;border-radius:6px}
+.fin-x:hover{color:#fff;background:var(--s-delay)}
+.fin-add{margin-top:14px;padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)}
+.fin-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.fin-box{background:var(--card);color:var(--ink);border-radius:14px;max-width:460px;width:100%;padding:18px 20px;box-shadow:0 20px 50px rgba(0,0,0,.3);border-top:5px solid var(--s-delay)}
+.fin-box h3{margin:0 0 10px;font-size:18px}
+.fin-body{font-size:14px;line-height:1.55}
+.btn.fin-danger{background:var(--s-delay);border-color:var(--s-delay);color:#fff}
+@media(max-width:640px){.fin-nav button{flex:1 1 45%;font-size:13px;padding:8px}}
 </style>
 </head>
 <body>
@@ -913,7 +938,7 @@ async function hodTb(t){
   const list = R.list;
   const opt = (sel) => list.map(x=>`<option value="${x.id}" ${x.id===sel?"selected":""}>${fmtD(x.as_on)} · ${TB_KIND[x.kind]}</option>`).join("");
   if(!TB_SEL || !TB_SEL.every(id=>list.some(x=>x.id===id))) TB_SEL = tbDefaultPair(list);
-  t.innerHTML = `<div class="card"><h2>Import trial balance</h2>
+  t.innerHTML = `<div class="card"><h2>Import trial balance (TB)</h2>
     <div class="small muted" style="margin-bottom:8px">Import twice a month from Tally: on the <b>1st</b>, and on the <b>HOD meeting day</b>. Export the Trial Balance to Excel (detailed, so supplier ledgers are included). Opening and transaction columns are optional.</div>
     <div class="row" style="align-items:flex-end;flex-wrap:wrap;gap:10px">
       <div><label class="f">Import for</label><select id="tbKind" style="width:auto"><option value="month_start">1st of month</option><option value="meeting">Meeting day</option></select></div>
@@ -921,9 +946,9 @@ async function hodTb(t){
       <label class="small" style="display:flex;align-items:center;gap:6px;padding-bottom:8px"><input type="checkbox" id="tbRep" checked style="width:auto"> Show in HOD meeting report</label>
       <button class="btn" id="tbUp">⬆ Choose Tally TB file</button><input type="file" id="tbFile" accept=".xlsx,.xls,.csv" class="hidden"></div>
     <div id="tbMsg" style="margin-top:8px"></div>
-    ${list.length?`<details style="margin-top:10px" open><summary class="small"><b>${list.length} imported</b> · ${list.filter(x=>x.in_report).length} ticked for the HOD meeting report</summary><table class="ptab">${list.map(x=>`<tr><td>${fmtD(x.as_on)}</td><td>${TB_KIND[x.kind]}</td><td class="small muted">${x.lines} lines · ${esc(x.file_name||"")}</td><td><label class="small" style="display:flex;align-items:center;gap:4px;white-space:nowrap"><input type="checkbox" class="tbRepT" data-id="${x.id}" ${x.in_report?"checked":""} style="width:auto"> In HOD report</label></td><td class="r"><button class="btn sm ghost tbDel" data-id="${x.id}">Remove</button></td></tr>`).join("")}</table></details>`:""}
+    ${list.length?`<details style="margin-top:10px" open><summary class="small"><b>${list.length} imported</b> · ${list.filter(x=>x.in_report).length} ticked for the HOD meeting report</summary><table class="ptab">${list.map(x=>`<tr><td>${fmtD(x.as_on)}</td><td>${TB_KIND[x.kind]}</td><td class="small muted">${x.lines} lines · ${esc(x.file_name||"")}</td><td><label class="small" style="display:flex;align-items:center;gap:4px;white-space:nowrap"><input type="checkbox" class="tbRepT" data-id="${x.id}" ${x.in_report?"checked":""} style="width:auto"> In HOD report</label></td><td class="r"><button class="btn sm fin-del tbDel" data-id="${x.id}">Remove</button></td></tr>`).join("")}</table></details>`:""}
   </div>
-  <div class="card pacc"><h2>Finance review</h2>
+  <div class="card pacc"><h2>TB review</h2>
     ${list.length<1?`<div class="muted">No trial balance imported yet.</div>`:`<div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
       <div><label class="f">Compare from</label><select id="tbA" style="width:auto"><option value="">–</option>${opt(TB_SEL&&TB_SEL.length>1?TB_SEL[0]:null)}</select></div>
       <div><label class="f">To</label><select id="tbB" style="width:auto">${opt(TB_SEL?TB_SEL[TB_SEL.length-1]:null)}</select></div>
@@ -954,7 +979,8 @@ async function hodTb(t){
       try{ const r = await A("fin_save_tb",{p_as_on:asOn, p_kind:kindSel.value, p_period_from:P.period_from, p_cols:P.cols, p_rows:P.rows, p_file:f.name, p_in_report: t.querySelector("#tbRep").checked}); if(r.error) throw new Error(r.error);
         TB_CACHE = {}; TB_SEL = null; toast("Trial balance saved"); hodTb(t); }catch(err){ toast(err.message); } };
   };
-  t.querySelectorAll(".tbDel").forEach(b=>b.onclick = async ()=>{ if(!confirm("Remove this trial balance import?")) return; try{ const r = await A("fin_delete_tb",{p_id:+b.dataset.id}); if(r.error) throw new Error(r.error); TB_SEL = null; hodTb(t); }catch(err){ toast(err.message); } });
+  t.querySelectorAll(".tbDel").forEach(b=>b.onclick = async ()=>{ const x = list.find(y=>y.id===+b.dataset.id) || {};
+    if(!await finAsk("Remove this trial balance?", `This deletes the trial balance <b>${TB_KIND[x.kind]||""} · ${fmtD(x.as_on)}</b> (${x.lines} lines${x.file_name?`, file ${esc(x.file_name)}`:""}).${x.in_report?"<br>It is ticked for the HOD meeting report, so it will also go from the report.":""}`, "Remove")) return; try{ const r = await A("fin_delete_tb",{p_id:+b.dataset.id}); if(r.error) throw new Error(r.error); TB_SEL = null; hodTb(t); }catch(err){ toast(err.message); } });
   t.querySelectorAll(".tbRepT").forEach(c=>c.onchange = async ()=>{ try{ const r = await A("fin_tb_set_report",{p_id:+c.dataset.id, p_on:c.checked}); if(r.error) throw new Error(r.error); toast(c.checked?"Will show in the HOD meeting report":"Removed from the HOD meeting report"); hodTb(t); }catch(err){ toast(err.message); c.checked = !c.checked; } });
   if(!list.length) return;
   const box = t.querySelector("#tbBox"), sa = t.querySelector("#tbA"), sb = t.querySelector("#tbB");
@@ -1867,7 +1893,7 @@ function salesSummary(lines){
 const mg = o => o.sales ? (o.sales-o.cost)*100/o.sales : null;
 const tgtCls = () => "";
 
-let finMonth = null, finSalesFrom = null, finSalesTo = null;
+let finMonth = null, finSalesFrom = null, finSalesTo = null, finSec = "overview";
 async function hodFin(t){
   const today = board.date;
   finMonth ||= monthStart(today);
@@ -1875,7 +1901,7 @@ async function hodFin(t){
   t.innerHTML = `<div class="muted">Loading finance…</div>`;
   const from = addMonths(finMonth.slice(0,7), -5) < finSalesFrom ? addMonths(finMonth.slice(0,7), -5) : finSalesFrom;
   const to = monthEnd(finMonth) > finSalesTo ? monthEnd(finMonth) : finSalesTo;
-  let fin; try{ fin = await A("fin_get",{p_from:from,p_to:to}); }catch(e){ t.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  let fin, ld, tbl; try{ [fin, ld, tbl] = await Promise.all([A("fin_get",{p_from:from,p_to:to}), A("fin_loaded",{}).catch(e=>({error:e.message})), A("fin_get_tb",{}).catch(()=>null)]); }catch(e){ t.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
   const m = fin.months.find(x=>x.month===finMonth);
   const et = expTotals(fin, finMonth);
   const pl = plCalc(m, et.actual);
@@ -1884,8 +1910,10 @@ async function hodFin(t){
   const trend = [...Array(6)].map((_,i)=>addMonths(finMonth.slice(0,7), i-5)).map(ms=>{ const mm = fin.months.find(x=>x.month===ms); const e = expTotals(fin, ms); return {ms, pl: plCalc(mm, e.actual), e}; });
   const smax = Math.max(1, ...sl.days.map(d=>d.sales));
   t.innerHTML = `
-  <div class="row" style="margin-bottom:12px"><label class="small">P&amp;L month <input type="month" id="fMonth" value="${finMonth.slice(0,7)}" style="width:auto"></label>
+  <div class="fin-nav"><button data-sec="overview">Overview</button><button data-sec="pl">1 · P&amp;L</button><button data-sec="exp">2 · Indirect expenses</button><button data-sec="sales">3 · Sales analysis</button><button data-sec="tb">4 · Trial balance</button></div>
+  <div class="row fin-mrow" style="margin-bottom:12px"><label class="small">P&amp;L month <input type="month" id="fMonth" value="${finMonth.slice(0,7)}" style="width:auto"></label>
     <span class="sub">Figures are visible to admins only.</span></div>
+  <div class="fsec" data-sec="overview">
   <div class="tiles">
     <div class="tile"><div class="l">Sales (P&amp;L)</div><div class="v" style="font-size:22px">${pl?inr(pl.sales):"–"}</div></div>
     <div class="tile"><div class="l">Gross profit</div><div class="v ${pl?tgtCls(pl.gpPct,GP_TARGET):""}" style="font-size:22px">${pl?pc(pl.gpPct):"–"}</div><div class="sub">${pl?inr(pl.gp):""}</div></div>
@@ -1893,7 +1921,13 @@ async function hodFin(t){
     <div class="tile"><div class="l">Net profit</div><div class="v ${pl?tgtCls(pl.npPct,NP_TARGET):""}" style="font-size:22px">${pl?pc(pl.npPct):"–"}</div><div class="sub">${pl?inr(pl.np):""}</div></div>
     <div class="tile"><div class="l">Sales margin (analysis)</div><div class="v ${tgtCls(mg(sl.tot),GP_TARGET)}" style="font-size:22px">${pc(mg(sl.tot))}</div><div class="sub">${inr(sl.tot.sales)} · ${fmtD(finSalesFrom)}–${fmtD(finSalesTo)}</div></div>
   </div>
-
+  ${finStatusCard(ld, tbl, finMonth)}
+  <div class="card"><h2>6-month trend</h2><table><tr><th>Month</th><th class="num">Sales</th><th class="num">GP %</th><th class="num">Indirect exp.</th><th class="num">Budget</th><th class="num">NP</th><th class="num">NP %</th></tr>
+    ${trend.map(r=>`<tr><td>${mLabel(r.ms)}</td><td class="num">${r.pl?inr(r.pl.sales):"–"}</td><td class="num ${r.pl?tgtCls(r.pl.gpPct,GP_TARGET):""}">${r.pl?pc(r.pl.gpPct):"–"}</td>
+      <td class="num">${r.e.rows.length?inr(r.e.actual):"–"}</td><td class="num">${r.e.rows.length?inr(r.e.budget):"–"}</td><td class="num">${r.pl?inr(r.pl.np):"–"}</td><td class="num ${r.pl?tgtCls(r.pl.npPct,NP_TARGET):""}">${r.pl?pc(r.pl.npPct):"–"}</td></tr>`).join("")}</table>
+    <div class="sub" style="margin-top:6px">P&amp;L and expense figures are used automatically in the HOD meeting PPT.</div></div>
+  </div>
+  <div class="fsec" data-sec="pl">
   <div class="card"><h2>Profit &amp; Loss — ${mLabel(finMonth)}</h2>
     <div class="fin-grid">
       ${[["sales","Sales (net)"],["opening_stock","Opening stock"],["purchases","Purchases (net)"],["direct_expenses","Direct expenses (freight, etc.)"],["closing_stock","Closing stock"],["other_income","Other / indirect income"]]
@@ -1906,7 +1940,9 @@ async function hodFin(t){
     <table style="margin-top:14px;max-width:560px" id="plCalc"></table>
     <div class="row" style="margin-top:10px"><button class="btn primary" id="plSave">Save P&amp;L</button>${m?.updated_by?`<span class="sub">Last saved by ${esc(m.updated_by)}, ${fmtDT(m.updated_at)}</span>`:""}</div>
   </div>
-
+  ${finLoadedPl(ld, finMonth)}
+  </div>
+  <div class="fsec" data-sec="exp">
   <div class="card"><h2>Indirect expenses — budget vs actual — ${mLabel(finMonth)}</h2>
     <div class="row" style="margin-bottom:10px">
       <button class="btn sm" id="exCopy">Copy budget from previous month</button>
@@ -1916,17 +1952,25 @@ async function hodFin(t){
     <div class="row" style="margin-bottom:10px"><button class="btn primary sm" id="tgUpBtn">⬆ Import Tally Indirect Expenses (Group Summary)</button><input type="file" id="tgFile" accept=".xlsx,.xls,.csv" class="hidden">
       <span class="sub">Groups and every ledger (Debit − Credit) for ${mLabel(finMonth)}.</span></div>
     <div id="tgOut"></div>
-    <table id="exTbl"><tr><th>Expense head</th><th class="num">Budget</th><th class="num">Actual</th><th class="num">Variance</th><th class="num">% of budget</th></tr>
+    <table id="exTbl"><tr><th>Expense head</th><th class="num">Budget</th><th class="num">Actual</th><th class="num">Variance</th><th class="num">% of budget</th><th></th></tr>
       ${heads.map(h=>{const e=et.rows.find(r=>r.head_id===h.id)||{};return `<tr data-head="${esc(h.name)}"><td>${esc(h.name)}${h.active?"":' <span class="sub">(inactive)</span>'}</td>
         <td class="num"><input class="cell ex-b" type="number" step="0.01" value="${e.budget??""}"></td><td class="num"><input class="cell ex-a" type="number" step="0.01" value="${e.actual??""}"></td>
-        <td class="num ex-v"></td><td class="num ex-p"></td></tr>`}).join("")}
-      <tr id="exTot"><td><b>Total</b></td><td class="num"><b class="t-b"></b></td><td class="num"><b class="t-a"></b></td><td class="num"><b class="t-v"></b></td><td class="num"><b class="t-p"></b></td></tr></table>
+        <td class="num ex-v"></td><td class="num ex-p"></td><td class="r">${et.rows.some(r=>r.head_id===h.id)?`<button class="fin-x exDel" title="Remove this line" data-head="${esc(h.name)}">✕</button>`:""}</td></tr>`}).join("")}
+      <tr id="exTot"><td><b>Total</b></td><td class="num"><b class="t-b"></b></td><td class="num"><b class="t-a"></b></td><td class="num"><b class="t-v"></b></td><td class="num"><b class="t-p"></b></td><td></td></tr></table>
     <div class="row" style="margin-top:10px"><button class="btn primary" id="exSave">Save expenses</button>
-      <input type="text" id="exNewHead" placeholder="New expense head" style="width:220px"><button class="btn sm" id="exAddHead">Add head</button></div>
+</div>
+    <div class="fin-add"><b>Add an expense line</b> <span class="sub">for ${mLabel(finMonth)}</span>
+      <div class="row" style="margin-top:6px;flex-wrap:wrap;gap:8px"><input type="text" id="exNewHead" list="exHeadList" placeholder="Expense head (new or existing)" style="width:240px">
+        <datalist id="exHeadList">${fin.heads.map(h=>`<option value="${esc(h.name)}">`).join("")}</datalist>
+        <input type="number" step="0.01" id="exNewB" placeholder="Budget ₹" style="width:140px"><input type="number" step="0.01" id="exNewA" placeholder="Actual ₹" style="width:140px">
+        <button class="btn primary sm" id="exAddHead">Add line</button></div>
+      <div class="sub" style="margin-top:4px">Add line also saves the table above. A new head name is created for you.</div></div>
   </div>
 
+  ${finLoadedExp(ld, finMonth)}
   ${expAnalysisCard(fin, finMonth, pl)}
-
+  </div>
+  <div class="fsec" data-sec="sales">
   <div class="card"><h2>Sales analysis report (GBS / Ganith export)</h2>
     <div class="row" style="margin-bottom:10px"><button class="btn primary sm" id="srUpBtn">⬆ Import Sales Analysis (Month-wise / Division-wise)</button><input type="file" id="srFile" accept=".xlsx,.xls,.csv" class="hidden">
       <span class="sub">Export "Sales Analysis" grouped by Month or by Division and upload the Excel as it is.</span></div>
@@ -1934,6 +1978,7 @@ async function hodFin(t){
     ${salesRepCard(fin, finMonth)}
   </div>
 
+  ${finLoadedSales(ld)}
   <div class="card"><h2>Sales analysis — margin from sales</h2>
     <div class="row" style="margin-bottom:10px">
       <label class="small">From <input type="date" id="sFrom" value="${finSalesFrom}" style="width:auto"></label>
@@ -1955,13 +2000,11 @@ async function hodFin(t){
       ${sl.days.map(d=>`<tr><td>${fmtD(d.date)}</td><td style="width:30%"><span class="hbar" style="width:${Math.max(2,d.sales*100/smax)}%"></span></td><td class="num">${inr(d.sales)}</td><td class="num">${inr(d.sales-d.cost)}</td><td class="num ${tgtCls(mg(d),GP_TARGET)}">${pc(mg(d))}</td></tr>`).join("")}</table>
       <div class="row" style="margin-top:10px"><button class="btn sm" id="sDel">Delete sales data for ${fmtD(finSalesFrom)} – ${fmtD(finSalesTo)}</button></div>`:'<div class="muted">No sales analysis uploaded for these dates.</div>'}
   </div>
-
-  <div class="card"><h2>6-month trend</h2><table><tr><th>Month</th><th class="num">Sales</th><th class="num">GP %</th><th class="num">Indirect exp.</th><th class="num">Budget</th><th class="num">NP</th><th class="num">NP %</th></tr>
-    ${trend.map(r=>`<tr><td>${mLabel(r.ms)}</td><td class="num">${r.pl?inr(r.pl.sales):"–"}</td><td class="num ${r.pl?tgtCls(r.pl.gpPct,GP_TARGET):""}">${r.pl?pc(r.pl.gpPct):"–"}</td>
-      <td class="num">${r.e.rows.length?inr(r.e.actual):"–"}</td><td class="num">${r.e.rows.length?inr(r.e.budget):"–"}</td><td class="num">${r.pl?inr(r.pl.np):"–"}</td><td class="num ${r.pl?tgtCls(r.pl.npPct,NP_TARGET):""}">${r.pl?pc(r.pl.npPct):"–"}</td></tr>`).join("")}</table>
-    <div class="sub" style="margin-top:6px">P&amp;L and expenses are included automatically when you submit the report to management.</div></div>`;
+  </div>
+  <div class="fsec" data-sec="tb"><div id="finTb"></div></div>`;
 
   const reload = ()=>hodFin(t);
+  finWire(t, ld, reload);
   t.querySelectorAll("tr.eg").forEach(r=>r.onclick=()=>{ const g = r.dataset.g; const rows = [...t.querySelectorAll("tr.el")].filter(x=>x.dataset.g===g); const open = rows.length && rows[0].classList.contains("hidden"); rows.forEach(x=>x.classList.toggle("hidden", !open)); const b = r.querySelector("b"); if(rows.length) b.textContent = (open?"▾ ":"▸ ") + g; });
   t.querySelector("#fMonth").onchange = e=>{ if(e.target.value){ finMonth = e.target.value+"-01"; reload(); } };
   t.querySelector("#sFrom").onchange = e=>{ finSalesFrom = e.target.value; reload(); };
@@ -1975,7 +2018,7 @@ async function hodFin(t){
       <tr><td>Less: cost of goods sold <span class="sub">(opening + purchases + direct − closing)</span></td><td class="num">${inr(c.cogs)}</td></tr>
       <tr><td><b>Gross profit</b></td><td class="num"><b>${inr(c.gp)}</b> <span class="${tgtCls(c.gpPct,GP_TARGET)}">(${pc(c.gpPct)})</span></td></tr>
       <tr><td>Add: other income</td><td class="num">${inr(c.other)}</td></tr>
-      <tr><td>Less: indirect expenses <span class="sub">(from table below)</span></td><td class="num">${inr(c.indirect)}</td></tr>
+      <tr><td>Less: indirect expenses <span class="sub">(from section 2)</span></td><td class="num">${inr(c.indirect)}</td></tr>
       <tr><td><b>Net profit</b></td><td class="num"><b>${inr(c.np)}</b> <span class="${tgtCls(c.npPct,NP_TARGET)}">(${pc(c.npPct)})</span></td></tr>`;
   };
   const drawEx = ()=>{
@@ -2009,9 +2052,18 @@ async function hodFin(t){
     drawEx(); toast("Budget copied — press Save expenses");
   };
   t.querySelector("#exAddHead").onclick = async ()=>{
-    const nm = t.querySelector("#exNewHead").value.trim(); if(!nm) return;
-    try{ await A("fin_set_head",{p_id:null,p_name:nm,p_active:true}); toast("Head added"); reload(); }catch(e){ toast(e.message); }
+    const nm = t.querySelector("#exNewHead").value.trim(), bv = t.querySelector("#exNewB").value, av = t.querySelector("#exNewA").value;
+    if(!nm){ toast("Type the expense head"); return; }
+    if(bv==="" && av===""){ toast("Type the budget or the actual amount"); return; }
+    const rows = exRows().filter(r=>r.head.toLowerCase()!==nm.toLowerCase());
+    rows.push({head:nm, budget: bv===""?null:+bv, actual: av===""?null:+av});
+    try{ await A("fin_save_expenses",{p_month:finMonth,p_rows:rows}); toast(`"${nm}" saved for ${mLabel(finMonth)}`); reload(); }catch(e){ toast(e.message); }
   };
+  t.querySelectorAll(".exDel").forEach(b=>b.onclick = async ()=>{
+    const h = b.dataset.head, hd = fin.heads.find(x=>x.name===h), e = hd && et.rows.find(r=>r.head_id===hd.id) || {};
+    if(!await finAsk(`Remove "${h}" for ${mLabel(finMonth)}?`, `This deletes this one line for <b>${mLabel(finMonth)}</b>: budget <b>${e.budget!=null?inr(e.budget):"–"}</b> and actual <b>${e.actual!=null?inr(e.actual):"–"}</b>.<br>Other months and the head name are kept. Unsaved changes in the table are lost.`, "Remove line")) return;
+    try{ await A("fin_save_expenses",{p_month:finMonth,p_rows:[{head:h,budget:null,actual:null}]}); toast("Line removed"); reload(); }catch(err){ toast(err.message); }
+  });
   t.querySelector("#srUpBtn").onclick = ()=>t.querySelector("#srFile").click();
   t.querySelector("#srFile").onchange = async e=>{
     const f = e.target.files[0]; if(!f) return;
@@ -2086,7 +2138,7 @@ async function hodFin(t){
         let row = [...tbl.querySelectorAll("tr[data-head]")].find(r=>r.dataset.head.toLowerCase()===x.name.toLowerCase());
         if(!row){
           row = document.createElement("tr"); row.dataset.head = x.name;
-          row.innerHTML = `<td>${esc(x.name)} <span class="sub">(new)</span></td><td class="num"><input class="cell ex-b" type="number" step="0.01"></td><td class="num"><input class="cell ex-a" type="number" step="0.01"></td><td class="num ex-v"></td><td class="num ex-p"></td>`;
+          row.innerHTML = `<td>${esc(x.name)} <span class="sub">(new)</span></td><td class="num"><input class="cell ex-b" type="number" step="0.01"></td><td class="num"><input class="cell ex-a" type="number" step="0.01"></td><td class="num ex-v"></td><td class="num ex-p"></td><td></td>`;
           tbl.querySelector("tbody") ? totRow.parentNode.insertBefore(row, totRow) : tbl.insertBefore(row, totRow);
           row.querySelectorAll("input").forEach(i=>i.oninput=drawEx); added++;
         } else matched++;
@@ -2154,11 +2206,96 @@ async function hodFin(t){
   };
   const sDel = t.querySelector("#sDel");
   if(sDel) sDel.onclick = async ()=>{
-    if(!confirm(`Delete all sales analysis data from ${fmtD(finSalesFrom)} to ${fmtD(finSalesTo)}?`)) return;
+    if(!await finAsk("Delete day-wise sales?", `This deletes <b>all day-wise sales rows</b> from <b>${fmtD(finSalesFrom)}</b> to <b>${fmtD(finSalesTo)}</b> (${sl.days.length} days, sales ${inr(sl.tot.sales)}). Sales analysis reports (month-wise / division-wise) are not touched.`, "Delete")) return;
     try{ const r = await A("fin_delete_sales",{p_from:finSalesFrom,p_to:finSalesTo}); toast(`${r.rows} rows deleted`); reload(); }catch(e){ toast(e.message); }
   };
 }
 
+
+/* ==== FIN: sub-sections, loaded-data lists and clear / remove ==== */
+function finAsk(title, html, okText){
+  return new Promise(res=>{
+    const w = document.createElement("div"); w.className = "fin-modal";
+    w.innerHTML = `<div class="fin-box" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><div class="fin-body">${html}</div>
+      <div class="sub" style="margin-top:8px">This cannot be undone. You can import the file again later.</div>
+      <div class="row" style="justify-content:flex-end;margin-top:14px;gap:8px"><button class="btn" data-a="0">Cancel</button><button class="btn fin-danger" data-a="1">${esc(okText||"Delete")}</button></div></div>`;
+    const done = v => { w.remove(); document.removeEventListener("keydown", key); res(v); };
+    const key = e => { if(e.key==="Escape") done(false); };
+    w.onclick = e => { if(e.target===w) done(false); const a = e.target.closest("[data-a]"); if(a) done(a.dataset.a==="1"); };
+    document.addEventListener("keydown", key); document.body.appendChild(w); w.querySelector('[data-a="0"]').focus();
+  });
+}
+const finLdErr = ld => !ld || ld.error ? `<div class="banner warn">The list of loaded data is not available${ld&&ld.error?`: ${esc(ld.error)}`:""}. The server needs the new finance update (sql/fin.sql).</div>` : "";
+const srName = g => g==="month" ? "Month-wise" : g==="division" ? "Division-wise" : (g ? g[0].toUpperCase()+g.slice(1)+"-wise" : "");
+function finStatusCard(ld, tbl, ms){
+  const ok = ld && !ld.error, tbs = (tbl && tbl.list) || [];
+  const box = (sec, n, title, val, sub) => `<button class="fin-st" data-go="${sec}"><span class="fin-st-n">${n}</span><span class="fin-st-t">${title}</span><b>${val}</b><span class="sub">${sub}</span></button>`;
+  const plM = ok ? ld.pl : [], exM = ok ? ld.expenses : [], sr = ok ? ld.salesrep : [], sd = ok ? ld.sales : [];
+  return `<div class="card"><h2>What is loaded</h2>
+    <div class="fin-sts">
+      ${box("pl","1","P&amp;L", ok?`${plM.length} month${plM.length===1?"":"s"}`:"–", plM.length?`Latest ${mLabel(plM[0].month)}${plM.some(x=>x.month===ms)?"":` · ${mLabel(ms)} not saved`}`:"Nothing saved")}
+      ${box("exp","2","Indirect expenses", ok?`${exM.length} month${exM.length===1?"":"s"}`:"–", exM.length?`Latest ${mLabel(exM[0].month)} · ${inr(exM[0].actual)}`:"Nothing saved")}
+      ${box("sales","3","Sales analysis", ok?`${sr.length} report${sr.length===1?"":"s"}`:"–", sd.length?`Day-wise: ${sd.length} month${sd.length===1?"":"s"}`:"No day-wise sales")}
+      ${box("tb","4","Trial balance", `${tbs.length} import${tbs.length===1?"":"s"}`, tbs.length?`Latest ${fmtD(tbs[0].as_on)} · ${tbs.filter(x=>x.in_report).length} in HOD report`:"Nothing imported")}
+    </div>${ok?"":finLdErr(ld)}</div>`;
+}
+function finLoadedPl(ld, ms){
+  if(!ld || ld.error) return `<div class="card"><h2>Saved P&amp;L months</h2>${finLdErr(ld)}</div>`;
+  return `<div class="card"><h2>Saved P&amp;L months</h2>${ld.pl.length?`<table class="ptab fin-ld"><tr><th>Month</th><th class="r">Sales</th><th class="r">Purchases</th><th>Saved by</th><th></th></tr>
+    ${ld.pl.map(x=>`<tr class="${x.month===ms?"fin-cur":""}"><td><b>${mLabel(x.month)}</b></td><td class="r">${inr(x.sales)}</td><td class="r">${inr(x.purchases)}</td><td class="small muted">${esc(x.updated_by||"")}${x.updated_at?" · "+fmtDT(x.updated_at):""}</td>
+      <td class="r"><div class="fin-acts">${x.month===ms?'<span class="sub">open</span>':`<button class="btn sm fin-open" data-m="${x.month}">Open</button>`}<button class="btn sm fin-del fdPl" data-m="${x.month}">Clear</button></div></td></tr>`).join("")}</table>`
+    :'<div class="muted">No P&amp;L saved yet.</div>'}
+    <div class="sub" style="margin-top:6px">Clear deletes only the P&amp;L figures of that month. Indirect expenses are kept.</div></div>`;
+}
+function finLoadedExp(ld, ms){
+  if(!ld || ld.error) return `<div class="card"><h2>Saved indirect expense months</h2>${finLdErr(ld)}</div>`;
+  return `<div class="card"><h2>Saved indirect expense months</h2>${ld.expenses.length?`<table class="ptab fin-ld"><tr><th>Month</th><th class="r">Lines</th><th class="r">Actual</th><th class="r">Budget</th><th class="r">Tally ledgers</th><th></th></tr>
+    ${ld.expenses.map(x=>`<tr class="${x.month===ms?"fin-cur":""}"><td><b>${mLabel(x.month)}</b></td><td class="r">${x.heads}</td><td class="r">${x.actual!=null?inr(x.actual):"–"}</td><td class="r">${x.budget!=null?inr(x.budget):"–"}</td><td class="r">${x.ledgers||"–"}</td>
+      <td class="r"><div class="fin-acts">${x.month===ms?'<span class="sub">open</span>':`<button class="btn sm fin-open" data-m="${x.month}">Open</button>`}<button class="btn sm fin-del fdExp" data-m="${x.month}">Clear</button></div></td></tr>`).join("")}</table>`
+    :'<div class="muted">No indirect expenses saved yet.</div>'}
+    <div class="sub" style="margin-top:6px">Clear deletes that month's budget and actual lines and the Tally ledger detail. Expense head names are kept.</div></div>`;
+}
+function finLoadedSales(ld){
+  if(!ld || ld.error) return `<div class="card"><h2>Loaded sales data</h2>${finLdErr(ld)}</div>`;
+  const sr = ld.salesrep, sd = ld.sales;
+  return `<div class="card"><h2>Loaded sales data</h2>
+    <h3>Sales analysis reports (GBS / Ganith)</h3>${sr.length?`<table class="ptab fin-ld"><tr><th>Report</th><th>Period</th><th>Branch</th><th class="r">Rows</th><th class="r">Sales</th><th>Imported</th><th></th></tr>
+    ${sr.map((x,i)=>`<tr><td><b>${srName(x.group_by)}</b></td><td>${x.group_by==="month"?mLabel(x.period_from):`${fmtD(x.period_from)} – ${fmtD(x.period_to)}`}</td><td>${esc(x.branch||"–")}</td><td class="r">${x.rows}</td><td class="r">${inr(x.sales)}</td>
+      <td class="small muted">${esc(x.imported_by||"")}${x.imported_at?" · "+fmtDT(x.imported_at):""}</td><td class="r"><button class="btn sm fin-del fdSr" data-i="${i}">Remove</button></td></tr>`).join("")}</table>`
+    :'<div class="muted">No sales analysis report imported.</div>'}
+    <h3 style="margin-top:14px">Day-wise sales (margin upload)</h3>${sd.length?`<table class="ptab fin-ld"><tr><th>Month</th><th>Dates</th><th class="r">Days</th><th class="r">Rows</th><th class="r">Sales</th><th></th></tr>
+    ${sd.map((x,i)=>`<tr><td><b>${mLabel(x.month)}</b></td><td>${fmtD(x.first)} – ${fmtD(x.last)}</td><td class="r">${x.days}</td><td class="r">${x.rows}</td><td class="r">${inr(x.sales)}</td>
+      <td class="r"><button class="btn sm fin-del fdSd" data-i="${i}">Remove</button></td></tr>`).join("")}</table>`
+    :'<div class="muted">No day-wise sales uploaded.</div>'}</div>`;
+}
+function finShow(t, sec){
+  finSec = sec;
+  t.querySelectorAll(".fin-nav button").forEach(b=>b.classList.toggle("on", b.dataset.sec===sec));
+  t.querySelectorAll(".fsec").forEach(d=>d.classList.toggle("hidden", d.dataset.sec!==sec));
+  const mr = t.querySelector(".fin-mrow"); if(mr) mr.classList.toggle("hidden", sec==="tb");
+  const tb = t.querySelector("#finTb"); if(sec==="tb" && tb && !tb.dataset.on){ tb.dataset.on = "1"; hodTb(tb); }
+}
+function finWire(t, ld, reload){
+  t.querySelectorAll(".fin-nav button").forEach(b=>b.onclick = ()=>finShow(t, b.dataset.sec));
+  t.querySelectorAll(".fin-st").forEach(b=>b.onclick = ()=>{ finShow(t, b.dataset.go); window.scrollTo({top:0, behavior:"smooth"}); });
+  finShow(t, finSec);
+  t.querySelectorAll(".fin-open").forEach(b=>b.onclick = ()=>{ finMonth = b.dataset.m; reload(); });
+  if(!ld || ld.error) return;
+  const run = async (fn, args, msg) => { try{ await A(fn, args); toast(msg); reload(); }catch(e){ toast(e.message); } };
+  t.querySelectorAll(".fdPl").forEach(b=>b.onclick = async ()=>{ const x = ld.pl.find(y=>y.month===b.dataset.m);
+    if(await finAsk(`Clear P&L for ${mLabel(x.month)}?`, `This deletes the P&amp;L saved for <b>${mLabel(x.month)}</b>: sales <b>${inr(x.sales)}</b>, purchases <b>${inr(x.purchases)}</b>, opening and closing stock, direct expenses, other income and the note.<br>Indirect expenses of ${mLabel(x.month)} are <b>not</b> deleted.`, "Clear P&L"))
+      run("fin_clear_month", {p_month:x.month, p_what:"pl"}, `P&L for ${mLabel(x.month)} cleared`); });
+  t.querySelectorAll(".fdExp").forEach(b=>b.onclick = async ()=>{ const x = ld.expenses.find(y=>y.month===b.dataset.m);
+    if(await finAsk(`Clear indirect expenses for ${mLabel(x.month)}?`, `This deletes for <b>${mLabel(x.month)}</b>: <b>${x.heads}</b> expense lines (actual <b>${x.actual!=null?inr(x.actual):"–"}</b>, budget <b>${x.budget!=null?inr(x.budget):"–"}</b>)${x.ledgers?` and <b>${x.ledgers}</b> Tally ledger rows`:""}.<br>The P&amp;L and other months are not touched. Expense head names are kept.`, "Clear expenses"))
+      run("fin_clear_month", {p_month:x.month, p_what:"expenses"}, `Indirect expenses for ${mLabel(x.month)} cleared`); });
+  t.querySelectorAll(".fdSr").forEach(b=>b.onclick = async ()=>{ const x = ld.salesrep[+b.dataset.i];
+    const per = x.group_by==="month" ? mLabel(x.period_from) : `${fmtD(x.period_from)} – ${fmtD(x.period_to)}`;
+    if(await finAsk(`Remove ${srName(x.group_by).toLowerCase()} sales analysis?`, `This deletes the <b>${srName(x.group_by)}</b> sales analysis for <b>${per}</b>${x.branch?` (branch ${esc(x.branch)})`:""}: <b>${x.rows}</b> row${x.rows==1?"":"s"}, sales <b>${inr(x.sales)}</b>.<br>Other reports and day-wise sales are not touched.`, "Remove report"))
+      run("fin_delete_salesrep", {p_group:x.group_by, p_branch:x.branch, p_from:x.period_from, p_to:x.period_to}, "Sales analysis removed"); });
+  t.querySelectorAll(".fdSd").forEach(b=>b.onclick = async ()=>{ const x = ld.sales[+b.dataset.i];
+    if(await finAsk(`Remove day-wise sales for ${mLabel(x.month)}?`, `This deletes <b>${x.rows}</b> day-wise sales rows (<b>${x.days}</b> days, ${fmtD(x.first)} – ${fmtD(x.last)}), sales <b>${inr(x.sales)}</b>.<br>Sales analysis reports are not touched.`, "Remove"))
+      run("fin_delete_sales", {p_from:x.month, p_to:monthEnd(x.month)}, `Day-wise sales for ${mLabel(x.month)} removed`); });
+}
 
 /* Indirect expense analysis */
 function expMonthData(fin, ms){
