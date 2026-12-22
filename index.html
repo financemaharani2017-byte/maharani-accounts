@@ -1998,14 +1998,15 @@ async function hodPpt(t){
     try{ PPT_R = await livePptReport(PPT_DATE, PPT_MONTH, PPT_NOTE, PPT_FROM, PPT_TO); PPT_DECK = pptBuildDeck(deckData(PPT_R)); PPT_SELI = 0; t.querySelector("#ppMsg").textContent = ""; pptEditor(t.querySelector("#ppEd")); }
     catch(e){ t.querySelector("#ppMsg").textContent = ""; toast(e.message); }
   };
+  await deckTplLoad();
   if(PPT_R && PPT_DECK) pptEditor(t.querySelector("#ppEd"));
 }
 function pptEditor(box){
-  if(!document.getElementById("deckcss")){ const st = document.createElement("style"); st.id="deckcss"; st.textContent = DECK_CSS; document.head.appendChild(st); }
+  deckCssEnsure();
   const d = deckData(PPT_R), deck = PPT_DECK;
   const onSl = () => deck.filter(x=>x.on);
   const thumb = (s, w) => { const on = onSl(), i = Math.max(0, on.indexOf(s)); const sc = w/1280;
-    return `<div class="pthumb" style="width:${w}px;height:${720*sc}px"><div style="transform:scale(${sc});transform-origin:0 0;width:1280px;height:720px;position:relative">${slideHTML(d, s, i, on.length).replace('class="slide','class="slide on')}</div></div>`; };
+    return `<div class="pthumb" style="width:${w}px;height:${720*sc}px"><div class="dk" ${dkAttrs()} style="transform:scale(${sc});transform-origin:0 0;width:1280px;height:720px;position:relative">${slideHTML(d, s, i, on.length).replace('class="slide','class="slide on')}</div></div>`; };
   const cur = deck[PPT_SELI] || deck[0];
   const hasPts = cur.k==="next"||cur.k==="custom";
   const ptsVal = cur.points!=null ? cur.points : (cur.k==="next" ? deckActions(d).join("\n") : "");
@@ -2028,7 +2029,9 @@ function pptEditor(box){
         ${cur.k==="next"&&cur.points!=null?'<button class="btn" id="eAuto">Use automatic points</button>':""}</div>
       <div class="sub" style="margin-top:6px">Figures and tables come from the app data — correct them in Finance / KPIs, then click ① Prepare slides again.</div>
     </div><div id="eprev">${thumb(cur, 560)}</div></div></div>
-  <div class="card"><h2>③ Present</h2><div class="row" style="gap:8px"><button class="btn gold" id="ppShow">▶ Present (${onSl().length} slides)</button><button class="btn primary" id="ppPptx">⬇ PowerPoint (.pptx)</button><button class="btn" id="ppPdf">⬇ PDF</button></div></div>`;
+  <div class="card"><h2>③ Present</h2><div class="row" style="gap:8px;align-items:flex-end"><button class="btn gold" id="ppShow">▶ Present (${onSl().length} slides)</button><button class="btn primary" id="ppPptx">⬇ PowerPoint (.pptx)</button><button class="btn" id="ppPdf">⬇ PDF</button>
+    <div class="dkpick"><label class="f">Design</label><select id="ppTpl">${Object.values(DECK_TEMPLATES).map(t=>`<option value="${t.id}" ${t.id===deckTpl().id?"selected":""}>${esc(t.name)}${t.id===deckTplTeam()?" (team default)":""}</option>`).join("")}</select></div>
+    <span class="sub">${DECK_TPL_SESSION && DECK_TPL_SESSION!==deckTplTeam()?"Trying a different design for this session only. The team default is set in Admin → Report templates.":"The team default design is set by the HOD in Admin → Report templates."}</span></div></div>`;
   const re = ()=>{ pptCfgSave(); pptEditor(box); };
   box.querySelectorAll(".pcard").forEach(c=>c.onclick=e=>{ if(e.target.closest("button")) return; PPT_SELI=+c.dataset.i; pptEditor(box); box.querySelector(".ped").scrollIntoView({behavior:"smooth",block:"center"}); });
   box.querySelectorAll(".pOn").forEach(c=>c.onchange=()=>{ deck[+c.dataset.i].on=c.checked; re(); });
@@ -2047,6 +2050,7 @@ function pptEditor(box){
   const del = box.querySelector("#eDel"); if(del) del.onclick=()=>{ deck.splice(PPT_SELI,1); PPT_SELI=Math.max(0,PPT_SELI-1); re(); };
   const au = box.querySelector("#eAuto"); if(au) au.onclick=()=>{ delete cur.points; re(); };
   const chosen = ()=>{ grab(); pptCfgSave(); const on = onSl(); if(!on.length){ toast("Tick at least one slide"); return null; } return on; };
+  box.querySelector("#ppTpl").onchange=e=>{ DECK_TPL_SESSION = e.target.value===deckTplTeam() ? null : e.target.value; pptEditor(box); };
   box.querySelector("#ppShow").onclick=()=>{ const on=chosen(); if(on) openDeck(PPT_R, on); };
   box.querySelector("#ppPptx").onclick=async()=>{ const on=chosen(); if(!on) return; try{ await buildPptx(deckData(PPT_R), on); }catch(e){ toast(e.message); } };
   box.querySelector("#ppPdf").onclick=()=>{ const on=chosen(); if(!on) return; openDeck(PPT_R, on); setTimeout(()=>window.print(), 400); };
@@ -2264,12 +2268,12 @@ function divRows(dv, max=12){ const all = dv.rows.filter(r=>n(r.sales)>0), top =
   return extra.length ? top.slice(0, max-extra.length).concat(extra) : top; }
 /* --- HTML slides --- */
 function sHead(t, sub, num, total){ return `<div class="sh"><div><div class="sk">${esc(sub||"")}</div><h2>${esc(t)}</h2></div><div class="sn">${num} / ${total}</div></div>`; }
-function sFoot(d){ return `<img class="swm" src="${WM}" alt=""><div class="sf"><span><img src="${LOGO_C}" alt="">Accounts Department</span><span>As of ${fmtD(d.r.as_of)}</span></div>`; }
+function sFoot(d){ const T = deckTpl(); return `<img class="swm" src="${T.dark?WM_W:WM}" alt=""><div class="sf"><span><img src="${T.dark?LOGO_W:LOGO_C}" alt="">Accounts Department</span><span>As of ${fmtD(d.r.as_of)}</span></div>`; }
 function hbars(rows, max, fmt, color){ return rows.map(x=>`<div class="hb"><div class="hbl">${esc(x.label)}</div><div class="hbt"><i style="width:${Math.max(1,(x.v/max)*100)}%;background:${x.c||color||"#7a1f2b"}"></i></div><div class="hbv">${fmt(x)}</div></div>`).join(""); }
 function slideHTML(d, s, i, total){
   const tk = s.title ? null : takeaway(d, s);
   const head = (t, sub) => { const sb = s.sub!=null&&s.sub!=="" ? s.sub : sub; return tk ? sHead(tk, [t, sb].filter(Boolean).join(" · "), i+1, total) : sHead(s.title||t, sb, i+1, total); };
-  let h = slideBody(d, s, i, total, head);
+  let h = dkVars(slideBody(d, s, i, total, head));
   if(s.note && s.note.trim()){ const nb = `<div class="snote">${esc(s.note).replace(/\n/g,"<br>")}</div>`; h = h.replace('<div class="slide', '<div class="hasnote slide'); h = h.includes('<div class="sf">') ? h.replace('<div class="sf">', nb+'<div class="sf">') : h.replace(/<\/div>$/, nb+"</div>"); }
   return h;
 }
@@ -2282,7 +2286,7 @@ function slideBody(d, s, i, total, head){
       <div class="gapbox"><b>${r1(g.score)} / 100 × ${g.W}% weightage = ${r1(g.marks)} marks out of ${g.W}.</b>${gap?` Biggest gap: ${esc(gap.k.id)} ${esc(gap.k.kpi)} (${kpiAch(gap.k)}% achieved).`:" Every KPI is fully achieved."}</div></div>${sFoot(d)}</div>`; }
   switch(s.k){
   case "custom": return `<div class="slide">${head(s.title||"Notes", s.sub||"")}<div class="pad"><ul class="acts" style="list-style:disc">${(s.points||"").split(/\n+/).filter(x=>x.trim()).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>${sFoot(d)}</div>`;
-  case "title": return `<div class="slide s-title"><img class="tt-wm" src="${WM_W}" alt=""><img class="tt-logo" src="${LOGO_W}" alt="Maharani Wedding Collections Pvt Ltd"><div class="tt-gold"></div>
+  case "title": return `<div class="slide s-title"><img class="tt-wm" src="${deckTpl().tdark?WM_W:WM}" alt=""><img class="tt-logo" src="${deckTpl().tdark?LOGO_W:LOGO_C}" alt="Maharani Wedding Collections Pvt Ltd"><div class="tt-gold"></div>
     <div class="tt-vis">${esc(VISION)}</div><div class="tt-sub">Accounts Department · Work Status &amp; Financial Review</div>
     <div class="tt-meta">As of <b>${fmtD(d.r.as_of)}</b>${d.ms?` · Finance: <b>${mLabel(d.ms)}</b>`:""}<br>Presented by <b>${esc(d.r.submitted_by)}</b>, ${esc(desigOf(d.r, d.r.submitted_by))}</div></div>`;
   case "summary": { const [gN, gC] = d.sc ? gradeOf(d.sc.total) : ["",""];
@@ -2371,96 +2375,297 @@ function slideBody(d, s, i, total, head){
   case "team": return `<div class="slide">${head("Team & responsibilities",`${d.staff.length} members`)}<div class="tg">${d.staff.map(m=>{ const ks = d.kpis.filter(k=>k.assignees.includes(m.name)), st = stats(ks), ups = d.today.filter(u=>u.staff===m.name).length;
       return `<div class="tm"><div class="tmn">${esc(m.name)}</div><div class="tmd">${esc(m.designation||m.role||"")}</div><div class="tmr">${esc((m.responsibilities||"").slice(0,110))}${(m.responsibilities||"").length>110?"…":""}</div><div class="tmf"><span>${m.is_hod?`Supervises ${ks.length} KPIs`:`${ks.length} KPIs`}</span><span>${st.total?(st.c["Completed"]+st.c["On track"])+" done / on track":""}</span><span>${ups?ups+" updates":"no update"}</span></div></div>`; }).join("")}</div>${sFoot(d)}</div>`;
   case "next": { const a = s.points!=null ? s.points.split(/\n+/).filter(x=>x.trim()) : deckActions(d); return `<div class="slide">${head(r_hasNote(d)?"HOD note & next steps":"Next steps","Actions for the coming month")}<div class="pad"><ol class="acts">${a.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>Continue the current plan.</li>"}</ol></div>${sFoot(d)}</div>`; }
-  case "end": return `<div class="slide s-title"><img class="tt-wm" src="${WM_W}" alt=""><img class="tt-logo" src="${LOGO_W}" alt="Maharani Wedding Collections Pvt Ltd"><div class="tt-gold"></div><h1>Thank you</h1><div class="tt-sub" style="color:#f5d77a;font-weight:700">${esc(VISION)}</div><div class="tt-sub" style="font-size:22px;margin-top:8px">Questions &amp; discussion</div><div class="tt-meta">Accounts Department · ${fmtD(d.r.as_of)}</div></div>`;
+  case "end": return `<div class="slide s-title"><img class="tt-wm" src="${deckTpl().tdark?WM_W:WM}" alt=""><img class="tt-logo" src="${deckTpl().tdark?LOGO_W:LOGO_C}" alt="Maharani Wedding Collections Pvt Ltd"><div class="tt-gold"></div><h1>Thank you</h1><div class="tt-sub" style="color:#f5d77a;font-weight:700">${esc(VISION)}</div><div class="tt-sub" style="font-size:22px;margin-top:8px">Questions &amp; discussion</div><div class="tt-meta">Accounts Department · ${fmtD(d.r.as_of)}</div></div>`;
   }
   return "";
 }
 const DECK_CSS = `
 .deckwrap{position:fixed;inset:0;background:#111;z-index:200;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .deckwrap .stage{width:1280px;height:720px;position:relative;transform-origin:center center}
-.slide{position:absolute;inset:0;background:#fff;color:#1f2328;font-family:"Segoe UI",system-ui,Arial,sans-serif;overflow:hidden;display:none}
+.slide{position:absolute;inset:0;background:var(--d-bg);color:var(--d-ink);font-family:var(--d-bf);overflow:hidden;display:none}
 .slide.on{display:block}
-.s-title{background:linear-gradient(135deg,#5c1620,#7a1f2b 60%,#8e2a37);color:#fff;padding:60px 100px}
+.s-title{background:var(--d-tbg);color:var(--d-tink);padding:60px 100px}
 .s-title .tt-logo{height:92px;display:block}.s-title .tt-wm{position:absolute;right:40px;top:120px;width:520px;opacity:1;pointer-events:none}
 .slide{isolation:isolate}.swm{position:absolute;left:50%;top:54%;width:460px;transform:translate(-50%,-50%);z-index:-1;pointer-events:none}
 .sf img{height:22px;vertical-align:middle;margin-right:10px}
-.s-title .tt-gold{width:120px;height:5px;background:#e8c878;margin-top:22px}
-.s-title .tt-co{letter-spacing:4px;font-size:16px;color:#e8c878;font-weight:700;margin-top:20px}
+.s-title .tt-gold{width:120px;height:5px;background:var(--d-accl);margin-top:22px}
+.s-title .tt-co{letter-spacing:4px;font-size:16px;color:var(--d-accl);font-weight:700;margin-top:20px}
 .s-title h1{font-size:76px;margin:24px 0 6px;font-weight:800;letter-spacing:-1px}
 .s-title .tt-sub{font-size:28px;opacity:.92}
-.s-title .tt-vis{font-size:78px;line-height:1.08;font-weight:800;letter-spacing:-1px;margin:30px 0 18px;max-width:760px;color:#f5d77a}
+.s-title .tt-vis{font-size:78px;line-height:1.08;font-weight:800;letter-spacing:-1px;margin:30px 0 18px;max-width:760px;color:var(--d-tacc)}
 .s-title .tt-meta{margin-top:44px;font-size:20px;line-height:1.7;opacity:.9}
-.s-title .tt-obj{position:absolute;bottom:60px;left:100px;right:100px;border-top:1px solid rgba(255,255,255,.3);padding-top:16px;font-size:18px;color:#e8c878}
-.sh{display:flex;justify-content:space-between;align-items:flex-end;padding:40px 60px 18px;border-bottom:4px solid #7a1f2b;margin:0 0 0}
-.sh h2{margin:4px 0 0;font-size:32px;line-height:1.18;max-width:1080px;color:#7a1f2b;font-weight:800}
-.sk{font-size:15px;letter-spacing:2px;text-transform:uppercase;color:#b8862f;font-weight:700}
-.sn{color:#9ca3af;font-size:16px}
-.sf{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;padding:12px 60px;font-size:13px;color:#9ca3af;border-top:1px solid #eee;background:#faf7f2}
+.s-title .tt-obj{position:absolute;bottom:60px;left:100px;right:100px;border-top:1px solid rgba(255,255,255,.3);padding-top:16px;font-size:18px;color:var(--d-accl)}
+.sh{display:flex;justify-content:space-between;align-items:flex-end;padding:40px 60px 18px;border-bottom:4px solid var(--d-pri);margin:0 0 0}
+.sh h2{margin:4px 0 0;font-size:32px;line-height:1.18;max-width:1080px;color:var(--d-h);font-weight:var(--d-hw);font-family:var(--d-hf)}
+.sk{font-size:15px;letter-spacing:2px;text-transform:uppercase;color:var(--d-acc);font-weight:700}
+.sn{color:var(--d-faint);font-size:16px}
+.sf{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;padding:12px 60px;font-size:13px;color:var(--d-faint);border-top:1px solid var(--d-line);background:var(--d-panel)}
 .pad{padding:26px 60px}
 .tl{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;padding:28px 60px 10px}
-.tc{background:#faf7f2;border-radius:14px;padding:18px;text-align:center;border:1px solid #eee}
-.tv{font-size:46px;font-weight:800}.tlb{font-size:15px;color:#6b7280;margin-top:4px}
+.tc{background:var(--d-panel);border-radius:14px;padding:18px;text-align:center;border:1px solid var(--d-line)}
+.tv{font-size:46px;font-weight:800}.tlb{font-size:15px;color:var(--d-muted);margin-top:4px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:18px 60px}
-.big{background:#fff;border:2px solid #f0e6d6;border-radius:16px;padding:26px}
-.bigv{font-size:64px;font-weight:800;color:#7a1f2b}.bigl{font-size:17px;color:#6b7280}
+.big{background:var(--d-bg);border:2px solid var(--d-line);border-radius:16px;padding:26px}
+.bigv{font-size:64px;font-weight:800;color:var(--d-pri)}.bigl{font-size:17px;color:var(--d-muted)}
 .bigrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stk,.stk2{display:flex;height:22px;border-radius:99px;overflow:hidden;background:#eee;margin-top:18px}.stk i,.stk2 i{display:block;height:100%}
+.stk,.stk2{display:flex;height:22px;border-radius:99px;overflow:hidden;background:var(--d-line);margin-top:18px}.stk i,.stk2 i{display:block;height:100%}
 .stk2{margin-top:0}
-.ok{color:#15803d}.bad{color:#b91c1c}.mut{color:#6b7280;font-size:.85em}
+.ok{color:var(--d-ok)}.bad{color:var(--d-bad)}.mut{color:var(--d-muted);font-size:.85em}
 .fc{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:34px 60px 10px}
-.fcc{border-radius:16px;padding:22px;background:#faf7f2;border-top:6px solid #b8862f;min-height:190px;position:relative}
-.fcc.okb{border-top-color:#15803d}.fcc.badb{border-top-color:#b91c1c}
-.fcl{font-size:15px;letter-spacing:1px;text-transform:uppercase;color:#6b7280;font-weight:700}
-.fcv{font-size:42px;font-weight:800;margin-top:10px;color:#1f2328}.fcs{font-size:15px;color:#6b7280;margin-top:6px}
-.fcf{position:absolute;bottom:16px;left:22px;font-size:15px;font-weight:700}.okb .fcf{color:#15803d}.badb .fcf{color:#b91c1c}
+.fcc{border-radius:16px;padding:22px;background:var(--d-panel);border-top:6px solid var(--d-acc);min-height:190px;position:relative}
+.fcc.okb{border-top-color:var(--d-ok)}.fcc.badb{border-top-color:var(--d-bad)}
+.fcl{font-size:15px;letter-spacing:1px;text-transform:uppercase;color:var(--d-muted);font-weight:700}
+.fcv{font-size:42px;font-weight:800;margin-top:10px;color:var(--d-ink)}.fcs{font-size:15px;color:var(--d-muted);margin-top:6px}
+.fcf{position:absolute;bottom:16px;left:22px;font-size:15px;font-weight:700}.okb .fcf{color:var(--d-ok)}.badb .fcf{color:var(--d-bad)}
 .gauge{padding:20px 60px}.g1{display:grid;grid-template-columns:90px 1fr 220px;align-items:center;gap:16px;margin:14px 0}
-.gl{font-weight:700;font-size:18px}.gt{position:relative;height:22px;background:#eee;border-radius:99px}.gt i{display:block;height:100%;border-radius:99px}
-.gt b{position:absolute;top:-6px;bottom:-6px;width:3px;background:#1f2328}.gv{font-size:22px;font-weight:700}.gv span{font-size:14px;color:#6b7280;font-weight:400}
+.gl{font-weight:700;font-size:18px}.gt{position:relative;height:22px;background:var(--d-line);border-radius:99px}.gt i{display:block;height:100%;border-radius:99px}
+.gt b{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--d-ink)}.gv{font-size:22px;font-weight:700}.gv span{font-size:14px;color:var(--d-muted);font-weight:400}
 .hb{display:grid;grid-template-columns:300px 1fr 250px;align-items:center;gap:16px;margin:9px 0;font-size:17px}
-.hbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hbt{height:24px;background:#f3f0ea;border-radius:6px;overflow:hidden;position:relative}
+.hbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hbt{height:24px;background:var(--d-track);border-radius:6px;overflow:hidden;position:relative}
 .hbt i{display:block;height:100%;border-radius:6px}.hbt.dbl i{position:absolute;top:0;left:0}.hbt.dbl i:last-child{height:60%;top:20%}
 .hbv{text-align:right;font-weight:700}
-.note{margin:0 60px;padding:12px 16px;background:#faf7f2;border-left:5px solid #b8862f;font-size:17px}
+.note{margin:0 60px;padding:12px 16px;background:var(--d-panel);border-left:5px solid var(--d-acc);font-size:17px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:34px;padding:22px 60px}
-.two h3{margin:0 0 10px;font-size:20px;color:#b8862f}
-.st{width:100%;border-collapse:collapse;font-size:18px}.st td{padding:9px 8px;border-bottom:1px solid #eee;vertical-align:top}.st .r{text-align:right;white-space:nowrap}
+.two h3{margin:0 0 10px;font-size:20px;color:var(--d-acc)}
+.st{width:100%;border-collapse:collapse;font-size:18px}.st td{padding:9px 8px;border-bottom:1px solid var(--d-line);vertical-align:top}.st .r{text-align:right;white-space:nowrap}
 .pl{display:inline-block;color:#fff;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700}
 .cols{display:flex;gap:22px;padding:30px 80px 0;height:520px;align-items:flex-end}
 .col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%}.cb{flex:1;width:70%;display:flex;align-items:flex-end}
-.cb i{display:block;width:100%;background:linear-gradient(#8e2a37,#5c1620);border-radius:8px 8px 0 0}
+.cb i{display:block;width:100%;background:var(--d-colg);border-radius:8px 8px 0 0}
 .cv{font-size:15px;font-weight:700;margin-bottom:6px}.cm{font-weight:700;margin-top:8px}.cp{font-size:15px;text-align:center;margin-top:4px}
-.leg{display:flex;gap:18px;margin-top:20px;font-size:14px;color:#6b7280}.leg i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.leg{display:flex;gap:18px;margin-top:20px;font-size:14px;color:var(--d-muted)}.leg i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:middle}
 .tg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:24px 60px}
-.tm{background:#faf7f2;border-radius:14px;padding:14px 16px;border-left:5px solid #7a1f2b;min-height:150px;position:relative}
-.tmn{font-size:20px;font-weight:800}.tmd{font-size:14px;color:#b8862f;font-weight:700;margin:2px 0 6px}.tmr{font-size:13px;color:#4b5563;line-height:1.35}
-.tmf{position:absolute;bottom:10px;left:16px;right:16px;display:flex;justify-content:space-between;font-size:12.5px;color:#6b7280;font-weight:600}
-.acts{font-size:24px;line-height:1.5;margin:10px 0 0;padding-left:34px}.acts li{margin-bottom:12px}.acts li::marker{color:#b8862f;font-weight:800}
-.acts.ach li::marker{content:"✔  ";color:#15803d}.acts.wk li::marker{content:"⚠  ";color:#b45309}
+.tm{background:var(--d-panel);border-radius:14px;padding:14px 16px;border-left:5px solid var(--d-pri);min-height:150px;position:relative}
+.tmn{font-size:20px;font-weight:800}.tmd{font-size:14px;color:var(--d-acc);font-weight:700;margin:2px 0 6px}.tmr{font-size:13px;color:var(--d-ink2);line-height:1.35}
+.tmf{position:absolute;bottom:10px;left:16px;right:16px;display:flex;justify-content:space-between;font-size:12.5px;color:var(--d-muted);font-weight:600}
+.acts{font-size:24px;line-height:1.5;margin:10px 0 0;padding-left:34px}.acts li{margin-bottom:12px}.acts li::marker{color:var(--d-acc);font-weight:800}
+.acts.ach li::marker{content:"✔  ";color:var(--d-ok)}.acts.wk li::marker{content:"⚠  ";color:var(--d-warn)}
 .acts.ach li,.acts.wk li{font-size:21px;margin-bottom:12px;line-height:1.35}
-.bp{display:flex;gap:28px;padding:20px 48px 0}.bpc{flex:0 0 330px;background:linear-gradient(160deg,#7a1f2b,#5c1620);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(122,31,43,.25)}
-.bpt{color:#e8c878;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:14px}.bpn{font-size:36px;font-weight:800;margin-top:8px}.bpd{color:#f3e9e0;font-size:16px}
-.bps{font-size:60px;font-weight:800;color:#e8c878;margin:10px 0 4px}.bps span{font-size:20px;color:#f3e9e0;font-weight:600}.bpc ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.45;color:#fff}
-.bpr{flex:1;min-width:0}.bpr table{width:100%;font-size:15px}.bpr th{font-size:12px;color:#6b7280;text-align:left;padding:6px}.bpr th.r{text-align:right}.bpr tr.top td{background:#fff8e6}
-.snote{position:absolute;left:48px;right:48px;bottom:52px;background:#fff8e6;border-left:6px solid #b8862f;border-radius:8px;padding:10px 16px;font-size:17px;color:#1f2328;line-height:1.35;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.bp{display:flex;gap:28px;padding:20px 48px 0}.bpc{flex:0 0 330px;background:var(--d-cardg);color:#fff;border-radius:18px;padding:24px 26px;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.bpt{color:var(--d-accl);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:14px}.bpn{font-size:36px;font-weight:800;margin-top:8px}.bpd{color:var(--d-tsoft);font-size:16px}
+.bps{font-size:60px;font-weight:800;color:var(--d-accl);margin:10px 0 4px}.bps span{font-size:20px;color:var(--d-tsoft);font-weight:600}.bpc ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.45;color:#fff}
+.bpr{flex:1;min-width:0}.bpr table{width:100%;font-size:15px}.bpr th{font-size:12px;color:var(--d-muted);text-align:left;padding:6px}.bpr th.r{text-align:right}.bpr tr.top td{background:var(--d-hl)}
+.snote{position:absolute;left:48px;right:48px;bottom:52px;background:var(--d-hl);border-left:6px solid var(--d-acc);border-radius:8px;padding:10px 16px;font-size:17px;color:var(--d-ink);line-height:1.35;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .hasnote.slide:not(.s-title)>:not(.sh):not(.sf):not(.snote){transform:scale(.84);transform-origin:top center}
-.s-title .snote{background:rgba(255,255,255,.12);color:#fff;border-color:#e8c878}
-.km{list-style:none;margin:0;padding:0}.km li{position:relative;padding:12px 0 12px 44px;font-size:22px;line-height:1.35;border-bottom:1px solid #eee}
-.km li b.kn{position:absolute;left:0;top:12px;width:30px;height:30px;border-radius:50%;background:#7a1f2b;color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center}
-.xt{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:26px 60px 8px}.xt>div{background:#faf7f2;border-radius:14px;padding:16px 18px;border-top:5px solid #7a1f2b}
-.xt .v{font-size:40px;font-weight:800;line-height:1.1}.xt .l{font-size:15px;color:#6b7280;margin-top:4px}
-.gapbox{margin:14px 0 0;padding:12px 16px;background:#fff8e6;border-left:6px solid #b8862f;border-radius:8px;font-size:18px}
-.abar{display:inline-block;width:90px;height:10px;background:#eee;border-radius:99px;vertical-align:middle;margin-right:8px;overflow:hidden}.abar i{display:block;height:100%;background:#15803d}
+.s-title .snote{background:rgba(255,255,255,.12);color:var(--d-tink);border-color:var(--d-accl)}
+.km{list-style:none;margin:0;padding:0}.km li{position:relative;padding:12px 0 12px 44px;font-size:22px;line-height:1.35;border-bottom:1px solid var(--d-line)}
+.km li b.kn{position:absolute;left:0;top:12px;width:30px;height:30px;border-radius:50%;background:var(--d-pri);color:var(--d-onpri);font-size:16px;display:flex;align-items:center;justify-content:center}
+.xt{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:26px 60px 8px}.xt>div{background:var(--d-panel);border-radius:14px;padding:16px 18px;border-top:5px solid var(--d-pri)}
+.xt .v{font-size:40px;font-weight:800;line-height:1.1}.xt .l{font-size:15px;color:var(--d-muted);margin-top:4px}
+.gapbox{margin:14px 0 0;padding:12px 16px;background:var(--d-hl);border-left:6px solid var(--d-acc);border-radius:8px;font-size:18px}
+.abar{display:inline-block;width:90px;height:10px;background:var(--d-line);border-radius:99px;vertical-align:middle;margin-right:8px;overflow:hidden}.abar i{display:block;height:100%;background:var(--d-ok)}
 .tbs td{padding:3px 8px!important;font-size:13.5px}.tbk li{font-size:15px!important;padding:5px 0!important;line-height:1.35}.tbx{padding-top:14px!important}.tbx>div{padding:10px 16px!important}.tbx .v{font-size:32px!important}
-.okrs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:22px 60px 0}.ob{background:#faf7f2;border-radius:12px;border-top:5px solid #7a1f2b;padding:12px 14px;display:flex;flex-direction:column}.obh{font-size:17px;font-weight:800;color:#7a1f2b;line-height:1.25;min-height:46px}.obh span{display:inline-block;background:#7a1f2b;color:#fff;border-radius:6px;padding:1px 7px;margin-right:6px;font-size:14px}.ob ul{margin:8px 0;padding-left:16px;font-size:12.5px;line-height:1.35;color:#374151;flex:1}.ob li{margin-bottom:4px}.obk{border-top:1px solid #e5e7eb;padding-top:6px;font-size:13px}.obk div{margin:3px 0}.obk span{color:#6b7280;white-space:nowrap}
-.gloss{font-size:14px;color:#6b7280;margin-top:10px;line-height:1.4}
+.okrs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:22px 60px 0}.ob{background:var(--d-panel);border-radius:12px;border-top:5px solid var(--d-pri);padding:12px 14px;display:flex;flex-direction:column}.obh{font-size:17px;font-weight:800;color:var(--d-pri);line-height:1.25;min-height:46px}.obh span{display:inline-block;background:var(--d-pri);color:var(--d-onpri);border-radius:6px;padding:1px 7px;margin-right:6px;font-size:14px}.ob ul{margin:8px 0;padding-left:16px;font-size:12.5px;line-height:1.35;color:var(--d-ink2);flex:1}.ob li{margin-bottom:4px}.obk{border-top:1px solid var(--d-line);padding-top:6px;font-size:13px}.obk div{margin:3px 0}.obk span{color:var(--d-muted);white-space:nowrap}
+.gloss{font-size:14px;color:var(--d-muted);margin-top:10px;line-height:1.4}
 .dk-bar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:201;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:10px;opacity:.15;transition:opacity .2s}.dk-bar:hover{opacity:1}
 .dk-bar button{background:#fff;border:0;border-radius:7px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
 @media print{ @page{size:13.333in 7.5in;margin:0} body>*:not(.deckwrap){display:none!important} .deckwrap{position:static;background:#fff;display:block} .deckwrap .stage{transform:none!important;width:13.333in;height:auto} .slide{display:block!important;position:relative;width:1280px;height:720px;page-break-after:always;zoom:0.997} .dk-bar{display:none} }
 `;
+/* ==== DECK templates: designs + fonts for the HOD meeting presentation ==== */
+// One template = colours (hex, used by both the HTML slides and the PowerPoint), fonts, title layout, header style, backgrounds.
+// c.* are plain hex colours; css.* are extra CSS-only backgrounds (gradients / patterns) for the HTML slides.
+// ppt.* = fonts for PowerPoint (fonts most Windows PCs have); tg = title background stops for the PowerPoint image.
+const DECK_TEMPLATES = {
+  classic:{ id:"classic", name:"Maharani Classic", tag:"Maroon and gold — the house style", head:"rule", title:"split", dark:false, tdark:true,
+    gf:[], hf:'"Segoe UI",system-ui,Arial,sans-serif', bf:'"Segoe UI",system-ui,Arial,sans-serif', nf:'"Segoe UI",system-ui,Arial,sans-serif', hw:800,
+    ppt:{hf:"Segoe UI", bf:"Segoe UI"}, tg:{kind:"linear", stops:["5C1620","7A1F2B","8E2A37"]},
+    c:{bg:"FFFFFF",panel:"FAF7F2",ink:"1F2328",ink2:"4B5563",muted:"6B7280",faint:"9CA3AF",line:"EEEEEE",track:"F3F0EA",pri:"7A1F2B",pri2:"5C1620",pri3:"8E2A37",onpri:"FFFFFF",h:"7A1F2B",acc:"B8862F",accl:"E8C878",hl:"FFF8E6",ok:"15803D",bad:"B91C1C",warn:"B45309",tink:"FFFFFF",tacc:"F5D77A",tsoft:"F3E9E0",foot:"FAF7F2",c2:"1F3A5F",teal:"0F766E",grey2:"D1D5DB"},
+    chart:["7A1F2B","B8862F","0F766E","1D4ED8","C2410C","15803D","6B7280","9F1239"] },
+  royal:{ id:"royal", name:"Royal Gold", tag:"Midnight navy with gold serif headings", head:"line", title:"frame", dark:true, tdark:true,
+    gf:["Cormorant+Garamond:wght@600;700","Lato:wght@400;700;900"], hf:'"Cormorant Garamond",Garamond,Georgia,serif', bf:'Lato,"Segoe UI",sans-serif', nf:'Lato,"Segoe UI",sans-serif', hw:700,
+    ppt:{hf:"Georgia", bf:"Segoe UI"}, tg:{kind:"radial", stops:["1B2D5C","0A1430","050B1C"]}, cg:{kind:"radial", stops:["16264A","0C1630","080F22"]},
+    css:{bg:"radial-gradient(ellipse at 85% 0%,#1a2b55 0%,#0c1630 55%,#080f22 100%)"},
+    c:{bg:"0C1630",panel:"14213F",ink:"F3EAD3",ink2:"CFC6AE",muted:"A9A28C",faint:"7D7A70",line:"2A3658",track:"1D2A4C",pri:"D4AF37",pri2:"8A6D1F",pri3:"E9CC6B",onpri:"0C1630",h:"E9CC6B",acc:"C9A227",accl:"F1D98A",hl:"1B2A50",ok:"4ADE80",bad:"F87171",warn:"FBBF24",tink:"F3EAD3",tacc:"E9CC6B",tsoft:"CFC6AE",foot:"0A1229",c2:"E9CC6B",teal:"2DD4BF",grey2:"3B4668"},
+    chart:["D4AF37","F1D98A","60A5FA","2DD4BF","F87171","A78BFA","94A3B8","FB923C"] },
+  minimal:{ id:"minimal", name:"Modern Minimal", tag:"Clean white, big bold type, one accent", head:"minimal", title:"minimal", dark:false, tdark:false,
+    gf:["Montserrat:wght@600;700;800","Inter:wght@400;600;700;800"], hf:'Montserrat,"Century Gothic",sans-serif', bf:'Inter,"Segoe UI",sans-serif', nf:'Montserrat,"Century Gothic",sans-serif', hw:800,
+    ppt:{hf:"Century Gothic", bf:"Calibri"}, tg:{kind:"solid", stops:["FFFFFF"]},
+    c:{bg:"FFFFFF",panel:"F5F6F8",ink:"111827",ink2:"374151",muted:"6B7280",faint:"9CA3AF",line:"E5E7EB",track:"EEF0F3",pri:"4F46E5",pri2:"3730A3",pri3:"6366F1",onpri:"FFFFFF",h:"0F172A",acc:"4F46E5",accl:"A5B4FC",hl:"EEF2FF",ok:"15803D",bad:"DC2626",warn:"B45309",tink:"0F172A",tacc:"0F172A",tsoft:"475569",foot:"FFFFFF",c2:"4F46E5",teal:"0D9488",grey2:"D1D5DB"},
+    chart:["4F46E5","0F172A","A5B4FC","0D9488","F59E0B","EC4899","94A3B8","22C55E"] },
+  emerald:{ id:"emerald", name:"Emerald Luxe", tag:"Deep green, cream and antique gold", head:"side", title:"frame", dark:false, tdark:true,
+    gf:["DM+Serif+Display","Raleway:wght@400;600;700;800"], hf:'"DM Serif Display",Georgia,serif', bf:'Raleway,"Trebuchet MS",sans-serif', nf:'"DM Serif Display",Georgia,serif', hw:400,
+    ppt:{hf:"Garamond", bf:"Trebuchet MS"}, tg:{kind:"radial", stops:["11624B","0A4434","062B21"]},
+    c:{bg:"F8F4EA",panel:"FFFDF7",ink:"1D2B24",ink2:"3D4A43",muted:"6B7A71",faint:"9AA59F",line:"E6DCC5",track:"EBE3CF",pri:"0B4D3B",pri2:"06362A",pri3:"13684F",onpri:"FFFFFF",h:"0B4D3B",acc:"B08D3C",accl:"E3C77F",hl:"F3EAD2",ok:"15803D",bad:"B91C1C",warn:"B45309",tink:"F8F1DE",tacc:"E3C77F",tsoft:"D7E4DC",foot:"F1EBDD",c2:"0B4D3B",teal:"0F766E",grey2:"D6CDB6"},
+    chart:["0B4D3B","B08D3C","13684F","E3C77F","6B7A71","8C2F39","3D6B8C","C9A66B"] },
+  corporate:{ id:"corporate", name:"Corporate Blue", tag:"Board-room blue with a coloured header band", head:"band", title:"panel", dark:false, tdark:true,
+    gf:["Poppins:wght@500;600;700","Inter:wght@400;600;700"], hf:'Poppins,"Segoe UI",sans-serif', bf:'Inter,"Segoe UI",sans-serif', nf:'Poppins,"Segoe UI",sans-serif', hw:700,
+    ppt:{hf:"Calibri", bf:"Calibri"}, tg:{kind:"linear", stops:["1E3A8A","1E40AF","2563EB"]},
+    c:{bg:"FFFFFF",panel:"F4F7FB",ink:"0F172A",ink2:"334155",muted:"64748B",faint:"94A3B8",line:"E2E8F0",track:"E9EEF5",pri:"1E40AF",pri2:"1E3A8A",pri3:"2563EB",onpri:"FFFFFF",h:"FFFFFF",acc:"0284C7",accl:"7DD3FC",hl:"EFF6FF",ok:"15803D",bad:"DC2626",warn:"B45309",tink:"FFFFFF",tacc:"FFFFFF",tsoft:"DBEAFE",foot:"F4F7FB",c2:"1E40AF",teal:"0F766E",grey2:"CBD5E1"},
+    chart:["1E40AF","0EA5E9","64748B","22C55E","F59E0B","6366F1","94A3B8","14B8A6"] },
+  neon:{ id:"neon", name:"Midnight Neon", tag:"Dark stage with bright cyan and pink glow", head:"glow", title:"glow", dark:true, tdark:true,
+    gf:["Space+Grotesk:wght@500;600;700","Inter:wght@400;600;700;800"], hf:'"Space Grotesk","Segoe UI",sans-serif', bf:'Inter,"Segoe UI",sans-serif', nf:'"Space Grotesk","Segoe UI",sans-serif', hw:700,
+    ppt:{hf:"Segoe UI Semibold", bf:"Segoe UI"}, tg:{kind:"glow", stops:["070A16","22D3EE","E879F9"]}, cg:{kind:"glow", stops:["0B1020","22D3EE","E879F9"]},
+    css:{bg:"radial-gradient(ellipse at 0% 0%,rgba(34,211,238,.13),transparent 45%),radial-gradient(ellipse at 100% 100%,rgba(232,121,249,.13),transparent 45%),#0b1020",
+         tbg:"radial-gradient(circle at 15% 20%,rgba(34,211,238,.35),transparent 40%),radial-gradient(circle at 90% 85%,rgba(232,121,249,.35),transparent 45%),#070a16",
+         cardg:"linear-gradient(160deg,#4c1d95,#1e1b4b)", colg:"linear-gradient(#e879f9,#22d3ee)"},
+    c:{bg:"0B1020",panel:"131A2E",ink:"E6E9F5",ink2:"B7BDD6",muted:"8B93B5",faint:"5F678A",line:"232C47",track:"1B2340",pri:"22D3EE",pri2:"0891B2",pri3:"67E8F9",onpri:"06121F",h:"F8FAFC",acc:"E879F9",accl:"F0ABFC",hl:"1A1F3D",ok:"34D399",bad:"FB7185",warn:"FBBF24",tink:"F8FAFC",tacc:"22D3EE",tsoft:"B7BDD6",foot:"0B1020",c2:"22D3EE",teal:"2DD4BF",grey2:"334155"},
+    chart:["22D3EE","E879F9","A78BFA","34D399","FBBF24","FB7185","60A5FA","F0ABFC"] },
+  rose:{ id:"rose", name:"Bridal Rose", tag:"Soft blush and plum, elegant serif — wedding style", head:"line", title:"center", dark:false, tdark:false,
+    gf:["Cormorant+Garamond:wght@600;700","Poppins:wght@400;500;600;700"], hf:'"Cormorant Garamond",Garamond,Georgia,serif', bf:'Poppins,"Segoe UI",sans-serif', nf:'Poppins,"Segoe UI",sans-serif', hw:700,
+    ppt:{hf:"Garamond", bf:"Segoe UI"}, tg:{kind:"linear", stops:["FBE9E4","F6D7CF","EFC5BB"]},
+    css:{bg:"radial-gradient(circle at 100% 0%,#fbe6e0 0%,#fffaf8 38%)"},
+    c:{bg:"FFFAF8",panel:"FDF0EC",ink:"2D1B24",ink2:"5B4450",muted:"8A7480",faint:"B9A7AE",line:"F1DCD5",track:"F6E6E1",pri:"8C2F5A",pri2:"5E1D3C",pri3:"A8466F",onpri:"FFFFFF",h:"8C2F5A",acc:"B0705C",accl:"E8B9A6",hl:"FDEEE8",ok:"15803D",bad:"B91C1C",warn:"B45309",tink:"4A1D33",tacc:"8C2F5A",tsoft:"6B4A58",foot:"FDF0EC",c2:"8C2F5A",teal:"0F766E",grey2:"E5D3CD"},
+    chart:["8C2F5A","C0846F","E8B9A6","5E1D3C","B9A7AE","D97786","7C5C8A","F2C6B4"] }
+};
+const DECK_TPL_DEFAULT = "classic";
+let DECK_TPL_TEAM = null, DECK_TPL_SESSION = null, DECK_TPL_RENDER = null;
+function deckTplTeam(){ if(DECK_TPL_TEAM && DECK_TEMPLATES[DECK_TPL_TEAM]) return DECK_TPL_TEAM; try{ const v = localStorage.getItem("mwc_deck_tpl"); if(v && DECK_TEMPLATES[v]) return v; }catch(e){} return DECK_TPL_DEFAULT; }
+function deckTpl(){ return DECK_TEMPLATES[DECK_TPL_RENDER] || DECK_TEMPLATES[DECK_TPL_SESSION] || DECK_TEMPLATES[deckTplTeam()]; }
+async function deckTplLoad(force){
+  if(DECK_TPL_TEAM && !force) return DECK_TPL_TEAM;
+  if(typeof session==="undefined" || !session || !session.id) return deckTplTeam();
+  try{ const r = await A("app_setting_get",{p_key:"deck_template"}); const v = r && r.value;
+    if(v && DECK_TEMPLATES[v]){ DECK_TPL_TEAM = v; try{ localStorage.setItem("mwc_deck_tpl", v); }catch(e){} } }catch(e){ /* offline or RPC missing: keep local choice */ }
+  return deckTplTeam();
+}
+async function deckTplSave(id){
+  if(!DECK_TEMPLATES[id]) return;
+  try{ localStorage.setItem("mwc_deck_tpl", id); }catch(e){}
+  DECK_TPL_TEAM = id; DECK_TPL_SESSION = null;
+  try{ const r = await A("app_setting_set",{p_key:"deck_template", p_value:id}); if(r && r.error) throw new Error(r.error); return true; }
+  catch(e){ toast("Saved on this device only — could not save for the team: " + e.message); return false; }
+}
+// attributes for the element that holds slides (CSS variables are scoped to it)
+function dkAttrs(id){ const T = id ? DECK_TEMPLATES[id] : deckTpl(); return `data-tpl="${T.id}" data-th="${T.head}" data-tt="${T.title}"`; }
+// slide HTML still has the house hex colours inline: map them to the template variables
+const DK_HEX = {"7a1f2b":"pri","5c1620":"pri2","8e2a37":"pri3","b8862f":"acc","e8c878":"accl","f5d77a":"tacc","1f2328":"ink","6b7280":"muted","9ca3af":"faint","15803d":"ok","b91c1c":"bad","b45309":"warn","fff8e6":"hl","1f3a5f":"c2","0f766e":"teal","d1d5db":"grey2"};
+function dkVars(h){ return h.replace(/#([0-9a-fA-F]{6})\b/g, (m, x) => DK_HEX[x.toLowerCase()] ? `var(--d-${DK_HEX[x.toLowerCase()]})` : m); }
+function deckTplCSS(){
+  return Object.values(DECK_TEMPLATES).map(T=>{ const c = T.c, x = T.css||{}, g = T.tg.stops.map(v=>"#"+v);
+    const tbg = x.tbg || (T.tg.kind==="radial" ? `radial-gradient(circle at 78% 35%,${g[0]},${g[1]} 55%,${g[2]})` : T.tg.kind==="solid" ? g[0] : `linear-gradient(135deg,${g[0]},${g[1]} 60%,${g[2]})`);
+    return `.dk[data-tpl="${T.id}"]{${Object.entries(c).map(([k,v])=>`--d-${k}:#${v}`).join(";")};--d-bg:${x.bg||"#"+c.bg};--d-tbg:${tbg};--d-cardg:${x.cardg||`linear-gradient(160deg,#${c.pri},#${c.pri2})`};--d-colg:${x.colg||`linear-gradient(#${c.pri3},#${c.pri2})`};--d-hf:${T.hf};--d-bf:${T.bf};--d-nf:${T.nf};--d-hw:${T.hw};--d-wmop:${T.dark?.35:T.id==="classic"?1:.55}}`; }).join("\n");
+}
+const DECK_TPL_CSS = `
+/* ==== DECK ==== */
+:root{--d-bg:#fff;--d-panel:#faf7f2;--d-ink:#1f2328;--d-ink2:#4b5563;--d-muted:#6b7280;--d-faint:#9ca3af;--d-line:#eee;--d-track:#f3f0ea;--d-pri:#7a1f2b;--d-pri2:#5c1620;--d-pri3:#8e2a37;--d-onpri:#fff;--d-h:#7a1f2b;--d-acc:#b8862f;--d-accl:#e8c878;--d-hl:#fff8e6;--d-ok:#15803d;--d-bad:#b91c1c;--d-warn:#b45309;--d-tink:#fff;--d-tacc:#f5d77a;--d-tsoft:#f3e9e0;--d-foot:#faf7f2;--d-c2:#1f3a5f;--d-teal:#0f766e;--d-grey2:#d1d5db;--d-tbg:linear-gradient(135deg,#5c1620,#7a1f2b 60%,#8e2a37);--d-cardg:linear-gradient(160deg,#7a1f2b,#5c1620);--d-colg:linear-gradient(#8e2a37,#5c1620);--d-hf:"Segoe UI",system-ui,Arial,sans-serif;--d-bf:"Segoe UI",system-ui,Arial,sans-serif;--d-nf:"Segoe UI",system-ui,Arial,sans-serif;--d-hw:800;--d-wmop:1}
+.dk .slide{background:var(--d-bg);font-variant-numeric:lining-nums}
+.dk .bpd,.dk .bps span{color:rgba(255,255,255,.82)}
+.dk .s-title{background:var(--d-tbg)}
+.dk .s-title h1,.dk .s-title .tt-vis,.dk .tmn,.dk .bpn,.dk .obh,.dk .two h3{font-family:var(--d-hf);font-weight:var(--d-hw)}
+.dk .xt .v,.dk .tv,.dk .fcv,.dk .bigv,.dk .bps,.dk .cv{font-family:var(--d-nf)}
+.dk .swm{opacity:var(--d-wmop)}
+.dk .st td{border-bottom-color:var(--d-line)}
+.dk .tm{border-left-color:var(--d-pri)}
+.dk .snote{background:var(--d-hl);color:var(--d-ink)}
+/* header styles */
+.dk[data-th="band"] .sh{background:var(--d-tbg);border-bottom:0;padding:30px 60px 20px}
+.dk[data-th="band"] .sh .sk{color:var(--d-accl)}.dk[data-th="band"] .sh .sn{color:rgba(255,255,255,.75)}
+.dk[data-th="line"] .sh{border-bottom:4px double var(--d-acc);padding-top:44px}
+.dk[data-th="line"] .sh .sk{letter-spacing:3px}
+.dk[data-th="minimal"] .sh{border-bottom:0;padding:46px 60px 8px}
+.dk[data-th="minimal"] .sh h2{font-size:34px;letter-spacing:-.6px}
+.dk[data-th="minimal"] .sh .sk::before{content:"";display:inline-block;width:30px;height:4px;border-radius:2px;background:var(--d-acc);vertical-align:middle;margin:-3px 10px 0 0}
+.dk[data-th="side"] .sh{border-bottom:0;border-left:12px solid var(--d-pri);margin:30px 0 0;padding:8px 60px 12px 48px;background:linear-gradient(90deg,var(--d-hl),transparent 75%)}
+.dk[data-th="side"] .sh h2{font-size:34px}
+.dk[data-th="glow"] .sh{border-bottom:3px solid transparent;border-image:linear-gradient(90deg,var(--d-pri),var(--d-acc)) 1}
+.dk[data-th="glow"] .sh h2{text-shadow:0 0 22px rgba(34,211,238,.35)}
+.dk[data-th="glow"] .km li b.kn,.dk[data-th="glow"] .obh span{background:linear-gradient(135deg,var(--d-pri),var(--d-acc))}
+/* title layouts */
+.dk[data-tt="center"] .s-title{text-align:center;padding:64px 120px}
+.dk[data-tt="center"] .s-title .tt-logo{margin:0 auto}.dk[data-tt="center"] .s-title .tt-gold{margin:22px auto 0}
+.dk[data-tt="center"] .s-title .tt-vis{margin:34px auto 18px;max-width:1040px}
+.dk[data-tt="center"] .s-title .tt-wm{left:50%;top:52%;right:auto;transform:translate(-50%,-50%);width:600px;opacity:.10}
+.dk[data-tt="center"] .s-title::before{content:"";position:absolute;inset:22px;border:1px solid var(--d-acc);border-radius:4px;opacity:.6;pointer-events:none}
+.dk[data-tt="frame"] .s-title{padding:72px 110px}
+.dk[data-tt="frame"] .s-title::before{content:"";position:absolute;inset:26px;border:2px solid var(--d-tacc);pointer-events:none;opacity:.85}
+.dk[data-tt="frame"] .s-title::after{content:"";position:absolute;inset:36px;border:1px solid var(--d-tacc);pointer-events:none;opacity:.45}
+.dk[data-tt="frame"] .s-title .tt-wm{opacity:.45;right:70px}
+.dk[data-tt="panel"] .s-title::after{content:"";position:absolute;right:0;top:0;bottom:0;width:520px;background:linear-gradient(160deg,var(--d-acc),var(--d-pri3) 70%);clip-path:polygon(30% 0,100% 0,100% 100%,0 100%);opacity:.92;pointer-events:none}
+.dk[data-tt="panel"] .s-title .tt-wm{z-index:1;width:440px;right:30px;top:150px}
+.dk[data-tt="panel"] .s-title>.tt-logo,.dk[data-tt="panel"] .s-title>.tt-gold,.dk[data-tt="panel"] .s-title>.tt-vis,.dk[data-tt="panel"] .s-title>.tt-sub,.dk[data-tt="panel"] .s-title>.tt-meta,.dk[data-tt="panel"] .s-title>h1{position:relative;z-index:2}
+.dk[data-tt="panel"] .s-title .tt-gold{background:var(--d-accl)}
+.dk[data-tt="glow"] .s-title .tt-vis,.dk[data-tt="glow"] .s-title h1{background:linear-gradient(90deg,var(--d-pri),var(--d-acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.dk[data-tt="glow"] .s-title .tt-gold{background:linear-gradient(90deg,var(--d-pri),var(--d-acc));width:220px;box-shadow:0 0 18px rgba(34,211,238,.6)}
+.dk[data-tt="glow"] .s-title .tt-wm{opacity:.22}
+.dk[data-tt="minimal"] .s-title{padding:70px 100px 60px 130px}
+.dk[data-tt="minimal"] .s-title::before{content:"";position:absolute;left:0;top:0;bottom:0;width:22px;background:var(--d-acc)}
+.dk[data-tt="minimal"] .s-title .tt-vis{font-size:84px;letter-spacing:-2.5px;color:var(--d-tacc)}
+.dk[data-tt="minimal"] .s-title .tt-gold{background:var(--d-acc);width:90px;height:8px;border-radius:4px}
+.dk[data-tt="minimal"] .s-title .tt-wm{opacity:.08;width:600px;top:90px}
+.dk[data-tt="minimal"] .s-title .tt-logo{height:78px}
+.dk .s-title .tt-sub,.dk .s-title .tt-meta{color:var(--d-tink)}
+/* template gallery (Admin → Report templates) and the design picker */
+.dkpick{display:inline-block;margin-left:auto}.dkpick select{width:auto}
+.dkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:16px}
+.dkc{border:2px solid var(--line,#e5e7eb);border-radius:14px;padding:12px;background:var(--card,#fff);display:flex;flex-direction:column;gap:8px}
+.dkc.sel{border-color:var(--gold,#b8862f);box-shadow:0 0 0 3px rgba(184,134,47,.25)}
+.dkc h3{margin:0;font-size:16px}.dkc .dkt{font-size:12.5px;color:var(--muted,#6b7280)}
+.dkc .dkth{display:flex;gap:8px}.dkc .pthumb{border-radius:6px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.18);flex:none}
+.dkc .dkf{font-size:12px;color:var(--muted,#6b7280)}
+.dkc .dksw{display:flex;gap:4px}.dkc .dksw i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.1)}
+.dkbadge{display:inline-block;background:var(--gold,#b8862f);color:#fff;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin-left:6px}
+`;
+function deckFontsEnsure(){
+  if(document.getElementById("deckfonts")) return;
+  const fam = [...new Set(Object.values(DECK_TEMPLATES).flatMap(t=>t.gf))];
+  if(!fam.length) return;
+  const l = document.createElement("link"); l.id = "deckfonts"; l.rel = "stylesheet";
+  l.href = "https://fonts.googleapis.com/css2?" + fam.map(f=>"family="+f).join("&") + "&display=swap";
+  document.head.appendChild(l);
+}
+function deckCssEnsure(){
+  deckFontsEnsure();
+  if(!document.getElementById("deckcss")){ const st = document.createElement("style"); st.id="deckcss"; st.textContent = DECK_CSS + DECK_TPL_CSS + deckTplCSS(); document.head.appendChild(st); }
+}
+// sample data for the gallery: the open presentation if any, else the live board (KPIs, KRAs, OKRs)
+function deckSampleData(){
+  if(PPT_R) return deckData(PPT_R);
+  const b = (typeof board!=="undefined" && board) || {};
+  return deckData({as_of: b.date || new Date().toISOString().slice(0,10), submitted_by: (session&&session.name)||"HOD", hod_note:"",
+    snapshot:{kpis: b.kpis||[], kra_weights: b.kra_weights||null, okrs: b.okrs||null, kra_defs: b.kras||null, staff: b.staff||[], today: [], finance: null}});
+}
+// Admin → Report templates: gallery with a live title + chart slide per template
+async function adminDeckTemplates(el){
+  deckCssEnsure();
+  el.innerHTML = `<div class="card"><h2>Report templates</h2><div class="muted small">Loading…</div></div>`;
+  await deckTplLoad(true);
+  let d; try{ d = deckSampleData(); }catch(e){ d = null; }
+  const team = deckTplTeam();
+  const thumb = (tid, s, w) => { if(!d) return ""; const sc = w/1280; DECK_TPL_RENDER = tid; let h = "";
+    try{ h = slideHTML(d, s, 0, 2).replace('class="slide','class="slide on'); }catch(e){ h = ""; } finally{ DECK_TPL_RENDER = null; }
+    return `<div class="pthumb" style="width:${w}px;height:${Math.round(720*sc)}px"><div class="dk" ${dkAttrs(tid)} style="transform:scale(${sc});transform-origin:0 0;width:1280px;height:720px;position:relative">${h}</div></div>`; };
+  const chartSlide = d && d.sc ? {k:"kraw"} : {k:"kra"};
+  const canSet = !!(session && session.is_hod);
+  el.innerHTML = `<div class="card"><h2>Report templates</h2>
+    <div class="small muted" style="margin-bottom:12px">Choose the design for the HOD meeting presentation (slides, PDF and PowerPoint). The design you choose here is used by everyone in the team. In the presentation screen you can still try another design for that meeting only.</div>
+    <div class="dkg">${Object.values(DECK_TEMPLATES).map(T=>`<div class="dkc ${T.id===team?"sel":""}">
+      <div><h3>${esc(T.name)}${T.id===team?'<span class="dkbadge">In use</span>':""}</h3><div class="dkt">${esc(T.tag)}</div></div>
+      <div class="dkth">${thumb(T.id,{k:"title"},172)}${thumb(T.id,chartSlide,172)}</div>
+      <div class="dksw">${[T.c.pri,T.c.acc,T.c.tacc,T.c.panel,T.c.ink].map(v=>`<i style="background:#${v}"></i>`).join("")}</div>
+      <div class="dkf">Fonts: ${[...new Set([T.hf,T.bf].map(f=>f.split(",")[0].replace(/"/g,"")))].map(esc).join(" + ")} · PowerPoint: ${[...new Set([T.ppt.hf,T.ppt.bf])].map(esc).join(" + ")}</div>
+      <div class="row" style="gap:6px"><button class="btn sm dkView" data-t="${T.id}">▶ Preview</button>${canSet?`<button class="btn sm ${T.id===team?"":"primary"} dkUse" data-t="${T.id}" ${T.id===team?"disabled":""}>${T.id===team?"✓ In use":"Use this template"}</button>`:""}</div>
+    </div>`).join("")}</div>
+    ${canSet?"":`<div class="sub" style="margin-top:10px">Only the HOD can change the team template.</div>`}</div>`;
+  el.querySelectorAll(".dkUse").forEach(b=>b.onclick=async()=>{ b.disabled = true; const ok = await deckTplSave(b.dataset.t); if(ok) toast(`"${DECK_TEMPLATES[b.dataset.t].name}" is now the team template`); adminDeckTemplates(el); });
+  el.querySelectorAll(".dkView").forEach(b=>b.onclick=()=>{ if(!d) return; const keep = DECK_TPL_SESSION; DECK_TPL_SESSION = b.dataset.t;
+    const r = PPT_R || d.r; const sl = PPT_DECK ? PPT_DECK.filter(x=>x.on) : deckSlides(d); const w = openDeck(r, sl);
+    DECK_TPL_SESSION = keep; });
+}
+// PowerPoint backgrounds: draw the template's gradient / decoration into an image (PowerPoint has no CSS gradients)
+function dkBgPng(T, kind){
+  const cv = document.createElement("canvas"); cv.width = 1600; cv.height = 900; const g = cv.getContext("2d"), W = 1600, H = 900, hx = v => "#"+v;
+  const spec = kind==="title" ? T.tg : (T.cg || {kind:"solid", stops:[T.c.bg]});
+  const st = spec.stops;
+  if(spec.kind==="linear"){ const gr = g.createLinearGradient(0,0,W,H); st.forEach((c,i)=>gr.addColorStop(i/(st.length-1||1), hx(c))); g.fillStyle = gr; g.fillRect(0,0,W,H); }
+  else if(spec.kind==="radial"){ const gr = g.createRadialGradient(W*.8,H*.3,10,W*.8,H*.3,W*.95); st.forEach((c,i)=>gr.addColorStop(i/(st.length-1||1), hx(c))); g.fillStyle = gr; g.fillRect(0,0,W,H); }
+  else if(spec.kind==="glow"){ g.fillStyle = hx(st[0]); g.fillRect(0,0,W,H);
+    [[W*.12,H*.15,st[1]],[W*.92,H*.9,st[2]]].forEach(([x,y,c])=>{ const gr = g.createRadialGradient(x,y,0,x,y,W*.45); gr.addColorStop(0, hx(c)+(kind==="title"?"66":"2A")); gr.addColorStop(1, hx(c)+"00"); g.fillStyle = gr; g.fillRect(0,0,W,H); }); }
+  else { g.fillStyle = hx(st[0]); g.fillRect(0,0,W,H); }
+  if(kind==="title"){
+    if(T.title==="frame"){ g.strokeStyle = hx(T.c.tacc); g.globalAlpha = .85; g.lineWidth = 4; g.strokeRect(32,32,W-64,H-64); g.globalAlpha = .45; g.lineWidth = 2; g.strokeRect(46,46,W-92,H-92); g.globalAlpha = 1; }
+    if(T.title==="center"){ g.strokeStyle = hx(T.c.acc); g.globalAlpha = .6; g.lineWidth = 2; g.strokeRect(28,28,W-56,H-56); g.globalAlpha = 1; }
+    if(T.title==="panel"){ const gr = g.createLinearGradient(W-650,0,W,H); gr.addColorStop(0, hx(T.c.acc)); gr.addColorStop(.7, hx(T.c.pri3)); g.fillStyle = gr; g.globalAlpha = .92; g.beginPath(); g.moveTo(W-650+195,0); g.lineTo(W,0); g.lineTo(W,H); g.lineTo(W-650,H); g.closePath(); g.fill(); g.globalAlpha = 1; }
+    if(T.title==="minimal"){ g.fillStyle = hx(T.c.acc); g.fillRect(0,0,28,H); }
+  }
+  return cv.toDataURL("image/jpeg", 0.9).slice(5);   // JPEG keeps the file small (one copy per slide)
+}
+function dkPptColors(T){ const c = T.c;
+  return {...C, maroon:c.pri, maroonD:c.pri2, gold:c.acc, goldL:c.accl, cream:c.panel, ink:c.ink, muted:c.muted, line:c.line, ok:c.ok, bad:c.bad, grey:c.faint,
+    bg:c.bg, ink2:c.ink2, hl:c.hl, onpri:c.onpri, h:c.h, pri3:c.pri3, tink:c.tink, tacc:c.tacc, tsoft:c.tsoft, foot:c.foot, grey2:c.grey2, chart:T.chart}; }
 function openDeck(r, slidesIn){
   const d = deckData(r), slides = slidesIn || deckSlides(d);
-  if(!document.getElementById("deckcss")){ const st = document.createElement("style"); st.id="deckcss"; st.textContent = DECK_CSS; document.head.appendChild(st); }
-  const w = document.createElement("div"); w.className = "deckwrap";
+  deckCssEnsure();
+  const w = document.createElement("div"); w.className = "deckwrap dk"; dkAttrs().replace(/data-([a-z]+)="([^"]*)"/g,(_,k,v)=>{ w.dataset[k]=v; });
   w.innerHTML = `<div class="stage">${slides.map((s,i)=>slideHTML(d,s,i,slides.length)).join("")}</div>
     <div class="dk-bar"><button id="dkPrev">‹ Prev</button><button id="dkNext">Next ›</button><button id="dkFs">⛶ Full screen</button><button id="dkPptx">⬇ PowerPoint</button><button id="dkPdf">⬇ PDF</button><button id="dkClose">✕ Close</button></div>`;
   document.body.appendChild(w);
@@ -2476,66 +2681,81 @@ function openDeck(r, slidesIn){
   w.querySelector("#dkClose").onclick = close;
   w.querySelector("#dkFs").onclick = ()=>{ (document.fullscreenElement ? document.exitFullscreen() : w.requestFullscreen()).catch(()=>{}); setTimeout(fit, 200); };
   w.querySelector("#dkPdf").onclick = ()=>window.print();
-  w.querySelector("#dkPptx").onclick = async ()=>{ try{ await buildPptx(d, slides); }catch(e){ toast(e.message); } };
+  const tid = deckTpl().id;
+  w.querySelector("#dkPptx").onclick = async ()=>{ try{ await buildPptx(d, slides, tid); }catch(e){ toast(e.message); } };
   return w;
 }
 
 /* --- PowerPoint (.pptx) --- */
-async function buildPptx(d, slides){
+async function buildPptx(d, slides, tplId){
   if(!window.PptxGenJS) await new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"; s.onload=res; s.onerror=()=>rej(new Error("Could not load the PowerPoint tool. Check the internet and try again.")); document.head.appendChild(s); });
   const P = new PptxGenJS(); P.layout = "LAYOUT_WIDE"; P.author = d.r.submitted_by; P.company = "Maharani Wedding Collections Pvt Ltd"; P.title = "Accounts Department – Work Status & Financial Review";
-  const F = "Segoe UI", W = 13.333, total = slides.length;
+  const TP = DECK_TEMPLATES[tplId] || deckTpl(), C = dkPptColors(TP);   // template colours shadow the house colours inside this function
+  const F = TP.ppt.bf, FH = TP.ppt.hf, W = 13.333, total = slides.length;
+  const BG_C = TP.cg ? {data: dkBgPng(TP,"content")} : {color:C.bg}, BG_T = {data: dkBgPng(TP,"title")};
   const rs = v => (v<0?"-":"") + "Rs " + Math.abs(Math.round(v)).toLocaleString("en-IN");
   const head = (sl, t, sub, i) => {
     const o = slides[i]||{}; if(o.sub!=null && o.sub!=="") sub = o.sub;
     if(o.title) t = o.title; else { const tk = takeaway(d, o); if(tk){ sub = [t, sub].filter(Boolean).join(" · "); t = tk; } }
-    sl.background = {color:"FFFFFF"};
-    sl.addText((sub||"").toUpperCase(), {x:0.6,y:0.35,w:9,h:0.3,fontFace:F,fontSize:11,bold:true,color:C.gold,charSpacing:2});
-    sl.addText(t, {x:0.6,y:0.6,w:11.2,h:0.7,fontFace:F,fontSize:t.length>70?20:t.length>50?23:28,bold:true,color:C.maroon,fit:"shrink",valign:"middle"});
-    sl.addText(`${i+1} / ${total}`, {x:W-1.6,y:0.75,w:1,h:0.3,fontFace:F,fontSize:11,color:C.grey,align:"right"});
-    sl.addShape(P.ShapeType.rect, {x:0.6,y:1.32,w:W-1.2,h:0.05,fill:{color:C.maroon},line:{color:C.maroon}});
-    sl.addShape(P.ShapeType.rect, {x:0,y:7.1,w:W,h:0.4,fill:{color:C.cream},line:{color:C.cream}});
-    sl.addImage({data:LOGO_C.slice(5), x:0.6, y:7.16, w:1.2, h:1.2*174/640});
+    sl.background = BG_C;
+    const box = (x,y,w,h,col) => sl.addShape(P.ShapeType.rect, {x,y,w,h,fill:{color:col},line:{color:col,width:0}});
+    let kc = C.gold, nc = C.grey, tx = 0.6;
+    if(TP.head==="band"){ box(0,0,W,1.38,C.maroonD); box(0,1.38,W,0.05,C.gold); kc = C.goldL; nc = C.tsoft; }
+    if(TP.head==="side"){ box(0,0.36,0.16,0.98,C.maroon); sl.addShape(P.ShapeType.rect,{x:0.16,y:0.36,w:8,h:0.98,fill:{color:C.hl},line:{color:C.hl,width:0}}); tx = 0.5; }
+    if(TP.head==="minimal") box(0.6,0.26,0.45,0.06,C.gold);
+    sl.addText((sub||"").toUpperCase(), {x:tx,y:0.33,w:11.2,h:0.3,fontFace:F,fontSize:(sub||"").length>95?8:(sub||"").length>75?9:11,bold:true,color:kc,charSpacing:(sub||"").length>75?1:2,fit:"shrink"});
+    sl.addText(t, {x:tx,y:0.6,w:11.2,h:0.7,fontFace:FH,fontSize:t.length>70?20:t.length>50?23:28,bold:true,color:C.h,fit:"shrink",valign:"middle"});
+    sl.addText(`${i+1} / ${total}`, {x:W-1.6,y:0.75,w:1,h:0.3,fontFace:F,fontSize:11,color:nc,align:"right"});
+    if(TP.head==="rule") box(0.6,1.32,W-1.2,0.05,C.maroon);
+    if(TP.head==="line"){ box(0.6,1.31,W-1.2,0.02,C.gold); box(0.6,1.37,W-1.2,0.02,C.gold); }
+    if(TP.head==="glow"){ box(0.6,1.32,(W-1.2)/2,0.05,C.maroon); box(0.6+(W-1.2)/2,1.32,(W-1.2)/2,0.05,C.gold); }
+    box(0,7.1,W,0.4,C.foot);
+    sl.addImage({data:(TP.dark?LOGO_W:LOGO_C).slice(5), x:0.6, y:7.16, w:1.2, h:1.2*174/640});
     sl.addText("Accounts Department", {x:1.9,y:7.13,w:5,h:0.3,fontFace:F,fontSize:9,color:C.grey});
     sl.addText(`As of ${fmtD(d.r.as_of)}`, {x:W-3.6,y:7.13,w:3,h:0.3,fontFace:F,fontSize:9,color:C.grey,align:"right"});
   };
-  const tile = (sl, x, y, w, h, val, lab, col) => { sl.addShape(P.ShapeType.roundRect, {x,y,w,h,fill:{color:C.cream},line:{color:"EEEEEE"},rectRadius:0.12}); sl.addText(String(val), {x,y:y+0.12,w,h:h*0.55,fontFace:F,fontSize:String(val).length>9?20:30,bold:true,color:col||C.ink,align:"center"}); sl.addText(lab, {x,y:y+h*0.62,w,h:h*0.3,fontFace:F,fontSize:11,color:C.muted,align:"center"}); };
+  const tile = (sl, x, y, w, h, val, lab, col) => { sl.addShape(P.ShapeType.roundRect, {x,y,w,h,fill:{color:C.cream},line:{color:C.line},rectRadius:0.12}); sl.addText(String(val), {x,y:y+0.12,w,h:h*0.55,fontFace:F,fontSize:String(val).length>9?20:30,bold:true,color:col||C.ink,align:"center"}); sl.addText(lab, {x,y:y+h*0.62,w,h:h*0.3,fontFace:F,fontSize:11,color:C.muted,align:"center"}); };
   const barChart = (sl, labels, values, opts={}) => sl.addChart(P.ChartType.bar, [{name:opts.name||"Amount", labels, values}], Object.assign({x:0.6,y:1.6,w:W-1.2,h:5.2,barDir:"bar",chartColors:[opts.color||C.maroon],catAxisLabelFontFace:F,catAxisLabelFontSize:11,valAxisLabelFontSize:9,valAxisLabelFormatCode:INR_FMT,showValue:true,dataLabelFormatCode:INR_FMT,dataLabelFontSize:9,catAxisOrientation:"maxMin",valGridLine:{style:"none"}}, opts.extra||{}));
   slides.forEach((s,i)=>{
     const sl0 = P.addSlide(), sl = sl0;
     const kg = /^kraw\d+$/.test(s.k) && d.sc ? d.sc.groups.find(x=>"kraw"+x.no===s.k) : null;
-    if(s.k==="title"||s.k==="end") sl0.addImage({data:WM_W.slice(5), x:8.3, y:1.5, w:4.6, h:4.6*379/465});
-    else sl0.addImage({data:WM.slice(5), x:(W-4.4)/2, y:1.95, w:4.4, h:4.4*379/465});
+    { const _t = sl0.addTable.bind(sl0), _c = sl0.addChart.bind(sl0);   // template defaults for every table and chart
+      sl0.addTable = (rows, o={}) => _t(rows, {color:C.ink, ...o, fontFace:o.fontFace||F});
+      sl0.addChart = (type, data, o={}) => _c(type, data, {catAxisLabelColor:C.muted, valAxisLabelColor:C.muted, dataLabelColor:C.ink, legendColor:C.ink, titleColor:C.ink, catAxisLabelFontFace:F, valAxisLabelFontFace:F, legendFontFace:F, dataLabelFontFace:F, titleFontFace:F, catAxisLineColor:C.line, valAxisLineColor:C.line, ...o}); }
+    if(s.k==="title"||s.k==="end"){ const cw = TP.title==="center"||TP.title==="minimal";
+      sl0.addImage({data:(TP.tdark?WM_W:WM).slice(5), x:cw?(W-4.6)/2+(TP.title==="minimal"?2.5:0):8.3, y:cw?1.6:1.5, w:4.6, h:4.6*379/465, transparency:cw?88:TP.title==="split"?0:45}); }
+    else sl0.addImage({data:(TP.dark?WM_W:WM).slice(5), x:(W-4.4)/2, y:1.95, w:4.4, h:4.4*379/465, transparency:TP.dark?70:TP.id==="classic"?0:65});
     if(s.note && s.note.trim() && s.k!=="title" && s.k!=="end"){
       const k = (6.1-1.45)/(7.0-1.45), fix = o => { if(o && typeof o.y==="number" && o.y>=1.45 && o.y<7.05){ o.h = (o.h||0)*k; o.y = 1.45+(o.y-1.45)*k; if(o.fontSize) o.fontSize = Math.max(8, Math.round(o.fontSize*0.92)); } return o; };
       sl0._orig = {};
       ["addText","addChart","addShape","addTable","addImage"].forEach(fn=>{ const orig = sl0._orig[fn] = sl0[fn].bind(sl0); sl0[fn] = (...a)=>{ const oi = fn==="addChart"?2:1; if(a[oi]) fix(a[oi]); return orig(...a); }; });
     }
     if(kg){ const g = kg; head(sl,`KRA ${g.no}: ${g.name}`,`Weightage ${g.W}% of the total`,i);
-      const th = (t,a) => ({text:t,options:{bold:true,color:"FFFFFF",fill:{color:C.maroon},align:a||"left"}});
+      const th = (t,a) => ({text:t,options:{bold:true,color:C.onpri,fill:{color:C.maroon},align:a||"left"}});
       sl.addTable([[th("KPI","center"),th("What is measured"),th("Weight","right"),th("Achieved","right"),th("Score","right")],
         ...g.items.map(k=>{ const a = kpiAch(k); return [{text:k.id,options:{bold:true,align:"center"}},{text:`${k.kpi}\n${ownTxt(k, d.staff)}`},{text:(+k.weight||0)+"%",options:{align:"right",bold:true}},{text:a+"%"+(k.pct==null?` (${k.status})`:""),options:{align:"right",bold:true,color:a>=75?C.ok:a>=50?C.gold:C.bad}},{text:String(r1((+k.weight||0)*a/100)),options:{align:"right"}}]; }),
         [{text:""},{text:`KRA ${g.no} total`,options:{bold:true}},{text:g.wSum+"%",options:{align:"right",bold:true}},{text:""},{text:`${r1(g.score)} / 100`,options:{align:"right",bold:true}}]],
-        {x:0.6,y:1.6,w:W-1.2,fontFace:F,fontSize:g.items.length>6?11:13,colW:[0.7,7.2,1.1,1.9,1.23],border:{type:"solid",color:"EEEEEE",pt:0.5}});
+        {x:0.6,y:1.6,w:W-1.2,fontFace:F,fontSize:g.items.length>6?11:13,colW:[0.7,7.2,1.1,1.9,1.23],border:{type:"solid",color:C.line,pt:0.5}});
       const gap = kraGap(g)[0];
-      sl.addText([{text:`${r1(g.score)} / 100 × ${g.W}% weightage = ${r1(g.marks)} marks out of ${g.W}.`,options:{bold:true}},{text:gap?`  Biggest gap: ${gap.k.id} ${gap.k.kpi} (${kpiAch(gap.k)}% achieved).`:"  Every KPI is fully achieved."}],{x:0.6,y:6.35,w:W-1.2,h:0.6,fontFace:F,fontSize:13,color:C.ink,fill:{color:"FFF8E6"},fit:"shrink"});
+      sl.addText([{text:`${r1(g.score)} / 100 × ${g.W}% weightage = ${r1(g.marks)} marks out of ${g.W}.`,options:{bold:true}},{text:gap?`  Biggest gap: ${gap.k.id} ${gap.k.kpi} (${kpiAch(gap.k)}% achieved).`:"  Every KPI is fully achieved."}],{x:0.6,y:6.35,w:W-1.2,h:0.6,fontFace:F,fontSize:13,color:C.ink,fill:{color:C.hl},fit:"shrink"});
       }
     if(!kg) switch(s.k){
     case "title": case "end":
-      sl.background = {color:C.maroon};
-      sl.addImage({data:LOGO_W.slice(5), x:1, y:0.55, w:4.2, h:4.2*174/640});
-      sl.addShape(P.ShapeType.rect, {x:1,y:1.75,w:1.3,h:0.06,fill:{color:C.goldL},line:{color:C.goldL}});
+    { sl.background = BG_T;
+      const ctr = TP.title==="center", L = TP.title==="minimal" ? 1.35 : TP.title==="frame" ? 1.25 : 1, al = ctr ? "center" : "left", X = ctr ? 1 : L, TW = ctr ? W-2 : 11, top = TP.title==="frame" ? 0.75 : 0.55;
+      const bar = TP.title==="glow" ? C.maroon : TP.title==="minimal" || TP.title==="center" ? C.gold : C.goldL;
+      sl.addImage({data:(TP.tdark?LOGO_W:LOGO_C).slice(5), x:ctr?(W-4.2)/2:L, y:top, w:4.2, h:4.2*174/640});
+      sl.addShape(P.ShapeType.rect, {x:ctr?(W-1.3)/2:L,y:top+1.2,w:TP.title==="glow"?2.2:1.3,h:TP.title==="minimal"?0.1:0.06,fill:{color:bar},line:{color:bar,width:0}});
       if(s.k==="title"){
-        sl.addText(VISION, {x:1,y:1.9,w:7.4,h:2.1,fontFace:F,fontSize:50,bold:true,color:C.goldL,valign:"top",fit:"shrink"});
-        sl.addText("Accounts Department · Work Status & Financial Review", {x:1,y:4.0,w:11,h:0.5,fontFace:F,fontSize:20,color:"FFFFFF"});
+        sl.addText(VISION, {x:X,y:top+1.35,w:ctr?TW:TP.title==="minimal"?9:7.4,h:2.1,fontFace:FH,fontSize:TP.title==="minimal"?56:50,bold:true,color:C.tacc,valign:"top",align:al,fit:"shrink"});
+        sl.addText("Accounts Department · Work Status & Financial Review", {x:X,y:top+3.45,w:TW,h:0.5,fontFace:F,fontSize:20,color:C.tink,align:al});
+        sl.addText([{text:`As of ${fmtD(d.r.as_of)}${d.ms?" · Finance: "+mLabel(d.ms):""}`,options:{breakLine:true}},{text:`Presented by ${d.r.submitted_by}, ${desigOf(d.r, d.r.submitted_by)}`}], {x:X,y:top+4.25,w:TW,h:0.9,fontFace:F,fontSize:16,color:C.tsoft,align:al});
       } else {
-        sl.addText("Thank you", {x:1,y:1.9,w:11,h:1.1,fontFace:F,fontSize:54,bold:true,color:"FFFFFF"});
-        sl.addText(VISION, {x:1,y:3.0,w:11,h:0.6,fontFace:F,fontSize:24,bold:true,color:C.goldL});
+        sl.addText("Thank you", {x:X,y:top+1.35,w:TW,h:1.1,fontFace:FH,fontSize:54,bold:true,color:C.tink,align:al});
+        sl.addText(VISION, {x:X,y:top+2.45,w:TW,h:0.6,fontFace:FH,fontSize:24,bold:true,color:C.tacc,align:al});
+        sl.addText("Questions & discussion", {x:X,y:top+3.1,w:TW,h:0.5,fontFace:F,fontSize:18,color:C.tsoft,align:al});
       }
-      if(s.k==="title"){
-        sl.addText([{text:`As of ${fmtD(d.r.as_of)}${d.ms?" · Finance: "+mLabel(d.ms):""}`,options:{breakLine:true}},{text:`Presented by ${d.r.submitted_by}, ${desigOf(d.r, d.r.submitted_by)}`}], {x:1,y:4.8,w:11,h:0.9,fontFace:F,fontSize:16,color:"F3E9E0"});
-      }
-      break;
+      break; }
     case "summary": { head(sl,"Executive summary","Key messages",i);
       const tiles = [];
       if(d.sc){ const [gN,gC] = gradeOf(d.sc.total); tiles.push([`${r1(d.sc.total)} / 100`, `Department score · ${gN}`, {"var(--s-done)":C.ok,"var(--s-track)":C.track,"var(--s-hold)":C.hold,"var(--s-delay)":C.bad}[gC]||C.ink]); }
@@ -2557,8 +2777,8 @@ async function buildPptx(d, slides){
     case "pl": { head(sl,"Profit & Loss",mLabel(d.ms),i); const p = d.pl;
       const rows = [["Sales",p.sales],["Cost of goods sold",p.cogs],["Gross profit",p.gp],["Other income",p.other],["Indirect expenses",p.indirect],["Net profit",p.np]];
       barChart(sl, rows.map(x=>x[0]), rows.map(x=>Math.round(x[1])), {extra:{w:8.3}});
-      sl.addTable([[{text:"Line",options:{bold:true,color:"FFFFFF",fill:{color:C.maroon}}},{text:"Amount",options:{bold:true,color:"FFFFFF",fill:{color:C.maroon},align:"right"}},{text:"% sales",options:{bold:true,color:"FFFFFF",fill:{color:C.maroon},align:"right"}}],
-        ...rows.map(([l,v])=>[{text:l,options:{bold:/profit/i.test(l)}},{text:rs(v),options:{align:"right",bold:/profit/i.test(l)}},{text:p.sales?pc(v*100/p.sales):"",options:{align:"right"}}])], {x:9.1,y:1.7,w:3.6,fontFace:F,fontSize:11,border:{type:"solid",color:"EEEEEE",pt:0.5},colW:[1.6,1.3,0.7]});
+      sl.addTable([[{text:"Line",options:{bold:true,color:C.onpri,fill:{color:C.maroon}}},{text:"Amount",options:{bold:true,color:C.onpri,fill:{color:C.maroon},align:"right"}},{text:"% sales",options:{bold:true,color:C.onpri,fill:{color:C.maroon},align:"right"}}],
+        ...rows.map(([l,v])=>[{text:l,options:{bold:/profit/i.test(l)}},{text:rs(v),options:{align:"right",bold:/profit/i.test(l)}},{text:p.sales?pc(v*100/p.sales):"",options:{align:"right"}}])], {x:9.1,y:1.7,w:3.6,fontFace:F,fontSize:11,border:{type:"solid",color:C.line,pt:0.5},colW:[1.6,1.3,0.7]});
       if(d.note) sl.addText(`Note: ${d.note}`,{x:9.1,y:5.3,w:3.6,h:1.4,fontFace:F,fontSize:11,color:C.ink,fill:{color:C.cream}});
       break; }
     case "exp": { head(sl,"Indirect expenses by group",`${mLabel(d.ms)} · total ${rs(d.expTotal)}${d.sales?" · "+pc(d.expTotal*100/d.sales)+" of sales":""}`,i);
@@ -2566,36 +2786,36 @@ async function buildPptx(d, slides){
       if(d.prevExp) sl.addText(`vs ${mLabel(d.prevMs)}: ${rs(d.prevExp)} → ${rs(d.expTotal)} (${chg(d.expTotal,d.prevExp)>0?"up":"down"} ${Math.abs(Math.round(chg(d.expTotal,d.prevExp)))}%)`,{x:0.6,y:6.75,w:12,h:0.3,fontFace:F,fontSize:11,color:C.muted});
       break; }
     case "movers": { head(sl,"Where the money goes","Largest expense ledgers",i);
-      const th = t => ({text:t,options:{bold:true,color:"FFFFFF",fill:{color:C.maroon}}});
-      sl.addTable([[th("Largest ledgers"),th("Amount")],...d.topLed.map(l=>[`${l.ledger}\n${l.grp}`,{text:rs(l.net),options:{align:"right"}}])],{x:0.6,y:1.65,w:6,fontFace:F,fontSize:11,colW:[4.2,1.8],border:{type:"solid",color:"EEEEEE",pt:0.5}});
-      if(d.ups.length) sl.addTable([[th(`Rising vs ${mLabel(d.prevMs)}`),th("Before → now"),th("Change")],...d.ups.map(u=>[`${u.ledger}\n${u.grp}`,{text:`${rs(u.p)} → ${rs(u.net)}`,options:{align:"right"}},{text:"+"+rs(u.dlt),options:{align:"right",color:C.bad}}])],{x:6.9,y:1.65,w:5.8,fontFace:F,fontSize:11,colW:[2.6,2.0,1.2],border:{type:"solid",color:"EEEEEE",pt:0.5}});
+      const th = t => ({text:t,options:{bold:true,color:C.onpri,fill:{color:C.maroon}}});
+      sl.addTable([[th("Largest ledgers"),th("Amount")],...d.topLed.map(l=>[`${l.ledger}\n${l.grp}`,{text:rs(l.net),options:{align:"right"}}])],{x:0.6,y:1.65,w:6,fontFace:F,fontSize:11,colW:[4.2,1.8],border:{type:"solid",color:C.line,pt:0.5}});
+      if(d.ups.length) sl.addTable([[th(`Rising vs ${mLabel(d.prevMs)}`),th("Before → now"),th("Change")],...d.ups.map(u=>[`${u.ledger}\n${u.grp}`,{text:`${rs(u.p)} → ${rs(u.net)}`,options:{align:"right"}},{text:"+"+rs(u.dlt),options:{align:"right",color:C.bad}}])],{x:6.9,y:1.65,w:5.8,fontFace:F,fontSize:11,colW:[2.6,2.0,1.2],border:{type:"solid",color:C.line,pt:0.5}});
       else sl.addText(d.prevExp?"No ledger rose sharply vs last month.":"Import last month's expenses to compare.",{x:6.9,y:1.8,w:5.8,h:0.5,fontFace:F,fontSize:14,color:C.muted});
       break; }
     case "budget": { head(sl,"Budget vs actual",mLabel(d.ms),i); const rows = d.heads.filter(h=>h.budget!=null).slice(0,10);
-      sl.addChart(P.ChartType.bar,[{name:"Budget",labels:rows.map(h=>h.name),values:rows.map(h=>Math.round(h.budget))},{name:"Actual",labels:rows.map(h=>h.name),values:rows.map(h=>Math.round(h.actual))}],{x:0.6,y:1.6,w:W-1.2,h:5.3,barDir:"bar",chartColors:["D1D5DB",C.maroon],showLegend:true,legendPos:"t",catAxisOrientation:"maxMin",catAxisLabelFontSize:11,valAxisLabelFormatCode:INR_FMT,valGridLine:{style:"none"}});
+      sl.addChart(P.ChartType.bar,[{name:"Budget",labels:rows.map(h=>h.name),values:rows.map(h=>Math.round(h.budget))},{name:"Actual",labels:rows.map(h=>h.name),values:rows.map(h=>Math.round(h.actual))}],{x:0.6,y:1.6,w:W-1.2,h:5.3,barDir:"bar",chartColors:[C.grey2,C.maroon],showLegend:true,legendPos:"t",catAxisOrientation:"maxMin",catAxisLabelFontSize:11,valAxisLabelFormatCode:INR_FMT,valGridLine:{style:"none"}});
       break; }
     case "sales": { const t = d.sl.tot; head(sl,"Sales analysis — margin from sales",`${fmtD(d.sl.days[0].date)} – ${fmtD(d.sl.days[d.sl.days.length-1].date)}`,i);
       [["Sales",rs(t.sales)],["Margin",rs(t.sales-t.cost)],["Margin %",pc(mg(t))],["Bills",t.bills?t.bills.toLocaleString("en-IN"):"–"]].forEach(([l,v],k)=>tile(sl,0.6+k*3.05,1.6,2.9,1.1,v,l,C.ink));
       const secs = d.sl.secs.slice(0,10);
       sl.addChart(P.ChartType.bar,[{name:"Sales",labels:secs.map(x=>x.section),values:secs.map(x=>Math.round(x.sales))}],{x:0.6,y:2.9,w:7.6,h:4.1,barDir:"bar",chartColors:[C.maroon],catAxisOrientation:"maxMin",showValue:true,dataLabelFormatCode:INR_FMT,dataLabelFontSize:9,valGridLine:{style:"none"},catAxisLabelFontSize:10});
-      sl.addTable([[{text:"Section",options:{bold:true,color:"FFFFFF",fill:{color:C.maroon}}},{text:"Margin %",options:{bold:true,color:"FFFFFF",fill:{color:C.maroon},align:"right"}}],...secs.map(x=>[x.section,{text:pc(mg(x)),options:{align:"right",bold:true,color:mg(x)>=GP_TARGET?C.ok:C.bad}}])],{x:8.5,y:2.9,w:4.2,fontFace:F,fontSize:11,colW:[2.8,1.4],border:{type:"solid",color:"EEEEEE",pt:0.5}});
+      sl.addTable([[{text:"Section",options:{bold:true,color:C.onpri,fill:{color:C.maroon}}},{text:"Margin %",options:{bold:true,color:C.onpri,fill:{color:C.maroon},align:"right"}}],...secs.map(x=>[x.section,{text:pc(mg(x)),options:{align:"right",bold:true,color:mg(x)>=GP_TARGET?C.ok:C.bad}}])],{x:8.5,y:2.9,w:4.2,fontFace:F,fontSize:11,colW:[2.8,1.4],border:{type:"solid",color:C.line,pt:0.5}});
       break; }
     case "srtrend": { const rows = d.srm, labels = rows.map(r=>mLabel(r.from)); head(sl,"Month-wise sales & margin",`${labels[0]} – ${labels[labels.length-1]}`,i);
       sl.addChart(P.ChartType.bar,[{name:"Sales value",labels,values:rows.map(r=>Math.round(n(r.sales)))}],{x:0.6,y:1.6,w:7.6,h:5.3,chartColors:[C.maroon],showValue:true,dataLabelFormatCode:INR_FMT,dataLabelFontSize:8,valAxisLabelFormatCode:INR_FMT,valGridLine:{style:"none"},catAxisLabelFontSize:10});
       sl.addChart(P.ChartType.line,[{name:"Margin %",labels,values:rows.map(r=>+(spPct(r)||0).toFixed(1))}],{x:8.4,y:1.6,w:4.3,h:2.6,chartColors:[C.gold],showValue:true,dataLabelFontSize:8,lineDataSymbolSize:6,valGridLine:{style:"none"},catAxisLabelFontSize:8,showTitle:true,title:"Margin %",titleFontSize:11});
-      sl.addChart(P.ChartType.bar,[{name:"Discount",labels,values:rows.map(r=>Math.round(n(r.disc)))}],{x:8.4,y:4.3,w:4.3,h:2.6,chartColors:["9CA3AF"],valGridLine:{style:"none"},catAxisLabelFontSize:8,valAxisLabelFormatCode:INR_FMT,showTitle:true,title:"Discount",titleFontSize:11});
+      sl.addChart(P.ChartType.bar,[{name:"Discount",labels,values:rows.map(r=>Math.round(n(r.disc)))}],{x:8.4,y:4.3,w:4.3,h:2.6,chartColors:[C.grey],valGridLine:{style:"none"},catAxisLabelFontSize:8,valAxisLabelFormatCode:INR_FMT,showTitle:true,title:"Discount",titleFontSize:11});
       break; }
     case "division": { const dv = d.dv, rows = divRows(dv); head(sl,`${dv.group==="division"?"Division":"Group"}-wise sales & margin`,`${fmtD(dv.from)} – ${fmtD(dv.to)} · Sales ${rs(dv.tot.sales)} · Margin ${pc(spPct(dv.tot))}`,i);
       sl.addChart(P.ChartType.bar,[{name:"Sales",labels:rows.map(r=>r.label),values:rows.map(r=>Math.round(n(r.sales)))}],{x:0.6,y:1.6,w:7.4,h:5.35,barDir:"bar",chartColors:[C.maroon],catAxisOrientation:"maxMin",showValue:true,dataLabelFormatCode:INR_FMT,dataLabelFontSize:8,catAxisLabelFontSize:9,valGridLine:{style:"none"}});
-      sl.addTable([[{text:"Division",options:{bold:true,color:"FFFFFF",fill:{color:C.maroon}}},{text:"Share",options:{bold:true,color:"FFFFFF",fill:{color:C.maroon},align:"right"}},{text:"Margin %",options:{bold:true,color:"FFFFFF",fill:{color:C.maroon},align:"right"}}],
-        ...rows.map(r=>[r.label,{text:pc(n(r.sales)*100/dv.tot.sales),options:{align:"right"}},{text:pc(spPct(r)),options:{align:"right",bold:true,color:n(r.margin)<0||spPct(r)<GP_TARGET?C.bad:C.ok}}])],{x:8.2,y:1.6,w:4.5,fontFace:F,fontSize:9,colW:[2.5,0.9,1.1],border:{type:"solid",color:"EEEEEE",pt:0.5}});
+      sl.addTable([[{text:"Division",options:{bold:true,color:C.onpri,fill:{color:C.maroon}}},{text:"Share",options:{bold:true,color:C.onpri,fill:{color:C.maroon},align:"right"}},{text:"Margin %",options:{bold:true,color:C.onpri,fill:{color:C.maroon},align:"right"}}],
+        ...rows.map(r=>[r.label,{text:pc(n(r.sales)*100/dv.tot.sales),options:{align:"right"}},{text:pc(spPct(r)),options:{align:"right",bold:true,color:n(r.margin)<0||spPct(r)<GP_TARGET?C.bad:C.ok}}])],{x:8.2,y:1.6,w:4.5,fontFace:F,fontSize:9,colW:[2.5,0.9,1.1],border:{type:"solid",color:C.line,pt:0.5}});
       break; }
     case "stock": { const dv = d.dv, rows = dv.rows.filter(r=>r.stock_value!=null && n(r.stock_value)>0).sort((a,b)=>n(b.stock_value)-n(a.stock_value)).slice(0,10);
       head(sl,"Stock, sell-through & days of cover",`Stock value ${rs(dv.tot.stock_value)} · as of ${fmtD(dv.to)}`,i);
-      const th = t => ({text:t,options:{bold:true,color:"FFFFFF",fill:{color:C.maroon},align:"right"}});
-      sl.addTable([[{text:"Division",options:{bold:true,color:"FFFFFF",fill:{color:C.maroon}}},th("Stock value"),th("Sales"),th("Sell-through"),th("Days of cover")],
+      const th = t => ({text:t,options:{bold:true,color:C.onpri,fill:{color:C.maroon},align:"right"}});
+      sl.addTable([[{text:"Division",options:{bold:true,color:C.onpri,fill:{color:C.maroon}}},th("Stock value"),th("Sales"),th("Sell-through"),th("Days of cover")],
         ...rows.map(r=>[r.label,{text:rs(n(r.stock_value)),options:{align:"right"}},{text:rs(n(r.sales)),options:{align:"right"}},{text:r.sell_through==null?"–":Math.round(n(r.sell_through))+"%",options:{align:"right"}},{text:r.days_cover==null?"–":String(Math.round(n(r.days_cover))),options:{align:"right",bold:true,color:n(r.days_cover)>90?C.bad:n(r.days_cover)<30?C.ok:C.ink}}])],
-        {x:0.6,y:1.65,w:W-1.2,fontFace:F,fontSize:12,colW:[4.1,2.2,2.2,1.8,1.83],border:{type:"solid",color:"EEEEEE",pt:0.5}});
+        {x:0.6,y:1.65,w:W-1.2,fontFace:F,fontSize:12,colW:[4.1,2.2,2.2,1.8,1.83],border:{type:"solid",color:C.line,pt:0.5}});
       sl.addText("Sell-through = share of stock sold in the period. Days of cover = how many days the current stock will last at this sales rate. Red = more than 90 days (slow moving) · Green = under 30 days (fast moving).",{x:0.6,y:6.45,w:12,h:0.5,fontFace:F,fontSize:10,color:C.muted});
       break; }
     case "trend": { head(sl,"6-month trend","Sales, GP % and NP %",i);
@@ -2616,12 +2836,12 @@ async function buildPptx(d, slides){
         sl.addText(o.kras.map(q=>({text:`KRA ${q.no} ${q.name} · ${q.weight}%${q.score!=null?` · ${r1(q.score)}/100`:""}`,options:{breakLine:true}})),{x:x+0.1,y:5.1,w:cw-0.2,h:1.65,fontFace:F,fontSize:9.5,bold:true,color:C.ink,valign:"top",paraSpaceAfter:3,fit:"shrink"}); });
       break; }
     case "kraw": { const sc = d.sc, [gN] = gradeOf(sc.total); head(sl,"Key Result Areas & weightage",`${sc.groups.length} KRAs · total 100%`,i);
-      const th = (t,a) => ({text:t,options:{bold:true,color:"FFFFFF",fill:{color:C.maroon},align:a||"left"}});
+      const th = (t,a) => ({text:t,options:{bold:true,color:C.onpri,fill:{color:C.maroon},align:a||"left"}});
       sl.addTable([[th("#","center"),th("Key Result Area"),th("KPIs","right"),th("Weightage","right"),th("Score","right")],
         ...sc.groups.map(g=>[{text:String(g.no),options:{align:"center",bold:true}},g.name,{text:String(g.items.length),options:{align:"right"}},{text:g.W+"%",options:{align:"right",bold:true,color:C.maroon}},{text:`${r1(g.marks)} / ${g.W}`,options:{align:"right"}}]),
         [{text:""},{text:"Total",options:{bold:true}},{text:String(sc.groups.reduce((a,g)=>a+g.items.length,0)),options:{align:"right",bold:true}},{text:sc.kraSum+"%",options:{align:"right",bold:true}},{text:`${r1(sc.total)} / 100 · ${gN}`,options:{align:"right",bold:true}}]],
-        {x:0.6,y:1.65,w:7.4,fontFace:F,fontSize:13,colW:[0.5,3.0,0.7,1.4,1.8],border:{type:"solid",color:"EEEEEE",pt:0.5}});
-      sl.addChart(P.ChartType.doughnut,[{name:"Weightage",labels:sc.groups.map(g=>`${g.no}. ${g.name}`),values:sc.groups.map(g=>g.W)}],{x:8.2,y:1.6,w:4.6,h:5.0,holeSize:55,showLegend:true,legendPos:"b",legendFontSize:9,showPercent:true,dataLabelColor:"FFFFFF",dataLabelFontSize:10,chartColors:["7A1F2B","B8862F","0F766E","1D4ED8","C2410C","15803D","6B7280","9F1239"]});
+        {x:0.6,y:1.65,w:7.4,fontFace:F,fontSize:13,colW:[0.5,3.0,0.7,1.4,1.8],border:{type:"solid",color:C.line,pt:0.5}});
+      sl.addChart(P.ChartType.doughnut,[{name:"Weightage",labels:sc.groups.map(g=>`${g.no}. ${g.name}`),values:sc.groups.map(g=>g.W)}],{x:8.2,y:1.6,w:4.6,h:5.0,holeSize:55,showLegend:true,legendPos:"b",legendFontSize:9,showPercent:true,dataLabelColor:"FFFFFF",dataLabelFontSize:10,chartColors:C.chart});
       sl.addText("Score = achievement % × weightage. Grades: 90+ Excellent · 75–89 Good · 60–74 Needs improvement · below 60 Action plan.",{x:0.6,y:6.65,w:7.4,h:0.3,fontFace:F,fontSize:10,color:C.muted});
       break; }
     case "achieve": case "weak": { const isA = s.k==="achieve", L = (isA?d.achieve:d.weak).slice(0,9);
@@ -2630,24 +2850,24 @@ async function buildPptx(d, slides){
       sl.addText(items.map(x=>({text:x,options:{bullet:{code:isA?"2714":"26A0"},breakLine:true,color:C.ink}})),{x:0.8,y:1.6,w:11.8,h:5.2,fontFace:F,fontSize:L.length>6?15:17,valign:"top",paraSpaceAfter:8,fit:"shrink"});
       break; }
     case "best": { head(sl,"Best performer", perLbl(d.perf), i); const b = d.best, R = d.rank;
-      sl.addShape(P.ShapeType.roundRect,{x:0.6,y:1.6,w:3.9,h:5.2,fill:{color:C.maroon},line:{color:C.maroon},rectRadius:0.15});
+      sl.addShape(P.ShapeType.roundRect,{x:0.6,y:1.6,w:3.9,h:5.2,fill:{color:C.maroonD},line:{color:C.maroonD},rectRadius:0.15});
       if(b){ sl.addText("🏆 BEST PERFORMER",{x:0.85,y:1.75,w:3.5,h:0.35,fontFace:F,fontSize:12,bold:true,color:C.goldL});
         sl.addText(b.name,{x:0.85,y:2.1,w:3.5,h:0.6,fontFace:F,fontSize:26,bold:true,color:"FFFFFF",fit:"shrink"});
         sl.addText(b.designation||"",{x:0.85,y:2.65,w:3.5,h:0.35,fontFace:F,fontSize:12,color:"F3E9E0"});
         sl.addText([{text:String(b.score),options:{fontSize:44,bold:true,color:C.goldL}},{text:" / 100",options:{fontSize:16,color:"F3E9E0"}}],{x:0.85,y:3.0,w:3.5,h:0.85,fontFace:F});
         sl.addText(bestWhy(b,d.perf).slice(0,5).map(x=>({text:x,options:{bullet:true,breakLine:true}})),{x:0.85,y:3.9,w:3.5,h:2.8,fontFace:F,fontSize:10.5,color:"FFFFFF",valign:"top",paraSpaceAfter:4,fit:"shrink"}); }
       else sl.addText("Not enough entries yet",{x:0.85,y:2.2,w:3.5,h:0.8,fontFace:F,fontSize:20,bold:true,color:"FFFFFF"});
-      const th = t => ({text:t,options:{bold:true,color:"FFFFFF",fill:{color:C.maroon},align:"center"}});
-      sl.addTable([[th("#"),th("Name"),th("KPI upd. days"),th("PFD"),th("EOD"),th("Plans done"),th("Fri."),th("Score")],...R.map((x,k)=>[String(k+1),{text:`${x.name}\n${x.designation||""}`,options:{bold:k===0}},`${x.update_days}/${Math.round(x.eff)}`,String(x.pfd_days),String(x.eod_days),`${x.plans_done}/${x.plans}`,String(x.fridays),{text:String(x.score),options:{bold:true,color:k===0&&b?C.maroon:C.ink}}].map((c,j)=>typeof c==="string"?{text:c,options:{align:j===1?"left":"center",fill:k===0&&b?{color:"FFF8E6"}:undefined}}:{...c,options:{...c.options,align:j===1?"left":"center",fill:k===0&&b?{color:"FFF8E6"}:undefined}}))],
-        {x:4.8,y:1.6,w:7.9,fontFace:F,fontSize:10.5,colW:[0.4,2.3,1.1,0.7,0.7,1.1,0.6,0.9],border:{type:"solid",color:"EEEEEE",pt:0.5}});
+      const th = t => ({text:t,options:{bold:true,color:C.onpri,fill:{color:C.maroon},align:"center"}});
+      sl.addTable([[th("#"),th("Name"),th("KPI upd. days"),th("PFD"),th("EOD"),th("Plans done"),th("Fri."),th("Score")],...R.map((x,k)=>[String(k+1),{text:`${x.name}\n${x.designation||""}`,options:{bold:k===0}},`${x.update_days}/${Math.round(x.eff)}`,String(x.pfd_days),String(x.eod_days),`${x.plans_done}/${x.plans}`,String(x.fridays),{text:String(x.score),options:{bold:true,color:k===0&&b?C.maroon:C.ink}}].map((c,j)=>typeof c==="string"?{text:c,options:{align:j===1?"left":"center",fill:k===0&&b?{color:C.hl}:undefined}}:{...c,options:{...c.options,align:j===1?"left":"center",fill:k===0&&b?{color:C.hl}:undefined}}))],
+        {x:4.8,y:1.6,w:7.9,fontFace:F,fontSize:10.5,colW:[0.4,2.3,1.1,0.7,0.7,1.1,0.6,0.9],border:{type:"solid",color:C.line,pt:0.5}});
       sl.addText("Score out of 100 from app entries: KPI updates 25 · PFD 15 · EOD 15 · planned works done 20 · KPIs completed/on track 15 · Friday updates 10. Leave days excluded; managers not ranked.",{x:4.8,y:6.45,w:7.9,h:0.45,fontFace:F,fontSize:9,color:C.muted});
       break; }
     case "duties": { head(sl,"Duties & special tasks",`${fmtD(d.dstR.from)} – ${fmtD(d.dstR.to)}`,i);
-      const col = v => v==null ? C.muted : v>=90 ? C.ok : v>=70 ? C.gold : C.bad, th = (t,a) => ({text:t,options:{bold:true,color:"FFFFFF",fill:{color:C.maroon},align:a||"left"}});
+      const col = v => v==null ? C.muted : v>=90 ? C.ok : v>=70 ? C.gold : C.bad, th = (t,a) => ({text:t,options:{bold:true,color:C.onpri,fill:{color:C.maroon},align:a||"left"}});
       sl.addTable([[th("Name"),th("Daily duties completed","right"),th("Monthly on time","right"),th("Tasks done","right"),th("Tasks open","right"),th("Duty lines in PFD","right")],
         ...d.dst.map(x=>[{text:x.name,options:{bold:true}},{text:x.daily_due?`${x.dp}%  (${x.daily_done}/${x.daily_due})`:"–",options:{align:"right",bold:true,color:col(x.dp)}},{text:x.month_due?`${x.mp}%  (${x.month_ontime}/${x.month_due})`:"–",options:{align:"right",color:col(x.mp)}},
           {text:String(x.tasks_done),options:{align:"right"}},{text:`${x.tasks_open}${x.tasks_overdue?` (${x.tasks_overdue} overdue)`:""}`,options:{align:"right",color:x.tasks_overdue?C.bad:C.ink}},{text:String(x.pfd_lines),options:{align:"right"}}])],
-        {x:0.6,y:1.65,w:W-1.2,fontFace:F,fontSize:14,colW:[2.6,2.4,2.1,1.5,2.0,1.53],border:{type:"solid",color:"EEEEEE",pt:0.5}});
+        {x:0.6,y:1.65,w:W-1.2,fontFace:F,fontSize:14,colW:[2.6,2.4,2.1,1.5,2.0,1.53],border:{type:"solid",color:C.line,pt:0.5}});
       sl.addText("Daily duties: ticks ÷ (daily duties × working days, Sundays excluded). Monthly on time: items with a due day finished by that day. Duty lines in PFD: duties and tasks put in the plan for the day.",{x:0.6,y:6.5,w:W-1.2,h:0.45,fontFace:F,fontSize:10,color:C.muted});
       break; }
     case "tb": { const T = d.tb, A0 = T.a, B = T.b; head(sl,"Finance review",`Trial balance ${fmtD(A0.as_on)} → ${fmtD(B.as_on)}`,i);
@@ -2655,16 +2875,16 @@ async function buildPptx(d, slides){
       const Tl = [[cs(B.cred), `Creditors now${T.credCh!=null?` (${T.credCh>0?"+":"-"}${cs(Math.abs(T.credCh))})`:""}`, T.credCh==null?C.ink:T.credCh<=0?C.ok:C.bad],[T.paidEst!=null?cs(T.paidEst):"-", `Paid to suppliers (est.)${T.purch?` · bought ${cs(T.purch)}`:""}`, C.ink],[String(T.credDays??"-"), `Creditor days${T.credDaysA!=null?` (was ${T.credDaysA})`:""}`, C.ink],[cs(cb(B.heads)),"Cash & bank (net of OD)",C.ink]], tw = (W-1.2-0.2*3)/4;
       Tl.forEach(([v,l,c],k)=>{ const x = 0.6+k*(tw+0.2); sl.addShape(P.ShapeType.rect,{x,y:1.65,w:tw,h:1.2,fill:{color:C.cream},line:{color:C.cream}}); sl.addShape(P.ShapeType.rect,{x,y:1.65,w:tw,h:0.07,fill:{color:C.maroon},line:{color:C.maroon}});
         sl.addText(v,{x:x+0.15,y:1.75,w:tw-0.3,h:0.6,fontFace:F,fontSize:24,bold:true,color:c,fit:"shrink"}); sl.addText(l,{x:x+0.15,y:2.35,w:tw-0.3,h:0.4,fontFace:F,fontSize:10.5,color:C.muted,fit:"shrink"}); });
-      const th = (t,a) => ({text:t,options:{bold:true,color:"FFFFFF",fill:{color:C.maroon},align:a||"left"}});
+      const th = (t,a) => ({text:t,options:{bold:true,color:C.onpri,fill:{color:C.maroon},align:a||"left"}});
       const ks = tbSlideKeys(B.heads);
       sl.addTable([[th("Head"),th(fmtD(A0.as_on),"right"),th(fmtD(B.as_on),"right"),th("Change","right")],...ks.map(k=>{ const a = A0.heads[k], b = B.heads[k], c = a!=null ? b-a : null; return [k,{text:a!=null?cs(a):"-",options:{align:"right"}},{text:cs(b),options:{align:"right"}},{text:c==null?"-":(c>0?"+":c<0?"-":"")+cs(Math.abs(c)),options:{align:"right"}}]; })],
-        {x:0.6,y:3.05,w:6.9,fontFace:F,fontSize:10,colW:[2.7,1.4,1.4,1.4],border:{type:"solid",color:"EEEEEE",pt:0.5}});
+        {x:0.6,y:3.05,w:6.9,fontFace:F,fontSize:10,colW:[2.7,1.4,1.4,1.4],border:{type:"solid",color:C.line,pt:0.5}});
       sl.addText("What the numbers say",{x:7.8,y:3.0,w:4.9,h:0.35,fontFace:F,fontSize:13,bold:true,color:C.maroon});
       sl.addText(T.points.slice(0,6).map(x=>({text:x.replace(/₹/g,"Rs "),options:{bullet:true,breakLine:true}})),{x:7.8,y:3.4,w:4.9,h:3.4,fontFace:F,fontSize:11,color:C.ink,valign:"top",paraSpaceAfter:6,fit:"shrink"});
       break; }
     case "cred": { const T = d.tb; head(sl,"Creditors: who moved",`${fmtD(T.a.as_on)} → ${fmtD(T.b.as_on)} · ${T.downN} down · ${T.upN} up · ${T.cleared} cleared`,i);
-      const cs = v => crs(v).replace("₹","Rs "), th = (t,a) => ({text:t,options:{bold:true,color:"FFFFFF",fill:{color:C.maroon},align:a||"left"}});
-      const tbl = (L, h, col, x) => sl.addTable([[th(h),th("Before → now","right"),th("Change","right")],...(L.length?L:[{n:"None",a:0,b:0,ch:0}]).map(z=>[{text:z.n,options:{bold:true}},{text:z.n==="None"?"":`${cs(z.a)} → ${cs(z.b)}`,options:{align:"right"}},{text:z.n==="None"?"":(z.ch>0?"+":"-")+cs(Math.abs(z.ch)),options:{align:"right",bold:true,color:col}}])],{x,y:1.7,w:5.95,fontFace:F,fontSize:10,colW:[2.0,2.75,1.2],border:{type:"solid",color:"EEEEEE",pt:0.5}});
+      const cs = v => crs(v).replace("₹","Rs "), th = (t,a) => ({text:t,options:{bold:true,color:C.onpri,fill:{color:C.maroon},align:a||"left"}});
+      const tbl = (L, h, col, x) => sl.addTable([[th(h),th("Before → now","right"),th("Change","right")],...(L.length?L:[{n:"None",a:0,b:0,ch:0}]).map(z=>[{text:z.n,options:{bold:true}},{text:z.n==="None"?"":`${cs(z.a)} → ${cs(z.b)}`,options:{align:"right"}},{text:z.n==="None"?"":(z.ch>0?"+":"-")+cs(Math.abs(z.ch)),options:{align:"right",bold:true,color:col}}])],{x,y:1.7,w:5.95,fontFace:F,fontSize:10,colW:[2.0,2.75,1.2],border:{type:"solid",color:C.line,pt:0.5}});
       tbl(T.down,"Paid down most",C.ok,0.6); tbl(T.up,"Went up most",C.bad,6.75);
       sl.addText(`From the Tally trial balance. ${T.credDr?`${T.credDr} supplier(s) show a debit balance. `:""}Paid to suppliers = purchases booked minus the rise in creditors (estimate).`,{x:0.6,y:6.6,w:W-1.2,h:0.3,fontFace:F,fontSize:10,color:C.muted});
       break; }
@@ -2673,17 +2893,17 @@ async function buildPptx(d, slides){
       const T = [[Q.pct+"%","Paid on time",col(Q.pct)],[`${Q.ontime} / ${Q.total}`,"Bills paid by the due date",C.ok],[String(Q.late),`Paid late${Q.late?` · avg ${Q.avg_late} days`:""}`,C.gold],[String(Q.overdue),"Past due, not paid",C.bad]], tw = (W-1.2-0.2*3)/4;
       T.forEach(([v,l,c],k)=>{ const x = 0.6+k*(tw+0.2); sl.addShape(P.ShapeType.rect,{x,y:1.65,w:tw,h:1.3,fill:{color:C.cream},line:{color:C.cream}}); sl.addShape(P.ShapeType.rect,{x,y:1.65,w:tw,h:0.07,fill:{color:C.maroon},line:{color:C.maroon}});
         sl.addText(v,{x:x+0.15,y:1.78,w:tw-0.3,h:0.65,fontFace:F,fontSize:28,bold:true,color:c,fit:"shrink"}); sl.addText(l,{x:x+0.15,y:2.42,w:tw-0.3,h:0.4,fontFace:F,fontSize:11,color:C.muted}); });
-      const th = (t,a) => ({text:t,options:{bold:true,color:"FFFFFF",fill:{color:C.maroon},align:a||"left"}});
+      const th = (t,a) => ({text:t,options:{bold:true,color:C.onpri,fill:{color:C.maroon},align:a||"left"}});
       sl.addTable([[th("Type of payment"),th("Due","right"),th("On time","right"),th("Late","right"),th("Unpaid","right"),th("Accuracy","right")],
         ...Q.by_category.map(c=>{ const a = Math.round(c.ontime*100/c.total); return [{text:c.category,options:{bold:true}},{text:String(c.total),options:{align:"right"}},{text:String(c.ontime),options:{align:"right"}},{text:String(c.late),options:{align:"right"}},{text:String(c.overdue),options:{align:"right"}},{text:a+"%",options:{align:"right",bold:true,color:col(a)}}]; })],
-        {x:0.6,y:3.2,w:W-1.2,fontFace:F,fontSize:14,colW:[4.6,1.4,1.4,1.4,1.4,1.93],border:{type:"solid",color:"EEEEEE",pt:0.5}});
+        {x:0.6,y:3.2,w:W-1.2,fontFace:F,fontSize:14,colW:[4.6,1.4,1.4,1.4,1.4,1.93],border:{type:"solid",color:C.line,pt:0.5}});
       sl.addText("On time = paid on or before the due date. Bills with no due date set are not counted.",{x:0.6,y:6.6,w:W-1.2,h:0.3,fontFace:F,fontSize:10,color:C.muted});
       break; }
     case "attention": { head(sl,"Needs management attention",`${d.attention.length} delayed / on hold · ${d.pending.length} not started`,i);
-      const th = t => ({text:t,options:{bold:true,color:"FFFFFF",fill:{color:C.maroon}}});
-      if(d.attention.length) sl.addTable([[th("Delayed / on hold"),th("Status")],...d.attention.slice(0,8).map(k=>[`${k.id} ${k.kpi}\n${ownTxt(k, d.staff)}${k.note?" · "+k.note:""}`,{text:k.status,options:{color:STC[k.status],bold:true}}])],{x:0.6,y:1.65,w:6.1,fontFace:F,fontSize:10.5,colW:[4.9,1.2],border:{type:"solid",color:"EEEEEE",pt:0.5}});
+      const th = t => ({text:t,options:{bold:true,color:C.onpri,fill:{color:C.maroon}}});
+      if(d.attention.length) sl.addTable([[th("Delayed / on hold"),th("Status")],...d.attention.slice(0,8).map(k=>[`${k.id} ${k.kpi}\n${ownTxt(k, d.staff)}${k.note?" · "+k.note:""}`,{text:k.status,options:{color:STC[k.status],bold:true}}])],{x:0.6,y:1.65,w:6.1,fontFace:F,fontSize:10.5,colW:[4.9,1.2],border:{type:"solid",color:C.line,pt:0.5}});
       else sl.addText("✓ Nothing delayed or on hold",{x:0.6,y:1.8,w:6,h:0.5,fontFace:F,fontSize:18,color:C.ok,bold:true});
-      if(d.pending.length) sl.addTable([[th("Not yet started")],...d.pending.slice(0,10).map(k=>[`${k.id} ${k.kpi}`])],{x:7.0,y:1.65,w:5.7,fontFace:F,fontSize:10.5,border:{type:"solid",color:"EEEEEE",pt:0.5}});
+      if(d.pending.length) sl.addTable([[th("Not yet started")],...d.pending.slice(0,10).map(k=>[`${k.id} ${k.kpi}`])],{x:7.0,y:1.65,w:5.7,fontFace:F,fontSize:10.5,border:{type:"solid",color:C.line,pt:0.5}});
       else sl.addText("✓ All KPIs started",{x:7,y:1.8,w:5.7,h:0.5,fontFace:F,fontSize:18,color:C.ok,bold:true});
       break; }
     case "team": { head(sl,"Team & responsibilities",`${d.staff.length} members`,i);
@@ -2691,7 +2911,7 @@ async function buildPptx(d, slides){
         sl.addShape(P.ShapeType.rect,{x,y,w:2.9,h:2.45,fill:{color:C.cream},line:{color:C.cream}}); sl.addShape(P.ShapeType.rect,{x,y,w:0.07,h:2.45,fill:{color:C.maroon},line:{color:C.maroon}});
         sl.addText(m.name,{x:x+0.2,y:y+0.1,w:2.6,h:0.4,fontFace:F,fontSize:15,bold:true,color:C.ink});
         sl.addText(m.designation||m.role||"",{x:x+0.2,y:y+0.48,w:2.6,h:0.3,fontFace:F,fontSize:10.5,bold:true,color:C.gold});
-        sl.addText((m.responsibilities||"").slice(0,140),{x:x+0.2,y:y+0.8,w:2.6,h:1.15,fontFace:F,fontSize:9,color:"4B5563",valign:"top"});
+        sl.addText((m.responsibilities||"").slice(0,140),{x:x+0.2,y:y+0.8,w:2.6,h:1.15,fontFace:F,fontSize:9,color:C.ink2,valign:"top"});
         sl.addText(`${m.is_hod?"Supervises "+ks.length:ks.length} KPIs · ${st.total?(st.c["Completed"]+st.c["On track"])+" done / on track":""} · ${ups?ups+" updates":"no update"}`,{x:x+0.2,y:y+2.0,w:2.6,h:0.3,fontFace:F,fontSize:9,bold:true,color:C.muted}); });
       break; }
     case "custom": { head(sl, s.title||"Notes", s.sub||"", i);
@@ -2704,10 +2924,10 @@ async function buildPptx(d, slides){
     }
     if(sl0._orig) Object.assign(sl0, sl0._orig);
     if(s.note && s.note.trim()){
-      const dark = s.k==="title"||s.k==="end";
-      sl.addShape(P.ShapeType.rect,{x:0.6,y:6.25,w:W-1.2,h:0.75,fill:{color:dark?"8E3340":"FFF8E6"},line:{color:dark?C.goldL:C.gold,width:0}});
+      const dark = (s.k==="title"||s.k==="end") && TP.tdark;
+      sl.addShape(P.ShapeType.rect,{x:0.6,y:6.25,w:W-1.2,h:0.75,fill:{color:dark?"FFFFFF":C.hl,transparency:dark?85:0},line:{color:dark?C.goldL:C.gold,width:0}});
       sl.addShape(P.ShapeType.rect,{x:0.6,y:6.25,w:0.08,h:0.75,fill:{color:dark?C.goldL:C.gold},line:{color:dark?C.goldL:C.gold}});
-      sl.addText(s.note.trim(),{x:0.8,y:6.27,w:W-1.6,h:0.71,fontFace:F,fontSize:13,color:dark?"FFFFFF":C.ink,valign:"middle",fit:"shrink"});
+      sl.addText(s.note.trim(),{x:0.8,y:6.27,w:W-1.6,h:0.71,fontFace:F,fontSize:13,color:dark?C.tink:C.ink,valign:"middle",fit:"shrink"});
     }
   });
   await P.writeFile({fileName:`Accounts_Review_${d.r.as_of}.pptx`});
