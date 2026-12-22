@@ -507,6 +507,11 @@ body[data-theme=midnight] .vb{box-shadow:0 14px 34px -14px rgba(0,0,0,.8),inset 
 @media(max-width:420px){.vb{border-radius:14px}.vb-k{gap:8px;letter-spacing:.22em}.vb-k i{flex-basis:28px}.vb-c{padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){.vb::after{animation:none;display:none}}
 @media print{.vb{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:none}.vb::after{display:none}.vb-q{filter:none}}
+/* ==== DASH DETAILS ==== */
+.dz-click{cursor:pointer}.dz-click:focus-visible{outline:2px solid var(--accent-2,var(--gold));outline-offset:2px}
+.dz-tile.dz-click::after{content:"Details ›";position:absolute;right:10px;bottom:6px;font-size:10.5px;color:var(--muted);opacity:.0;transition:opacity .15s}.dz-tile.dz-click:hover::after{opacity:1}
+.dzd-card{max-width:1100px}.dzd-f{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
+.dzd-card .rem-b{max-height:70vh}.dzd-t{width:100%;font-size:13px}.dzd-t td{vertical-align:top}
 </style>
 <link rel="stylesheet" id="visfonts" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,600;1,700&family=Cinzel:wght@600;700&display=swap">
 </head>
@@ -1493,14 +1498,43 @@ function visionCounts(){ const b = (typeof board!=="undefined" && board) || {}, 
 function visionBanner(compact){ const c = visionCounts();
   return `<div class="vb${compact?" vb-c":""}" role="note" aria-label="Our vision"><div class="vb-k"><i></i><span>Our Vision · OKR</span><i></i></div>
     <div class="vb-q"><span class="vb-m">“</span>${esc(visionText())}<span class="vb-m">”</span></div>${c?`<div class="vb-s">${c}</div>`:""}</div>`; }
+/* dashboard drill-down: click a tile or KRA card to see the KPIs behind it */
+function dzDetail(o){
+  const ks = board.kpis, team = teamToday();
+  const F = [["all","All KPIs"],["delayhold","Delayed / hold"],["Not started","Not started"],["In progress","In progress"],["On track","On track"],["Completed","Completed"],["duties","Routine duties"],["team","Team updated today"]];
+  let f = o.f || "kra", kra = o.kra || null;
+  const w = document.createElement("div"); w.className = "rem-wrap dzd-wrap";
+  const lastUp = k => { const u = (board.updates||[]).find(x=>x.kpi_id===k.id); return u ? `${esc(u.staff)}: ${esc(u.note||u.status||"")}` : ""; };
+  const kpiRows = list => list.length ? `<div class="tscroll"><table class="dzd-t"><tr><th>KPI</th><th>Work</th><th>KRA</th><th>Owner · supervisor</th><th>Status</th><th>%</th><th>Duties</th><th>Target</th><th>Latest note</th></tr>${list.map(k=>{ const p = kpiPct(k);
+      return `<tr><td><b>${esc(k.id)}</b></td><td>${esc(k.kpi)}</td><td class="small">KRA ${k.kra_no}${k.okr?" · "+esc(k.okr):""}</td><td class="small">${esc(ownTxt(k))}</td><td>${pill(k.status||"Not started")}</td><td>${p==null?"–":Math.round(p)+"%"}</td><td class="small">${k.duty_total?`${k.duty_done||0}/${k.duty_total}`:"–"}</td><td class="small">${esc(k.target||"")}${k.target_date?" · by "+esc(fmtD(k.target_date)):""}</td><td class="small">${esc(k.note||"")}${lastUp(k)?`<div class="muted">${lastUp(k)}</div>`:""}</td></tr>`; }).join("")}</table></div>` : '<div class="muted" style="padding:12px 2px">Nothing here right now.</div>';
+  const draw = ()=>{
+    let title, html;
+    if(kra){ const g = (board.kras||[]).find(x=>x.no===kra) || {name:(ks.find(k=>k.kra_no===kra)||{}).kra};
+      const list = ks.filter(k=>k.kra_no===kra); title = `KRA ${kra}: ${g.name||""}`; html = kpiRows(list); }
+    else if(f==="team"){ title = "Team updated today";
+      html = `<div class="tscroll"><table class="dzd-t"><tr><th>Staff</th><th>Updated today?</th><th>KPIs</th><th>Today's notes</th></tr>${team.map(m=>`<tr><td><b>${esc(m.name)}</b><div class="small muted">${esc(m.designation||"")}</div></td><td>${m.ups.length?'<span class="pill" style="background:var(--s-done);color:#fff">Yes</span>':'<span class="pill" style="background:var(--s-delay);color:#fff">Not yet</span>'}</td><td>${m.kp.length}</td><td class="small">${m.ups.map(u=>`<div>${u.kpi_id?"<b>"+esc(u.kpi_id)+"</b> ":""}${esc(u.note||u.status||"")}</div>`).join("")||"–"}</td></tr>`).join("")}</table></div>`; }
+    else if(f==="duties"){ title = "Routine duties this period (lowest first)";
+      const list = ks.filter(k=>k.duty_total).sort((a,b)=>(a.duty_done/a.duty_total)-(b.duty_done/b.duty_total)); html = kpiRows(list); }
+    else { const list = f==="all" ? ks : f==="delayhold" ? ks.filter(k=>["Delayed","On hold"].includes(k.status)) : ks.filter(k=>(k.status||"Not started")===f);
+      title = `${(F.find(x=>x[0]===f)||[,f])[1]} (${list.length})`; html = kpiRows(list); }
+    w.innerHTML = `<div class="rem-card dzd-card" role="dialog" aria-label="${esc(title)}"><div class="rem-h"><div><div class="rem-k">Dashboard details</div><b>${esc(title)}</b></div><button class="btn sm" id="dzdX">Close</button></div>
+      <div class="dzd-f">${F.map(([k,l])=>`<button class="btn sm ${!kra&&k===f?"primary":""}" data-f="${k}">${l}</button>`).join("")}</div>
+      <div class="rem-b">${html}</div></div>`;
+    w.querySelector("#dzdX").onclick = ()=>w.remove();
+    w.querySelectorAll(".dzd-f button").forEach(b=>b.onclick=()=>{ f = b.dataset.f; kra = null; draw(); });
+  };
+  w.onclick = e=>{ if(e.target===w) w.remove(); };
+  document.addEventListener("keydown", function esc1(e){ if(e.key==="Escape"){ w.remove(); document.removeEventListener("keydown", esc1); } });
+  draw(); document.body.appendChild(w);
+}
 function hodDash(t){
   const S = stats(board.kpis), team = teamToday(), updated = team.filter(m=>m.ups.length).length;
   const attention = board.kpis.filter(k=>["Delayed","On hold"].includes(k.status));
   const kw = board.kra_weights || {}, SC = scoreCard(board.kpis, kw), [gName, gCol] = gradeOf(SC.total), du = dzDuty(board.kpis);
-  const tile = (l, v, col, ic, sub) => `<div class="dz-tile" style="--tc:${col}"><div class="dz-ti">${ic}</div><div><div class="dz-tv">${v}</div><div class="dz-tl">${l}</div>${sub?`<div class="dz-ts">${sub}</div>`:""}</div></div>`;
+  const tile = (l, v, col, ic, sub, f) => `<div class="dz-tile dz-click" role="button" tabindex="0" data-f="${f||""}" title="Click to see the details" style="--tc:${col}"><div class="dz-ti">${ic}</div><div><div class="dz-tv">${v}</div><div class="dz-tl">${l}</div>${sub?`<div class="dz-ts">${sub}</div>`:""}</div></div>`;
   const tree = dzTree(board.kpis);
   const kraCard = g => { const s = stats(g.items), sg = SC.groups.find(x=>x.no===g.no) || {score:0, marks:0, W:g.W}, d = dzDuty(g.items);
-    return `<div class="dz-kra">
+    return `<div class="dz-kra dz-click" role="button" tabindex="0" data-kra="${g.no}" title="Click to see this KRA's KPIs">
       <div class="dz-ktop"><span class="dz-kno">KRA ${g.no}</span><span class="dz-w" title="Share of the total score of 100">Weight ${r1(sg.W)}%</span></div>
       <div class="dz-kname">${esc(g.name)}${g.own?' <span class="dz-own">managers\' own work</span>':""}</div>
       <div class="dz-kres">${g.okr&&okrOf(g.okr)?`<span class="dz-oid sm">${esc(g.okr)}</span> ${esc(okrOf(g.okr).title)}`:"Not linked to an OKR"}</div>
@@ -1517,14 +1551,14 @@ function hodDash(t){
         <div class="dz-gtxt"><div class="dz-geb">Overall weighted score</div><div class="dz-grade" style="color:${gCol}">${gName}</div>
           <div class="dz-gsub">Σ KRA score × KRA weight. ${SC.kraSum!==100?`<b style="color:var(--s-delay)">KRA weights total ${SC.kraSum}%, not 100%.</b>`:"KRA weights total 100%."}</div></div></div>
       <div class="dz-tiles">
-        ${tile("Total KPIs", S.total, "var(--accent,var(--maroon))", "◎")}
-        ${tile("Completed", S.c["Completed"], "var(--s-done)", "✓")}
-        ${tile("On track", S.c["On track"], "var(--s-track)", "➚")}
-        ${tile("In progress", S.c["In progress"], "var(--s-prog)", "◔")}
-        ${tile("Delayed / hold", S.c["Delayed"]+S.c["On hold"], "var(--s-delay)", "!")}
-        ${tile("Not started", S.c["Not started"], "var(--s-none)", "○")}
-        ${tile("Team updated today", `${updated}/${team.length}`, "var(--accent-2,var(--gold))", "☺")}
-        ${tile("Routine duties done", du.t?`${Math.round(du.d*100/du.t)}%`:"–", "var(--s-track)", "☑", du.t?`${du.d} of ${du.t} this period`:"")}
+        ${tile("Total KPIs", S.total, "var(--accent,var(--maroon))", "◎", "", "all")}
+        ${tile("Completed", S.c["Completed"], "var(--s-done)", "✓", "", "Completed")}
+        ${tile("On track", S.c["On track"], "var(--s-track)", "➚", "", "On track")}
+        ${tile("In progress", S.c["In progress"], "var(--s-prog)", "◔", "", "In progress")}
+        ${tile("Delayed / hold", S.c["Delayed"]+S.c["On hold"], "var(--s-delay)", "!", "", "delayhold")}
+        ${tile("Not started", S.c["Not started"], "var(--s-none)", "○", "", "Not started")}
+        ${tile("Team updated today", `${updated}/${team.length}`, "var(--accent-2,var(--gold))", "☺", "", "team")}
+        ${tile("Routine duties done", du.t?`${Math.round(du.d*100/du.t)}%`:"–", "var(--s-track)", "☑", du.t?`${du.d} of ${du.t} this period`:"", "duties")}
       </div>
     </div>
     <div class="card dz-kwrap"><div class="dz-h"><h2>KRA progress</h2><span class="small muted">KRA → OKR link shown on each card. Weight = share of the total score. Marks = KRA score × weight.</span></div>
@@ -1533,6 +1567,7 @@ function hodDash(t){
       <div class="dz-kgrid">${tree.flatMap(o=>o.kras).map(kraCard).join("")}</div>
       <div class="small muted" style="margin-top:8px">${STATUSES.map(s=>`<span class="dot" style="background:${ST_COLOR[s]}"></span>${s}`).join(" &nbsp; ")}<br>KPI % = routine duties done this period when the KPI has duties; otherwise the % entered on the KPI (Completed = 100 if no % entered).</div></div>
     <div class="card"><h2>Needs attention</h2>${attention.length?`<table><tr><th>KPI</th><th>Work</th><th>Owner</th><th>Status</th><th>Remarks</th></tr>${attention.map(k=>`<tr><td>${esc(k.id)}</td><td>${esc(k.kpi)}</td><td>${esc(ownTxt(k))}</td><td>${pill(k.status)}</td><td>${esc(k.note||"")}</td></tr>`).join("")}</table>`:'<div class="muted">No delayed or on-hold KPIs.</div>'}</div>`;
+  t.querySelectorAll(".dz-click").forEach(el=>{ const go = ()=>dzDetail(el.dataset.f ? {f:el.dataset.f} : {kra:+el.dataset.kra}); el.onclick = go; el.onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }; });
 }
 
 /* ---------- OKR · KRA · KPI sheet (read only) ---------- */
@@ -4427,7 +4462,7 @@ if("serviceWorker" in navigator && location.protocol==="https:") navigator.servi
 </script>
 <script>
 (function(){
-  var APP_VERSION = "2026.12.23-4", BASE = "", KEY = "mwcUpdLater";
+  var APP_VERSION = "2026.12.23-5", BASE = "", KEY = "mwcUpdLater";
   function show(info){
     if(document.getElementById("updPop")) return;
     var notes = (info.notes||[]).slice(0,5).map(function(x){ return "<li>"+String(x).replace(/[<>&]/g,"")+"</li>"; }).join("");
