@@ -566,6 +566,7 @@ body.lk-anim .dz-bar i{animation:lkW 1s cubic-bezier(.2,.7,.2,1) both}
 .toast{animation:lkToast .32s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 12px 30px rgba(0,0,0,.18);border-radius:12px!important;font-weight:600}
 @keyframes lkToast{from{opacity:0;transform:translate(-50%,16px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 .lk-pulse{animation:lkPulse 1s ease 3!important;position:relative;z-index:2}
+.rem-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.rem-acts .btn{padding:4px 10px;font-size:12px;min-height:0}
 @keyframes lkPulse{0%{box-shadow:0 0 0 0 rgba(224,180,76,.85)}70%{box-shadow:0 0 0 14px rgba(224,180,76,0)}100%{box-shadow:0 0 0 0 rgba(224,180,76,0)}}
 
 /* tick burst + confetti */
@@ -1351,6 +1352,8 @@ async function loadBoard(){
   session.is_hod ? renderHod() : renderStaff();
   if(first) uxTourSoon();
   if(typeof remStart==="function" && (!REM.timer || REM.sid!==session.id)) remStart(); else if(typeof remRefresh==="function") remRefresh(true);
+  if(typeof pushSync==="function") pushSync().then(()=>uxCoachSoon());
+  if(typeof LK_BOOT_GO!=="undefined" && LK_BOOT_GO[0]){ const [g,i] = LK_BOOT_GO; LK_BOOT_GO[0] = null; setTimeout(()=>lkGo(g, i), 400); }
 }
 
 /* ---------- SHELL: app name, themes, photos, profile ---------- */
@@ -4467,8 +4470,8 @@ function remCompute(){
     const late = ds.filter(x=>x.staff_id!==me && remKind(x)==="work" && (dueOf(x)||{}).lvl==="od");
     if(late.length) add({k:"t-late-"+late.length, kind:"team", lvl:"od", t:`${late.length} team duties are overdue`, s:[...new Set(late.map(x=>x.staff))].join(", ")+". See Team today."});
   }
-  const ord = {od:0, soon:1, next:2};
-  return out.sort((a,b)=>ord[a.lvl]-ord[b.lvl]);
+  const ord = {od:0, soon:1, next:2}, sz = remSnz(), nowT = Date.now();
+  return out.filter(i=>!(sz[i.k] > nowT)).sort((a,b)=>ord[a.lvl]-ord[b.lvl]);
 }
 async function remRefresh(force){
   if(!session) return;
@@ -4505,15 +4508,24 @@ function remOpen(){
   const w = document.createElement("div"); w.className = "rem-wrap";
   const canAsk = ("Notification" in window) && Notification.permission==="default";
   w.innerHTML = `<div class="rem-card" role="dialog" aria-label="Reminders"><div class="rem-h"><div><div class="rem-k">Reminders</div><b>${it.length?`${it.filter(i=>i.lvl!=="next").length} need your attention`:"All clear 🎉"}</b></div><button class="btn sm" id="remX">Close</button></div>
-    <div class="rem-b">${it.length?grp.map(([l,h])=>{ const g = it.filter(i=>i.lvl===l); const row = (i,x)=>`<div class="rem-i ${i.lvl}${x>=6?" rem-more hidden":""}"><span class="rem-ic">${REM_ICON[i.kind]||"🔔"}</span><div><div class="rem-t">${esc(i.t)}</div><div class="rem-s">${esc(i.s)}</div></div></div>`;
+    <div class="rem-b">${it.length?grp.map(([l,h])=>{ const g = it.filter(i=>i.lvl===l); const row = (i,x)=>`<div class="rem-i ${i.lvl}${x>=6?" rem-more hidden":""}" data-rk="${esc(i.k)}"><span class="rem-ic">${REM_ICON[i.kind]||"🔔"}</span><div style="flex:1;min-width:0"><div class="rem-t">${esc(i.t)}</div><div class="rem-s">${esc(i.s)}</div>${i.lvl==="next"?"":`<div class="rem-acts"><button class="btn sm primary" data-ra="do">Do it now</button><button class="btn sm" data-ra="hr">Snooze 1 hr</button><button class="btn sm" data-ra="tm">Tomorrow</button></div>`}</div></div>`;
       return g.length?`<div class="rem-g">${h} (${g.length})</div>${g.map(row).join("")}${g.length>6?`<button class="btn sm rem-all" style="margin:2px 0 6px">Show all ${g.length}</button>`:""}`:""; }).join(""):'<div class="muted" style="padding:14px 4px">Nothing due right now. PFD, EOD, duties, statutory dates and bill payments will show here when they are due.</div>'}</div>
-    <div class="rem-f">${canAsk?'<button class="btn sm" id="remPerm">🔔 Also alert me on this device</button>':""}<span style="flex:1"></span><button class="btn sm" id="remSn">Remind me in 1 hour</button><button class="btn sm primary" id="remOk">OK</button></div></div>`;
+    <div class="rem-f">${pushOK()||pushIOS()?(PUSH.on?'<button class="btn sm" id="remTest">🔔 Send a test</button><button class="btn sm ghost" id="remOff">Turn off</button>':'<button class="btn sm gold" id="remPush">🔔 Turn on phone reminders</button>'):(canAsk?'<button class="btn sm" id="remPerm">🔔 Also alert me on this device</button>':"")}<span style="flex:1"></span><button class="btn sm" id="remSn">Remind me in 1 hour</button><button class="btn sm primary" id="remOk">OK</button></div></div>`;
   document.body.appendChild(w);
   const close = ()=>w.remove();
   w.onclick = e=>{ if(e.target===w) close(); };
   w.querySelectorAll(".rem-all").forEach(b=>b.onclick=()=>{ let n=b.previousElementSibling; while(n && n.classList.contains("rem-i")){ n.classList.remove("hidden"); n=n.previousElementSibling; } b.remove(); });
   w.querySelector("#remX").onclick = close; w.querySelector("#remOk").onclick = close;
   w.querySelector("#remSn").onclick = ()=>{ localStorage.setItem("lekha_rem_snooze_"+session.id, Date.now()+3600e3); close(); toast("OK, I will remind you again in 1 hour"); };
+  const goOf = i => i.kind==="pfd" ? ["pfd"] : i.kind==="eod" ? ["eod"] : (i.kind==="team" || /^t/.test(i.k)) ? ["team"] : ["duties", i.duty];
+  w.querySelectorAll("[data-ra]").forEach(b=>b.onclick=()=>{ const k = b.closest(".rem-i").dataset.rk, i = REM.items.find(x=>x.k===k); if(!i) return;
+    if(b.dataset.ra==="do"){ close(); const [g,id] = goOf(i); lkGo(g, id); return; }
+    remSnzSet(k, b.dataset.ra==="hr" ? Date.now()+3600e3 : remTomorrow()); REM.items = remCompute(); remBadge();
+    const el = b.closest(".rem-i"); el.style.transition = "opacity .3s, transform .3s"; el.style.opacity = "0"; el.style.transform = "translateX(30px)"; setTimeout(()=>el.remove(), 300);
+    toast(b.dataset.ra==="hr" ? "Snoozed for 1 hour" : "Moved to tomorrow 9:30 AM. The due date stays the same."); });
+  const pp = w.querySelector("#remPush"); if(pp) pp.onclick = async ()=>{ close(); await pushEnable(true); };
+  const pt = w.querySelector("#remTest"); if(pt) pt.onclick = ()=>pushTest();
+  const po = w.querySelector("#remOff"); if(po) po.onclick = async ()=>{ close(); await pushOff(); };
   const p = w.querySelector("#remPerm"); if(p) p.onclick = async ()=>{ try{ const r = await Notification.requestPermission(); toast(r==="granted"?"Device alerts are on":"Device alerts are off"); p.remove(); }catch(e){} };
 }
 function remStart(){
@@ -4524,6 +4536,85 @@ function remStart(){
 }
 function remStop(){ if(REM.timer) clearInterval(REM.timer); REM.timer = null; REM.items = []; const b = document.getElementById("remBtn"); if(b) b.classList.add("hidden"); }
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible" && session && REM.timer) remRefresh(false); });
+
+/* ==================== PUSH: phone notifications with Do it now / Snooze / Tomorrow ==================== */
+const PUSH_FN = SUPABASE_URL + "/functions/v1/lekha-push";
+const PUSH = { on:false, checked:false };
+const pushOK = ()=> ("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window) && window.isSecureContext;
+const pushIOS = ()=> /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+const pushStandalone = ()=> (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone===true;
+function pushB64(b){ const p = "=".repeat((4 - b.length % 4) % 4), r = atob((b + p).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from([...r].map(c=>c.charCodeAt(0))); }
+async function pushFn(body){ const r = await fetch(PUSH_FN, {method:"POST", headers:{"Content-Type":"application/json", apikey:SUPABASE_KEY, Authorization:`Bearer ${SUPABASE_KEY}`}, body:JSON.stringify(body)});
+  const j = await r.json().catch(()=>({})); if(!r.ok || j.error) throw new Error(j.error || ("Server "+r.status)); return j; }
+async function pushKey(){ let k = ""; try{ k = localStorage.getItem("lekha_vapid")||""; }catch(e){}
+  if(!k){ k = (await pushFn({mode:"key"})).key; try{ localStorage.setItem("lekha_vapid", k); }catch(e){} } return k; }
+async function pushState(){ // true when this device is subscribed and allowed
+  PUSH.checked = true;
+  if(!pushOK() || Notification.permission!=="granted") return (PUSH.on = false);
+  try{ const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); PUSH.on = !!sub; }catch(e){ PUSH.on = false; }
+  PUSH.checked = true; return PUSH.on;
+}
+async function pushEnable(test = true){
+  if(pushIOS() && !pushStandalone()){ pushHowIOS(); return false; }
+  if(!pushOK()){ toast("This browser cannot show phone notifications. Please open Lekha in Chrome."); return false; }
+  const perm = await Notification.requestPermission();
+  if(perm!=="granted"){ toast("Notifications are blocked. Allow them for this site in the browser settings, then try again."); return false; }
+  try{
+    const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_,rj)=>setTimeout(()=>rj(new Error("the app is still installing, try again in a minute")), 8000))]); let sub = await reg.pushManager.getSubscription();
+    if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:pushB64(await pushKey())});
+    const r = await rpc("push_subscribe", {p_staff_id:session.id, p_pin:session.pin, p_sub:sub.toJSON(), p_ua:navigator.userAgent.slice(0,180)});
+    if(r && r.error) throw new Error(r.error);
+    PUSH.on = true; try{ localStorage.setItem("lekha_push_sync_"+session.id, pfToday()); }catch(e){}
+    if(test){ await pushFn({mode:"test", staff_id:session.id, pin:session.pin}).catch(()=>{}); }
+    toast("🔔 Reminders are on for this device. A test notification is on its way.");
+    uxCoachSoon(); return true;
+  }catch(e){ toast("Could not turn on notifications: " + e.message); return false; }
+}
+async function pushTest(){ try{ await pushFn({mode:"test", staff_id:session.id, pin:session.pin}); toast("Test sent. It should arrive in a few seconds."); }catch(e){ toast("Test failed: " + e.message); } }
+async function pushOff(){ try{ const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription();
+  if(sub){ await rpc("push_unsubscribe", {p_staff_id:session.id, p_pin:session.pin, p_endpoint:sub.endpoint}).catch(()=>{}); await sub.unsubscribe(); }
+  PUSH.on = false; toast("Notifications are off for this device."); uxCoachSoon(); }catch(e){ toast("Could not turn off: " + e.message); } }
+async function pushSync(){ // once a day, make sure the server knows this device belongs to whoever is signed in
+  if(!session || !(await pushState())) return;
+  let last = ""; try{ last = localStorage.getItem("lekha_push_sync_"+session.id)||""; }catch(e){}
+  if(last === pfToday()) return;
+  try{ const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if(!sub) return;
+    await rpc("push_subscribe", {p_staff_id:session.id, p_pin:session.pin, p_sub:sub.toJSON(), p_ua:navigator.userAgent.slice(0,180)});
+    localStorage.setItem("lekha_push_sync_"+session.id, pfToday()); }catch(e){}
+}
+function pushHowIOS(){
+  document.querySelectorAll(".rem-wrap").forEach(x=>x.remove());
+  const w = document.createElement("div"); w.className = "rem-wrap";
+  w.innerHTML = `<div class="rem-card" role="dialog"><div class="rem-h"><div><div class="rem-k">iPhone</div><b>Add Lekha to your Home Screen first</b></div><button class="btn sm" id="ioX">Close</button></div>
+    <div class="rem-b" style="line-height:1.6;padding:6px 4px 10px">iPhone shows app notifications only for apps on the Home Screen (iOS 16.4 or newer).<ol style="margin:8px 0 0 18px;padding:0"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Lekha</b> from the Home Screen, sign in and tap <b>🔔 Turn on phone reminders</b> again.</li></ol></div></div>`;
+  document.body.appendChild(w); w.onclick = e=>{ if(e.target===w || e.target.id==="ioX") w.remove(); };
+}
+/* deep links: ./?go=duties|pfd|eod|team (from a notification tap) */
+function lkWait(sel, ms = 8000){ return new Promise(res=>{ const t0 = Date.now(); (function f(){ const el = document.querySelector(sel); if(el) return res(el); if(Date.now()-t0 > ms) return res(null); setTimeout(f, 150); })(); }); }
+async function lkGo(go, id){
+  if(!session || !go) return;
+  document.querySelectorAll(".rem-wrap,.lk-help,.dzd-wrap").forEach(x=>x.remove());
+  if(session.is_hod){
+    const want = go==="team" ? "team" : "mine";
+    if(typeof hodTab!=="undefined" && hodTab!==want){ hodTab = want; renderHod(); }
+  }
+  if(go==="pfd"){ await lkWait("#pfdBlock"); uxGo("#pfdBlock", '[data-pf="subp"]'); return; }
+  if(go==="eod"){ await lkWait('[data-pf="sube"]'); uxGo('[data-pf="sube"]'); return; }
+  if(go==="team"){ await lkWait("main#app .card"); window.scrollTo({top:0, behavior:"smooth"}); return; }
+  // duties: the exact row if we know it, else the first overdue / due-soon row, else the KPI & duties block
+  const sel = id ? `[data-du="${id}"]` : ".skd.od:not(.done), .skd.soon:not(.done)";
+  const row = await lkWait(sel, 5000);
+  if(row){ row.scrollIntoView({behavior:"smooth", block:"center"}); row.classList.remove("lk-pulse"); void row.offsetWidth; row.classList.add("lk-pulse"); setTimeout(()=>row.classList.remove("lk-pulse"), 3200); }
+  else { await lkWait("#frKpi"); uxGo("#frKpi"); }
+}
+function lkGoFromUrl(u){ try{ const q = new URL(u, location.href).searchParams; return [q.get("go"), q.get("id")]; }catch(e){ return [null, null]; } }
+const LK_BOOT_GO = lkGoFromUrl(location.href);
+if(LK_BOOT_GO[0]) try{ history.replaceState(null, "", location.pathname); }catch(e){}
+if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e=>{ const d = e.data || {}; if(d.type==="lk-go"){ const [g,i] = lkGoFromUrl(d.url); lkGo(g, i); } });
+/* in-app reminder snooze per item */
+function remSnz(){ try{ return JSON.parse(localStorage.getItem("lekha_rem_snz_"+session.id)||"{}"); }catch(e){ return {}; } }
+function remSnzSet(k, until){ const m = remSnz(), now = Date.now(); Object.keys(m).forEach(x=>{ if(m[x] < now) delete m[x]; }); m[k] = until; try{ localStorage.setItem("lekha_rem_snz_"+session.id, JSON.stringify(m)); }catch(e){} }
+function remTomorrow(){ const d = new Date(); d.setDate(d.getDate()+1); d.setHours(9,30,0,0); return d.getTime(); }
 
 /* ==================== UX: speed, rate limiting, loaders, animations, context help ==================== */
 const UX = { cache:new Map(), inflight:new Map(), writes:[], recent:new Map(), busy:0, lang:(()=>{ try{ return localStorage.getItem("lekha_help_lang")||"en"; }catch(e){ return "en"; } })() };
@@ -4625,7 +4716,7 @@ const UXT = {
     eod:"Step 3 of 3 · Close your day", eodS:(t)=>`Mark each planned item Done, Partly or Not done, then Submit EOD by ${t}.`,
     done:"Day closed. Great work!", doneS:"Your plan, duties and EOD are all in. See you tomorrow.",
     fri:"Friday · Weekly update", friS:"Submit your weekly update before 9:00 PM.",
-    planBtn:"Plan my day", dutBtn:"Show my duties", eodBtn:"Close my day", friBtn:"Weekly update", remBtn:"See what is due",
+    planBtn:"Plan my day", dutBtn:"Show my duties", eodBtn:"Close my day", friBtn:"Weekly update", remBtn:"See what is due", pushBtn:"🔔 Turn on phone reminders",
     hod:"Today's focus", hodS:(a,b,c)=>[a?`${a} KPI${a>1?"s":""} delayed or on hold`:"", b?`${b} not started`:"", c?`${c} overdue item${c>1?"s":""} in reminders`:""].filter(Boolean).join(" · ") || "Everything is on track.",
     hodBtn:"Review delayed", hodTeam:"Open Team today" },
   ml:{ hi:["സുപ്രഭാതം","ശുഭ ഉച്ച","ശുഭ സായാഹ്നം"], leave:"ഇന്ന് നിങ്ങൾ ലീവിലാണ്. ഒന്നും ചെയ്യേണ്ടതില്ല.",
@@ -4634,7 +4725,7 @@ const UXT = {
     eod:"ഘട്ടം 3 / 3 · ദിവസം ക്ലോസ് ചെയ്യുക", eodS:(t)=>`ഓരോ ജോലിയും Done, Partly, Not done ആക്കി ${t}-ന് മുമ്പ് Submit EOD.`,
     done:"ദിവസം ക്ലോസ് ചെയ്തു. നന്നായി!", doneS:"പ്ലാനും ഡ്യൂട്ടികളും EOD-ഉം എല്ലാം കഴിഞ്ഞു. നാളെ കാണാം.",
     fri:"വെള്ളിയാഴ്ച · വീക്ക്ലി അപ്ഡേറ്റ്", friS:"രാത്രി 9:00-ന് മുമ്പ് വീക്ക്ലി അപ്ഡേറ്റ് സബ്മിറ്റ് ചെയ്യുക.",
-    planBtn:"ദിവസം പ്ലാൻ ചെയ്യുക", dutBtn:"എന്റെ ഡ്യൂട്ടികൾ", eodBtn:"ദിവസം ക്ലോസ് ചെയ്യുക", friBtn:"വീക്ക്ലി അപ്ഡേറ്റ്", remBtn:"ഡ്യൂ ആയവ കാണുക",
+    planBtn:"ദിവസം പ്ലാൻ ചെയ്യുക", dutBtn:"എന്റെ ഡ്യൂട്ടികൾ", eodBtn:"ദിവസം ക്ലോസ് ചെയ്യുക", friBtn:"വീക്ക്ലി അപ്ഡേറ്റ്", remBtn:"ഡ്യൂ ആയവ കാണുക", pushBtn:"🔔 ഫോൺ റിമൈൻഡർ ഓണാക്കുക",
     hod:"ഇന്നത്തെ ശ്രദ്ധ", hodS:(a,b,c)=>[a?`${a} KPI Delayed / On hold`:"", b?`${b} Not started`:"", c?`റിമൈൻഡറിൽ ${c} Overdue`:""].filter(Boolean).join(" · ") || "എല്ലാം ശരിയായി പോകുന്നു.",
     hodBtn:"Delayed നോക്കുക", hodTeam:"Team today തുറക്കുക" }
 };
@@ -4660,6 +4751,7 @@ function uxCoachHTML(){
     else { ic = "✅"; t = L.doing; s = L.doingS(od); btns = [[L.dutBtn, "duties"]].concat(od ? [[L.remBtn, "rem"]] : []); }
     if(!t.includes(first)) t = `${hi}, ${esc(first)} · ${t}`;
   }
+  if(PUSH.checked && !PUSH.on && (pushOK() || pushIOS())) btns = btns.concat([[L.pushBtn || "🔔 Turn on phone reminders", "push"]]);
   return `<div class="lk-coach" role="status"><div class="lk-ci">${ic}</div><div class="lk-cm"><div class="lk-ct">${t}</div><div class="lk-cs">${s}</div></div>
     <div class="lk-cb">${btns.map(([l,a])=>`<button class="btn sm ${a==="plan"||a==="eod"||a==="hod-dl"||a==="hod-ns"?"primary":""}" data-cg="${a}">${l}</button>`).join("")}</div></div>`;
 }
@@ -4673,6 +4765,7 @@ function uxCoach(){
       else if(a==="fri") { const f = document.querySelector('[data-pf="fri"]'); if(f){ f.scrollIntoView({behavior:"smooth",block:"center"}); f.click(); } }
       else if(a==="duties") uxGo("#frKpi");
       else if(a==="rem") { const r = document.getElementById("remBtn"); if(r) r.click(); }
+      else if(a==="push") pushEnable(true);
       else if(a==="hod-dl" && typeof dzDetail==="function") dzDetail({f:"delayhold"});
       else if(a==="hod-ns" && typeof dzDetail==="function") dzDetail({f:"Not started"});
       else if(a==="hod-team"){ hodTab = "team"; renderHod(); uxAnim(); }
@@ -4789,7 +4882,7 @@ let installEvt = null;
 window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installEvt = e; document.getElementById("installBtn").classList.remove("hidden"); });
 document.getElementById("installBtn").onclick = async ()=>{ if(!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt=null; document.getElementById("installBtn").classList.add("hidden"); };
 window.addEventListener("appinstalled", ()=>{ document.getElementById("installBtn").classList.add("hidden"); toast("App installed"); });
-if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator && window.isSecureContext && location.protocol!=="file:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 (async function boot(){
   const tok = new URLSearchParams(location.search).get("report");
   if(tok) return showReport(tok);
@@ -4841,7 +4934,7 @@ if("serviceWorker" in navigator && location.protocol==="https:") navigator.servi
 </script>
 <script>
 (function(){
-  var APP_VERSION = "2026.12.23-12", BASE = "", KEY = "mwcUpdLater";
+  var APP_VERSION = "2026.12.23-13", BASE = "", KEY = "mwcUpdLater";
   function show(info){
     if(document.getElementById("updPop")) return;
     var notes = (info.notes||[]).slice(0,5).map(function(x){ return "<li>"+String(x).replace(/[<>&]/g,"")+"</li>"; }).join("");

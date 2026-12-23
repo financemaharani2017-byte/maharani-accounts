@@ -1,11 +1,9 @@
 {
-  "v": "2026.12.23-12",
-  "date": "23 Dec 2026",
-  "notes": [
-    "HOD Meeting PPT fits the phone screen: no more sideways scrolling",
-    "Tabs: the open tab is always scrolled into view on phones",
-    "Faster: Lekha now loads its data in parallel and never asks the server twice for the same thing",
-    "New: a “What to do now” guide at the top tells you your next step",
-    "New: ❔ Help on every screen, in English and Malayalam, plus a short first-time tour"
-  ]
+ "v": "2026.12.23-13",
+ "date": "23 Dec 2026",
+ "notes": [
+  "Phone notifications: turn on 🔔 phone reminders to get alerts 2 days, 1 day and on the day of every due date, plus PFD and EOD reminders.",
+  "Each reminder has Snooze 1 hr and Tomorrow buttons; tapping it opens the right screen.",
+  "The Reminders list now has Do it now, Snooze 1 hr and Tomorrow on every item."
+ ]
 }
