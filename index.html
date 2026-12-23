@@ -120,7 +120,7 @@ td input.cell{padding:5px 6px;text-align:right;width:140px}
 .phd{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:5px;gap:4px}.phd .btn{padding:1px 7px}
 .pthumb{overflow:hidden;border-radius:6px;border:1px solid #eee;position:relative;background:#fff;pointer-events:none}.pthumb .slide{position:absolute!important;inset:0;display:block!important}
 .ped{display:flex;gap:16px;flex-wrap:wrap}.pedf{flex:1;min-width:280px}#eprev{flex:0 0 auto}
-@media(max-width:700px){#eprev .pthumb{transform:scale(.55);transform-origin:0 0}}
+#eprev{max-width:100%;overflow:hidden}
 .dtabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 6px}
 .dgrp h3{margin:16px 0 6px;font-size:15px;color:var(--maroon)}
 .dvals{color:#1d4ed8;font-weight:600}.dvals.prev{color:#6b7280;font-weight:400}
@@ -1565,6 +1565,7 @@ function renderHod(){
   app.querySelectorAll(".tabs button[data-t]").forEach(b=>b.onclick=()=>{ if(hodTab!==b.dataset.t) uxAnim(); hodTab = b.dataset.t; renderHod(); window.scrollTo({top:0,behavior:"smooth"}); });
   const t = document.getElementById("tab");
   ({dash:hodDash, kpis:hodKpis, team:hodTeam, mine:hodMine, fin:hodFin, ppt:hodPpt, admin:hodAdmin})[hodTab](t);
+  { const on = app.querySelector(".tabs button.on"), bar = app.querySelector(".tabs"); if(on && bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = Math.max(0, on.offsetLeft - (bar.clientWidth - on.offsetWidth)/2); }
   if(hodTab==="dash"){ const cb = document.createElement("div"); cb.className = "lk-coachbox"; t.prepend(cb); uxCoach(); }
 }
 function teamToday(){
@@ -3401,6 +3402,7 @@ function pptEditor(box){
   const thumb = (s, w) => { const on = onSl(), i = Math.max(0, on.indexOf(s)); const sc = w/1280;
     return `<div class="pthumb" style="width:${w}px;height:${720*sc}px"><div class="dk" ${dkAttrs()} style="transform:scale(${sc});transform-origin:0 0;width:1280px;height:720px;position:relative">${slideHTML(d, s, i, on.length).replace('class="slide','class="slide on')}</div></div>`; };
   const cur = deck[PPT_SELI] || deck[0];
+  const PW = Math.round(Math.min(560, Math.max(220, (box.clientWidth || 600) - 40))); // preview fits the screen (phones)
   const hasPts = cur.k==="next"||cur.k==="custom";
   const ptsVal = cur.points!=null ? cur.points : (cur.k==="next" ? deckActions(d).join("\n") : "");
   box.innerHTML = `<div class="card"><h2>② Choose &amp; edit slides</h2>
@@ -3421,7 +3423,7 @@ function pptEditor(box){
         ${cur.k==="custom"?'<button class="btn" id="eDel" style="color:#b42318">Delete this slide</button>':""}
         ${cur.k==="next"&&cur.points!=null?'<button class="btn" id="eAuto">Use automatic points</button>':""}</div>
       <div class="sub" style="margin-top:6px">Figures and tables come from the app data — correct them in Finance / KPIs, then click ① Prepare slides again.</div>
-    </div><div id="eprev">${thumb(cur, 560)}</div></div></div>
+    </div><div id="eprev">${thumb(cur, PW)}</div></div></div>
   <div class="card"><h2>③ Present</h2><div class="row" style="gap:8px;align-items:flex-end"><button class="btn gold" id="ppShow">▶ Present (${onSl().length} slides)</button><button class="btn primary" id="ppPptx">⬇ PowerPoint (.pptx)</button><button class="btn" id="ppPdf">⬇ PDF</button>
     <div class="dkpick"><label class="f">Design</label><select id="ppTpl">${Object.values(DECK_TEMPLATES).map(t=>`<option value="${t.id}" ${t.id===deckTpl().id?"selected":""}>${esc(t.name)}${t.id===deckTplTeam()?" (team default)":""}</option>`).join("")}</select></div>
     <span class="sub">${DECK_TPL_SESSION && DECK_TPL_SESSION!==deckTplTeam()?"Trying a different design for this session only. The team default is set in Admin → Report templates.":"The team default design is set by the HOD in Admin → Report templates."}</span></div></div>`;
@@ -3439,7 +3441,7 @@ function pptEditor(box){
     cur.title = (v("#eTitle")||"").trim(); const sb=v("#eSub"); if(sb!=null) cur.sub=sb.trim(); cur.note = v("#eNote")||"";
     const pt=v("#ePts"); if(pt!=null){ if(cur.k==="next" && pt.trim()===deckActions(d).join("\n").trim()) delete cur.points; else cur.points=pt; } };
   box.querySelector("#eApply").onclick=()=>{ grab(); re(); toast("Slide updated"); };
-  ["#eTitle","#eSub","#ePts","#eNote"].forEach(id=>{ const e=box.querySelector(id); if(e) e.oninput=()=>{ grab(); box.querySelector("#eprev").innerHTML = thumb(cur,560); }; });
+  ["#eTitle","#eSub","#ePts","#eNote"].forEach(id=>{ const e=box.querySelector(id); if(e) e.oninput=()=>{ grab(); box.querySelector("#eprev").innerHTML = thumb(cur,PW); }; });
   const del = box.querySelector("#eDel"); if(del) del.onclick=()=>{ deck.splice(PPT_SELI,1); PPT_SELI=Math.max(0,PPT_SELI-1); re(); };
   const au = box.querySelector("#eAuto"); if(au) au.onclick=()=>{ delete cur.points; re(); };
   const chosen = ()=>{ grab(); pptCfgSave(); const on = onSl(); if(!on.length){ toast("Tick at least one slide"); return null; } return on; };
@@ -4839,7 +4841,7 @@ if("serviceWorker" in navigator && location.protocol==="https:") navigator.servi
 </script>
 <script>
 (function(){
-  var APP_VERSION = "2026.12.23-11", BASE = "", KEY = "mwcUpdLater";
+  var APP_VERSION = "2026.12.23-12", BASE = "", KEY = "mwcUpdLater";
   function show(info){
     if(document.getElementById("updPop")) return;
     var notes = (info.notes||[]).slice(0,5).map(function(x){ return "<li>"+String(x).replace(/[<>&]/g,"")+"</li>"; }).join("");

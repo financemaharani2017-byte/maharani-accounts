@@ -1,11 +1,11 @@
 {
-  "v": "2026.12.23-11",
+  "v": "2026.12.23-12",
   "date": "23 Dec 2026",
   "notes": [
+    "HOD Meeting PPT fits the phone screen: no more sideways scrolling",
+    "Tabs: the open tab is always scrolled into view on phones",
     "Faster: Lekha now loads its data in parallel and never asks the server twice for the same thing",
     "New: a “What to do now” guide at the top tells you your next step",
-    "New: ❔ Help on every screen, in English and Malayalam, plus a short first-time tour",
-    "Smooth animations, animated loaders, and a small celebration when you finish your work",
-    "Safer saves: double taps are ignored and rapid repeated saves are limited"
+    "New: ❔ Help on every screen, in English and Malayalam, plus a short first-time tour"
   ]
 }
