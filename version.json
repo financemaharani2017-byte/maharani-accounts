@@ -1,12 +1,10 @@
 {
-  "v": "2026.12.23-9",
+  "v": "2026.12.23-10",
   "date": "23 Dec 2026",
   "notes": [
-    "Dashboard: click any tile or KRA card to see the KPIs behind it",
-    "Fix: tabs and headings stay normal after opening the HOD presentation",
-    "LEKHA · The Account Book, The Written Record — new header",
-    "Fits every phone screen",
-    "Vision 'Accurate Today, Stronger Tomorrow' on dashboard and slides",
-    "New 🔔 reminders: PFD, EOD, duties, statutory dates, rent and bills"
+    "Plan for the day: choosing a KPI adds your own duties under it",
+    "EOD Done now ticks the duties in My KPIs & duties, the KPI % and the dashboard",
+    "Pages fill the full screen on laptops",
+    "HOD slides: team cards fit without overlap"
   ]
 }

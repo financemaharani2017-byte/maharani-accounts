@@ -2018,6 +2018,20 @@ async function pfJpg(node, name){
 }
 
 /* ---- Staff front interface: today's PFD / EOD + Friday weekly update ---- */
+/* A plan line that is a whole KPI (not a single duty): when it is marked Done in EOD,
+   tick the person's own duties under that KPI that are due and not yet ticked, so My KPIs & duties,
+   the KPI % and the dashboard reflect it. Only for the signed-in person's own plan. */
+async function pfTickKpiRows(data, day, uid){
+  try{
+    const me = PF.me ? PF.me.id : null;
+    if(me != null && +me !== +uid) return;
+    const kp = new Set(); (data.pfd||[]).forEach((p,i)=>{ const ev = (data.eod||[])[i]||{}; if(p.kpi && !p.duty && !p.task && ev.status==="Done") kp.add(p.kpi); });
+    if(!kp.size || !PF.dmap) return;
+    const r = await pfCall("wr_my_duties",{p_day:day, p_user:uid});
+    const due = ((r && r.items) || []).filter(x=>x.duty && kp.has(((PF.dmap||{})[x.duty]||{}).kpi_id));
+    for(const x of due){ try{ await A("duty_mark",{p_duty_id:x.duty, p_date:day, p_status:"Done", p_note:null}); }catch(e){} }
+  }catch(e){ /* never block the PFD/EOD save */ }
+}
 async function pfdBlock(el){
   if(!el || !session) return;
   if(!el.querySelector(".pf-card")) el.innerHTML = `<div class="card pf-card"><div class="muted">Loading your PFD / EOD…</div></div>`;
@@ -2107,7 +2121,16 @@ function pfDrawDay(el){
         PF.rows.push({p:{text:x.text, work: w?w.id:null, ...(kid?{kpi:kid}:{}), ...(x.duty?{duty:x.duty}:{}), ...(x.task?{task:x.task}:{})}, e:{}}); });
       toast(add.length ? `Added ${add.length} duties and tasks` : "Nothing more due today"); redraw();
     }catch(err){ toast(err.message); e.target.disabled = false; } };
-  q(".pf-addk").onchange = e=>{ const k = pfKpi(e.target.value); if(!k) return; const w = pfWorkByCode(k.id); addRow({text:k.kpi||k.id, work: w?w.id:null, kpi:k.id}, true); };
+  q(".pf-addk").onchange = async e=>{ const k = pfKpi(e.target.value); e.target.value = ""; if(!k) return; const w = pfWorkByCode(k.id);
+    // add the person's own duties under this KPI (so EOD ticks reach the duty list and KPI %); fall back to the KPI itself
+    let items = [];
+    try{ const r = await pfCall("wr_my_duties",{p_day:day, p_user:uid}); items = ((r && r.items) || []).filter(x=>x.duty && ((PF.dmap||{})[x.duty]||{}).kpi_id===k.id); }catch(err){}
+    Object.values(PF.dmap||{}).filter(d=>d.kpi_id===k.id && d.freq==="As needed" && d.active!==false && (d.staff_id==null || +d.staff_id===+session.id) && !items.some(x=>x.duty===d.id)).forEach(d=>items.push({duty:d.id, text:d.title}));
+    pfSyncRows(card);
+    const have = new Set(PF.rows.map(x=>x.p.duty?"d"+x.p.duty:"").filter(Boolean)), add = items.filter(x=>!have.has("d"+x.duty));
+    if(add.length){ add.forEach(x=>PF.rows.push({p:{text:x.text, work: w?w.id:null, kpi:k.id, duty:x.duty}, e:{}})); toast(`Added ${add.length} dut${add.length>1?"ies":"y"} for KPI ${k.id}`); redraw(); }
+    else if(items.length) toast(`KPI ${k.id} duties are already in your plan`);
+    else addRow({text:k.kpi||k.id, work: w?w.id:null, kpi:k.id}, true); };
   btn("other").onclick = ()=>addRow({text:""}, true);
   btn("addx").onclick = ()=>{ const i = document.createElement("input"); i.type = "text"; i.className = "pf-x"; q(".pf-extra").appendChild(i); i.focus(); };
   const collect = ()=>{
@@ -2123,6 +2146,7 @@ function pfDrawDay(el){
     if(action==="eod"){ const un = data.eod.filter(x=>!x.status).length; if(un && !confirm(`${un} planned work(s) have no EOD status. Submit EOD anyway?`)) return; }
     b.disabled = true;
     try{
+      await pfTickKpiRows(data, day, uid);
       await pfCall("wr_save_daily",{p_day:day, p_user:uid, p_data:data, p_action:action});
       toast(action==="pfd"?"PFD submitted":action==="eod"?"EOD submitted — duties and KPIs updated":"Saved");
       PF.rows = null;
@@ -4463,7 +4487,7 @@ if("serviceWorker" in navigator && location.protocol==="https:") navigator.servi
 </script>
 <script>
 (function(){
-  var APP_VERSION = "2026.12.23-9", BASE = "", KEY = "mwcUpdLater";
+  var APP_VERSION = "2026.12.23-10", BASE = "", KEY = "mwcUpdLater";
   function show(info){
     if(document.getElementById("updPop")) return;
     var notes = (info.notes||[]).slice(0,5).map(function(x){ return "<li>"+String(x).replace(/[<>&]/g,"")+"</li>"; }).join("");
