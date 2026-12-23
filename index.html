@@ -4465,7 +4465,7 @@ function remCompute(){
       if(miss.length) add({k:"t-pfd-"+miss.join(), kind:"team", lvl:"od", t:`PFD not submitted: ${miss.length} staff`, s:miss.join(", ")});
       if(emiss.length) add({k:"t-eod-"+emiss.join(), kind:"team", lvl:"od", t:`EOD not submitted: ${emiss.length} staff`, s:emiss.join(", ")});
     }
-    ds.filter(x=>x.staff_id!==me && remKind(x)!=="work").forEach(x=>{ const d = dueOf(x); if(!d || d.lvl==="next") return;
+    ds.filter(x=>x.staff_id!==me && remKind(x)!=="work").forEach(x=>{ const d = dueOf(x); if(!d || (d.lvl==="next" && remKind(x)!=="pay")) return;
       add({k:"t"+x.id+"-"+x.period+"-"+d.lvl, kind:remKind(x), lvl:d.lvl, t:`${x.staff}: ${x.title}`, s:d.label+(x.ref?" · Ref "+x.ref:"")}); });
     const late = ds.filter(x=>x.staff_id!==me && remKind(x)==="work" && (dueOf(x)||{}).lvl==="od");
     if(late.length) add({k:"t-late-"+late.length, kind:"team", lvl:"od", t:`${late.length} team duties are overdue`, s:[...new Set(late.map(x=>x.staff))].join(", ")+". See Team today."});
@@ -4934,7 +4934,7 @@ if("serviceWorker" in navigator && window.isSecureContext && location.protocol!=
 </script>
 <script>
 (function(){
-  var APP_VERSION = "2026.12.23-13", BASE = "", KEY = "mwcUpdLater";
+  var APP_VERSION = "2026.12.23-14", BASE = "", KEY = "mwcUpdLater";
   function show(info){
     if(document.getElementById("updPop")) return;
     var notes = (info.notes||[]).slice(0,5).map(function(x){ return "<li>"+String(x).replace(/[<>&]/g,"")+"</li>"; }).join("");

@@ -1,7 +1,8 @@
 {
- "v": "2026.12.23-13",
+ "v": "2026.12.23-14",
  "date": "23 Dec 2026",
  "notes": [
+  "Managers now get every team payment reminder (rent, electricity, water, credit card, GST/TDS/PF) 2 days before, the day before, on the day and when overdue, on the phone and in the Reminders popup.",
   "Phone notifications: turn on 🔔 phone reminders to get alerts 2 days, 1 day and on the day of every due date, plus PFD and EOD reminders.",
   "Each reminder has Snooze 1 hr and Tomorrow buttons; tapping it opens the right screen.",
   "The Reminders list now has Do it now, Snooze 1 hr and Tomorrow on every item."
