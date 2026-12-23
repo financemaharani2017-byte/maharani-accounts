@@ -513,6 +513,101 @@ body[data-theme=midnight] .vb{box-shadow:0 14px 34px -14px rgba(0,0,0,.8),inset 
 .dz-tile.dz-click::after{content:"Details ›";position:absolute;right:10px;bottom:6px;font-size:10.5px;color:var(--muted);opacity:.0;transition:opacity .15s}.dz-tile.dz-click:hover::after{opacity:1}
 .dzd-card{max-width:1100px}.dzd-f{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
 .dzd-card .rem-b{max-height:70vh}.dzd-t{width:100%;font-size:13px}.dzd-t td{vertical-align:top}
+/* ==== UX: loaders, animations, coach, help, tour ==== */
+#lkBar{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;pointer-events:none;opacity:0;transition:opacity .25s}
+#lkBar::before{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,var(--gold,#e0b44c),#fff3c4,var(--gold,#e0b44c),transparent);animation:lkBar 1.1s ease-in-out infinite}
+#lkBar.on{opacity:1}#lkBar.done{opacity:0}
+@keyframes lkBar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+
+/* splash */
+.lk-splash{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;animation:lkFade .4s ease both}
+.lk-sw{font-family:Cinzel,serif;font-weight:700;font-size:34px;letter-spacing:.3em;padding-left:.3em;background:linear-gradient(90deg,#b8862f,#f5dc8c,#b8862f);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lkShine 1.6s linear infinite}
+.lk-st{color:var(--muted);font-size:14px}
+.lk-book{position:relative;width:64px;height:46px;perspective:200px}
+.lk-book span{position:absolute;top:0;right:50%;width:32px;height:46px;border-radius:4px 0 0 4px;background:linear-gradient(135deg,var(--maroon,#7a1f2b),var(--maroon-d,#4a111a));transform-origin:right center;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.lk-book span:nth-child(1){animation:lkPage 1.4s ease-in-out infinite}
+.lk-book span:nth-child(2){animation:lkPage 1.4s ease-in-out .18s infinite;background:linear-gradient(135deg,#f5dc8c,#e0b44c)}
+.lk-book span:nth-child(3){transform:rotateY(180deg)}
+@keyframes lkPage{0%,15%{transform:rotateY(0)}55%,100%{transform:rotateY(180deg)}}
+@keyframes lkShine{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* inline loaders ("Loading…") become a shimmer skeleton with a small animated book */
+.lk-ld{position:relative;padding:14px 14px 14px 46px!important;min-height:86px;color:var(--muted)!important;overflow:hidden}
+.lk-ld::before{content:"";position:absolute;left:12px;top:14px;width:22px;height:16px;border-radius:3px;background:linear-gradient(135deg,var(--maroon,#7a1f2b),var(--gold,#e0b44c));animation:lkFlip 1.1s ease-in-out infinite}
+.lk-ld::after{content:"";position:absolute;left:14px;right:14px;top:44px;height:34px;border-radius:8px;background:linear-gradient(90deg,var(--soft,#f3f1ee) 0%,var(--card,#fff) 50%,var(--soft,#f3f1ee) 100%);background-size:200% 100%;animation:lkShine 1.2s linear infinite;
+  -webkit-mask:linear-gradient(#000 0 0) top/100% 10px no-repeat,linear-gradient(#000 0 0) 0 14px/80% 10px no-repeat,linear-gradient(#000 0 0) 0 28px/55% 6px no-repeat;mask:linear-gradient(#000 0 0) top/100% 10px no-repeat,linear-gradient(#000 0 0) 0 14px/80% 10px no-repeat,linear-gradient(#000 0 0) 0 28px/55% 6px no-repeat}
+@keyframes lkFlip{0%,100%{transform:perspective(60px) rotateY(0)}50%{transform:perspective(60px) rotateY(180deg)}}
+
+/* entrance animations after a user action only */
+@keyframes lkFade{from{opacity:0}to{opacity:1}}
+@keyframes lkUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes lkPop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes lkRing{from{stroke-dashoffset:var(--c)}}
+@keyframes lkW{from{width:0}}
+body.lk-anim #tab>*,body.lk-anim #front>*,body.lk-anim .front-sec>*{animation:lkUp .45s cubic-bezier(.2,.7,.2,1) both}
+body.lk-anim #tab>*:nth-child(2),body.lk-anim #front>*:nth-child(2){animation-delay:.06s}
+body.lk-anim #tab>*:nth-child(3),body.lk-anim #front>*:nth-child(3){animation-delay:.12s}
+body.lk-anim #tab>*:nth-child(n+4),body.lk-anim #front>*:nth-child(n+4){animation-delay:.18s}
+body.lk-anim .dz-tile,body.lk-anim .dz-kra,body.lk-anim .kpi,body.lk-anim .sk-k{animation:lkUp .5s cubic-bezier(.2,.7,.2,1) both}
+body.lk-anim .dz-tile:nth-child(2),body.lk-anim .dz-kra:nth-child(2){animation-delay:.04s}
+body.lk-anim .dz-tile:nth-child(3),body.lk-anim .dz-kra:nth-child(3){animation-delay:.08s}
+body.lk-anim .dz-tile:nth-child(4),body.lk-anim .dz-kra:nth-child(4){animation-delay:.12s}
+body.lk-anim .dz-tile:nth-child(5),body.lk-anim .dz-kra:nth-child(5){animation-delay:.16s}
+body.lk-anim .dz-tile:nth-child(n+6),body.lk-anim .dz-kra:nth-child(n+6){animation-delay:.2s}
+body.lk-anim .dz-arc{animation:lkRing 1.1s cubic-bezier(.2,.7,.2,1) both}
+body.lk-anim .dz-bar i{animation:lkW 1s cubic-bezier(.2,.7,.2,1) both}
+.dz-tile,.dz-kra,.kpi,.card{transition:transform .18s ease,box-shadow .18s ease}
+.dz-click:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
+.btn{transition:transform .12s ease,filter .15s ease,background-color .15s ease}
+.btn:active,.lk-press{transform:scale(.96)}
+.lk-press{animation:lkPress .25s ease}
+@keyframes lkPress{0%{transform:scale(1)}40%{transform:scale(.95)}100%{transform:scale(1)}}
+.tabs button{transition:background-color .2s ease,color .2s ease,transform .15s ease}
+.toast{animation:lkToast .32s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 12px 30px rgba(0,0,0,.18);border-radius:12px!important;font-weight:600}
+@keyframes lkToast{from{opacity:0;transform:translate(-50%,16px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+.lk-pulse{animation:lkPulse 1s ease 3!important;position:relative;z-index:2}
+@keyframes lkPulse{0%{box-shadow:0 0 0 0 rgba(224,180,76,.85)}70%{box-shadow:0 0 0 14px rgba(224,180,76,0)}100%{box-shadow:0 0 0 0 rgba(224,180,76,0)}}
+
+/* tick burst + confetti */
+.lk-burst{position:fixed;z-index:9998;pointer-events:none;width:0;height:0}
+.lk-burst i{position:absolute;width:7px;height:7px;border-radius:2px;left:-3px;top:-3px;animation:lkB .7s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes lkB{to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
+.lk-confetti{position:fixed;inset:0;pointer-events:none;z-index:9998;overflow:hidden}
+.lk-confetti i{position:absolute;top:-12px;width:8px;height:13px;border-radius:2px;animation:lkC 2.2s cubic-bezier(.3,.6,.4,1) forwards}
+@keyframes lkC{to{transform:translateY(105vh) rotate(var(--r));opacity:.9}}
+
+/* coach */
+.lk-coachbox:empty{display:none}
+.lk-coach{display:flex;align-items:center;gap:14px;padding:12px 16px;margin:0 0 14px;border-radius:16px;background:linear-gradient(120deg,var(--card,#fff),var(--soft,#faf6ef));border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.05);position:relative;overflow:hidden;animation:lkUp .45s ease both}
+.lk-coach::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(var(--maroon,#7a1f2b),var(--gold,#e0b44c))}
+.lk-ci{font-size:26px;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--soft,#f6efe3);flex:none;animation:lkFloat 3s ease-in-out infinite}
+@keyframes lkFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.lk-cm{flex:1;min-width:0}.lk-ct{font-weight:800;font-size:15px}.lk-cs{color:var(--muted);font-size:13.5px;margin-top:2px}
+.lk-cb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:640px){.lk-coach{flex-wrap:wrap;padding:12px}.lk-cb{width:100%;justify-content:flex-start}.lk-ci{width:40px;height:40px;font-size:22px}}
+
+/* help drawer */
+.lk-help{position:fixed;inset:0;z-index:9990}
+.lk-hbg{position:absolute;inset:0;background:rgba(10,10,20,.35);opacity:0;transition:opacity .25s}
+.lk-hp{position:absolute;top:0;right:0;bottom:0;width:min(420px,92vw);background:var(--card,#fff);color:var(--ink);box-shadow:-20px 0 40px rgba(0,0,0,.2);transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.lk-help.on .lk-hbg{opacity:1}.lk-help.on .lk-hp{transform:none}
+.lk-hh{display:flex;align-items:center;gap:8px;padding:16px;border-bottom:1px solid var(--line);font-size:16px}
+.lk-hb{padding:8px 16px;overflow:auto;flex:1}
+.lk-hb details{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--soft,#faf6ef)}
+.lk-hb summary{font-weight:700;cursor:pointer}.lk-hb p{margin:8px 0 2px;line-height:1.55;font-size:14px}
+.lk-hf{padding:12px 16px;border-top:1px solid var(--line)}
+
+/* tour */
+.lk-tour{position:fixed;inset:0;z-index:9995}
+.lk-spot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(10,10,25,.62);transition:all .3s cubic-bezier(.2,.8,.2,1);pointer-events:none;outline:2px solid var(--gold,#e0b44c)}
+.lk-tip{position:fixed;width:min(320px,calc(100vw - 20px));background:var(--card,#fff);color:var(--ink);border-radius:14px;padding:14px;box-shadow:0 18px 40px rgba(0,0,0,.3);animation:lkUp .3s ease both}
+.lk-tip p{margin:6px 0 10px;color:var(--muted);font-size:14px;line-height:1.5}.lk-tn{font-size:11px;letter-spacing:.12em;color:var(--gold,#b8862f);font-weight:800}
+.lk-tb{display:flex;gap:6px;align-items:center}
+#helpBtn b{font-weight:800}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
 </style>
 <link rel="stylesheet" id="visfonts" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,600;1,700&family=Cinzel:wght@600;700&display=swap">
 </head>
@@ -522,6 +617,7 @@ body[data-theme=midnight] .vb{box-shadow:0 14px 34px -14px rgba(0,0,0,.8),inset 
   <div class="sp"></div>
   <div class="who" id="who"></div>
   <div class="hbtns">
+  <button class="btn ghost sm hidden" id="helpBtn" title="Help for this screen" aria-label="Help">❔<span class="bl"> Help</span></button>
   <button class="btn ghost sm hidden rem-btn" id="remBtn" title="Reminders" aria-label="Reminders">🔔<b></b></button>
   <button class="btn ghost sm hidden" id="themeBtn" title="Change colours" aria-label="Theme">🎨<span class="bl"> Theme</span></button>
   <button class="btn ghost sm hidden" id="installBtn" title="Install app" aria-label="Install app">⬇<span class="bl"> Install app</span></button>
@@ -529,6 +625,7 @@ body[data-theme=midnight] .vb{box-shadow:0 14px 34px -14px rgba(0,0,0,.8),inset 
   <button class="btn ghost sm hidden" id="logoutBtn" title="Log out" aria-label="Log out"><span class="bi">⏻</span><span class="bl">Log out</span></button>
   </div>
 </header>
+<div id="lkBar" aria-hidden="true"></div>
 <main id="app"></main>
 
 <script>
@@ -555,7 +652,7 @@ const app = document.getElementById("app");
 let session = null, board = null, hodTab = (()=>{ try{ return localStorage.getItem("acc_hodTab") || "dash"; }catch(e){ return "dash"; } })();
 
 /* ---------- helpers ---------- */
-async function rpc(fn, args = {}) {
+async function rpcNet(fn, args = {}) {
   const ctl = new AbortController(); const tm = setTimeout(()=>ctl.abort(), 20000);
   let r;
   try{
@@ -720,7 +817,7 @@ function valSum(F, v){ if(!F || !v) return ""; const g = k => v[k]!==undefined &
 async function dutLoad(){ const [a, t] = await Promise.all([A("duties_get",{p_date: DUT_DATE}), A("tasks_get",{}).catch(()=>({tasks:[]}))]); DUT = a; DUT.tasks = (t && t.tasks) || []; DUT_DATE = DUT.date; }
 async function dutiesView(box, hod){
   if(!DUT_DATE) DUT_DATE = board.date;
-  box.innerHTML = '<div class="muted">Loading duties…</div>';
+  box.innerHTML = '<div class="muted lk-ld">Loading duties…</div>';
   try{ await dutLoad(); }catch(e){ box.innerHTML = `<div class="muted">${esc(e.message)}</div>`; return; }
   dutDraw(box, hod);
 }
@@ -903,7 +1000,7 @@ function dcRows(L){ return L.map(x=>({...x, dp: dcPct(x.daily_done, x.daily_due)
 async function dcView(box){
   DC_MONTH = DC_MONTH || (board.date||"").slice(0,7);
   const from = DC_MONTH+"-01", end = monthEnd(from), to = end > board.date ? board.date : end;
-  box.innerHTML = '<div class="muted">Loading…</div>';
+  box.innerHTML = '<div class="muted lk-ld">Loading…</div>';
   let R; try{ R = await A("duty_staff_stats",{p_from:trk(from), p_to:to}); if(R.error) throw new Error(R.error); }catch(e){ box.innerHTML = `<div class="muted">${esc(e.message)}</div>`; return; }
   const c = v => v==null ? "#6b7280" : v>=90 ? "var(--s-done)" : v>=70 ? "var(--s-hold)" : "var(--s-delay)";
   box.innerHTML = `<div class="row" style="align-items:flex-end"><div><label class="f">Month</label><input type="month" id="dcM" value="${DC_MONTH}" max="${board.date.slice(0,7)}" style="width:auto"></div><span class="small muted">${fmtD(from)} to ${fmtD(to)} · Sundays excluded</span></div>
@@ -917,7 +1014,7 @@ let TR_MONTH = null;
 async function trackView(box){
   TR_MONTH = TR_MONTH || (board.date||"").slice(0,7);
   const from = TR_MONTH+"-01", end = monthEnd(from), to = end > board.date ? board.date : end;
-  box.innerHTML = '<div class="muted">Loading…</div>';
+  box.innerHTML = '<div class="muted lk-ld">Loading…</div>';
   let R; try{ R = await A("duty_tracker_report",{p_from:trk(from), p_to:to}); if(R.error) throw new Error(R.error); }catch(e){ box.innerHTML = `<div class="muted">${esc(e.message)}</div>`; return; }
   const sums = x => x.fields.filter(f=>f.t==="num" && !f.keep).map(f=>{ const t = x.logs.reduce((a,l)=>a+(+((l.vals||{})[f.k])||0),0); return `${esc(f.l.replace(/ today$/,""))}: <b>${t}</b>`; }).join(" · ");
   box.innerHTML = `<div class="row" style="align-items:flex-end"><div><label class="f">Month</label><input type="month" id="trM" value="${TR_MONTH}" max="${board.date.slice(0,7)}" style="width:auto"></div><span class="small muted">${fmtD(from)} to ${fmtD(to)}</span></div>
@@ -932,7 +1029,7 @@ function payPct(o){ return o.total ? Math.round(o.ontime*100/o.total) : null; }
 async function payAccView(box){
   PA_MONTH = PA_MONTH || (board.date||"").slice(0,7);
   const from = PA_MONTH+"-01", end = monthEnd(from), to = end > board.date ? board.date : end;
-  box.innerHTML = '<div class="muted">Loading…</div>';
+  box.innerHTML = '<div class="muted lk-ld">Loading…</div>';
   let P; try{ P = await A("duty_pay_stats",{p_from:trk(from), p_to:to}); if(P.error) throw new Error(P.error); }catch(e){ box.innerHTML = `<div class="muted">${esc(e.message)}</div>`; return; }
   const pct = payPct(P), col = pct==null?"#6b7280":pct>=95?"var(--s-done)":pct>=80?"var(--s-hold)":"var(--s-delay)";
   const bar = o => o.total ? `<div class="bar"><i style="width:${o.ontime*100/o.total}%;background:#15803d"></i><i style="width:${o.late*100/o.total}%;background:#d97706"></i><i style="width:${o.overdue*100/o.total}%;background:#b91c1c"></i></div>` : "";
@@ -1111,7 +1208,7 @@ function tbDefaultPair(list, asOf){
   return a ? [a.id, b.id] : [b.id];
 }
 async function hodTb(t){
-  t.innerHTML = `<div class="muted">Loading…</div>`;
+  t.innerHTML = `<div class="muted lk-ld">Loading…</div>`;
   let R; try{ R = await A("fin_get_tb",{}); if(R.error) throw new Error(R.error); }catch(e){ t.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
   const list = R.list;
   const opt = (sel) => list.map(x=>`<option value="${x.id}" ${x.id===sel?"selected":""}>${fmtD(x.as_on)} · ${TB_KIND[x.kind]}</option>`).join("");
@@ -1130,7 +1227,7 @@ async function hodTb(t){
     ${list.length<1?`<div class="muted">No trial balance imported yet.</div>`:`<div class="row" style="align-items:flex-end;gap:10px;flex-wrap:wrap">
       <div><label class="f">Compare from</label><select id="tbA" style="width:auto"><option value="">–</option>${opt(TB_SEL&&TB_SEL.length>1?TB_SEL[0]:null)}</select></div>
       <div><label class="f">To</label><select id="tbB" style="width:auto">${opt(TB_SEL?TB_SEL[TB_SEL.length-1]:null)}</select></div>
-      <span class="small muted">The HOD meeting report uses only imports ticked “In HOD report”: the latest ticked one, compared with the import before it.</span></div><div id="tbBox" style="margin-top:10px"><div class="muted">Loading…</div></div>`}
+      <span class="small muted">The HOD meeting report uses only imports ticked “In HOD report”: the latest ticked one, compared with the import before it.</span></div><div id="tbBox" style="margin-top:10px"><div class="muted lk-ld">Loading…</div></div>`}
   </div>`;
   const msg = t.querySelector("#tbMsg"), kindSel = t.querySelector("#tbKind"), dateIn = t.querySelector("#tbDate");
   kindSel.onchange = ()=>{ if(kindSel.value==="month_start") dateIn.value = monthStart(board.date); else dateIn.value = board.date; };
@@ -1166,7 +1263,7 @@ async function hodTb(t){
   sa.onchange = go; sb.onchange = go; go();
 }
 async function tbView(box, aId, bId){
-  box.innerHTML = '<div class="muted">Loading…</div>';
+  box.innerHTML = '<div class="muted lk-ld">Loading…</div>';
   let T; try{ T = await tbLoad([aId, bId].filter(Boolean)); }catch(e){ box.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
   const B = tbSummary(T[T.length-1]), A0 = aId ? tbSummary(T[0]) : null;
   if(A0 && A0.as_on > B.as_on){ box.innerHTML = `<div class="muted">Pick an earlier date in “Compare from”.</div>`; return; }
@@ -1209,7 +1306,7 @@ async function tbReport(asOf){
 /* ---------- login ---------- */
 async function showLogin(msg=""){
   document.getElementById("who").innerHTML="";
-  ["pinBtn","logoutBtn","themeBtn"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+  ["pinBtn","logoutBtn","themeBtn","helpBtn"].forEach(id=>document.getElementById(id).classList.add("hidden"));
   PROFILE = null; PHOTOS = null; document.body.classList.add("is-login");
   if(typeof remStop==="function") remStop();
   try{ applyTheme(localStorage.getItem(themeKey())||"maroon"); }catch(e){}
@@ -1242,12 +1339,17 @@ async function showLogin(msg=""){
 }
 
 async function loadBoard(){
-  try{ board = await rpc("get_board",{p_staff_id:session.id,p_pin:session.pin}); }
+  const first = !board || board._sid !== session.id;
+  if(document.body.classList.contains("is-login")){ app.innerHTML = ""; uxSplash(); }
+  // get_board, profile/photos and the PFD sign-in run at the same time (was one after another)
+  const pfWarm = (typeof pfCall==="function") ? pfCall("wr_load",{p_from:pfAdd(pfToday(),-21), p_to:pfToday()}).catch(()=>{}) : null;
+  try{ [board] = await Promise.all([rpc("get_board",{p_staff_id:session.id,p_pin:session.pin}), loadProfile()]); board._sid = session.id; }
   catch(e){ clearSession(); session=null; return showLogin(e.message); }
-  await loadProfile();
   renderWho();
-  ["pinBtn","logoutBtn","themeBtn"].forEach(id=>document.getElementById(id).classList.remove("hidden")); document.body.classList.remove("is-login");
+  ["pinBtn","logoutBtn","themeBtn","helpBtn"].forEach(id=>document.getElementById(id).classList.remove("hidden")); document.body.classList.remove("is-login");
+  if(first) uxAnim();
   session.is_hod ? renderHod() : renderStaff();
+  if(first) uxTourSoon();
   if(typeof remStart==="function" && (!REM.timer || REM.sid!==session.id)) remStart(); else if(typeof remRefresh==="function") remRefresh(true);
 }
 
@@ -1376,13 +1478,14 @@ function frontFallbackKpi(el){
 }
 function frontFallbackLog(el){ el.innerHTML = workLogCard(); wireWorkLog(); }
 async function frontLayout(root){
-  root.innerHTML = `${profileCard()}<div id="frKpi" class="front-sec"></div><div id="frPfd" class="front-sec"></div>`;
+  root.innerHTML = `${profileCard()}<div class="lk-coachbox"></div><div id="frKpi" class="front-sec"></div><div id="frPfd" class="front-sec"></div>`;
   wireProfile(root);
   const k = root.querySelector("#frKpi"), p = root.querySelector("#frPfd");
   const hasK = typeof staffKpiBlock === "function", hasP = typeof pfdBlock === "function";
   if(!hasK) frontFallbackKpi(k);
   if(!hasP) frontFallbackLog(p);
   await Promise.all([hasK ? safeBlock(staffKpiBlock, k) : null, hasP ? safeBlock(pfdBlock, p) : null]);
+  uxCoach();
 }
 
 /* ---------- KPI update card (shared) ---------- */
@@ -1458,10 +1561,11 @@ function renderHod(){
   const hello = hodTab==="mine" ? "" : `<div class="hello">${avatar(session.id, session.name, 46)}<div><div class="hn">${esc(session.name)}</div><div class="hd">${esc(myDesig())} · ${esc(fmtD(board.date))}</div></div></div>`;
   app.innerHTML = `${hello}<div class="tabs ntabs" role="tablist">${HOD_TABS.map(([k,l,i])=>`<button data-t="${k}" role="tab" class="${hodTab===k?"on":""}" title="${esc(l)}">${ico(i)}<span class="tl">${esc(l)}</span></button>`).join("")}
     <span class="tmeta"><span class="sub">Updated ${new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</span><button id="refBtn" class="btn sm" title="Refresh">↻</button></span></div><div id="tab"></div>`;
-  app.querySelector("#refBtn").onclick = ()=>loadBoard();
-  app.querySelectorAll(".tabs button[data-t]").forEach(b=>b.onclick=()=>{ hodTab = b.dataset.t; renderHod(); });
+  app.querySelector("#refBtn").onclick = ()=>{ uxClear(); uxAnim(); loadBoard(); };
+  app.querySelectorAll(".tabs button[data-t]").forEach(b=>b.onclick=()=>{ if(hodTab!==b.dataset.t) uxAnim(); hodTab = b.dataset.t; renderHod(); window.scrollTo({top:0,behavior:"smooth"}); });
   const t = document.getElementById("tab");
   ({dash:hodDash, kpis:hodKpis, team:hodTeam, mine:hodMine, fin:hodFin, ppt:hodPpt, admin:hodAdmin})[hodTab](t);
+  if(hodTab==="dash"){ const cb = document.createElement("div"); cb.className = "lk-coachbox"; t.prepend(cb); uxCoach(); }
 }
 function teamToday(){
   return board.staff.map(s=>{
@@ -1769,7 +1873,7 @@ function skMine(){ const me = session.name, myDu = (SK && SK.duties || []).filte
 async function staffKpiBlock(el){
   el.innerHTML = `<div class="card sk">${visionBanner(true)}<div class="sk-top"><h2 style="margin:0">My KPIs &amp; duties</h2>
       <div class="sk-seg">${[["kpis","My KPIs & duties"],["sheet","My KRA & KPI sheet"],["duties","Duty list"]].map(([k,l])=>`<button data-v="${k}" class="${SKV===k?"on":""}">${l}</button>`).join("")}</div></div>
-    <div id="skBody"><div class="muted">Loading…</div></div></div>`;
+    <div id="skBody"><div class="muted lk-ld">Loading…</div></div></div>`;
   el.querySelectorAll(".sk-seg button").forEach(b=>b.onclick=()=>{ SKV = b.dataset.v; staffKpiBlock(el); });
   const body = el.querySelector("#skBody");
   if(SKV==="duties"){ if(session.is_hod){ dutWho = String(session.id); return dutiesView(body, true); } return dutiesView(body, false); }
@@ -1904,7 +2008,9 @@ const pfFriWeek = () => { const t = pfToday(); return [6,0,1].includes(pfDow(t))
 const pfWkLbl = w => `${pfD(w)} – ${pfD(pfAdd(w,6))} ${pfAdd(w,6).slice(0,4)}`;
 
 /* ---- server: silent token from the PIN login, cached for this session ---- */
-async function pfLogin(){
+let pfLoginP = null;
+function pfLogin(){ if(!pfLoginP) pfLoginP = pfLogin1().finally(()=>{ pfLoginP = null; }); return pfLoginP; }
+async function pfLogin1(){
   const r = await rpc("wr_login_pin",{p_staff_id:session.id, p_pin:session.pin});
   if(!r || !r.token) throw new Error((r && r.error) || "Could not open PFD / EOD");
   PF.tok = r.token; PF.me = r; PF.sid = session.id;
@@ -2034,7 +2140,7 @@ async function pfTickKpiRows(data, day, uid){
 }
 async function pfdBlock(el){
   if(!el || !session) return;
-  if(!el.querySelector(".pf-card")) el.innerHTML = `<div class="card pf-card"><div class="muted">Loading your PFD / EOD…</div></div>`;
+  if(!el.querySelector(".pf-card")) el.innerHTML = `<div class="card pf-card"><div class="muted lk-ld">Loading your PFD / EOD…</div></div>`;
   PF.day = PF.day || pfToday();
   if(PF.showFri === null) PF.showFri = [4,5,6].includes(pfDow(pfToday()));
   PF.week = PF.week || pfFriWeek();
@@ -2148,7 +2254,8 @@ function pfDrawDay(el){
     try{
       await pfTickKpiRows(data, day, uid);
       await pfCall("wr_save_daily",{p_day:day, p_user:uid, p_data:data, p_action:action});
-      toast(action==="pfd"?"PFD submitted":action==="eod"?"EOD submitted — duties and KPIs updated":"Saved");
+      if(action==="eod" && data.eod.length && data.eod.every(x=>x.status==="Done")) uxCelebrate("All planned work done today. Well done! 🎉");
+      else toast(action==="pfd"?"PFD submitted":action==="eod"?"EOD submitted — duties and KPIs updated":"Saved");
       PF.rows = null;
       if((action==="eod" || data.eod.some(x=>x.status)) && typeof loadBoard==="function"){
         const y = window.scrollY; await loadBoard(); // dashboard, KPI progress and duty ticks refresh everywhere
@@ -2206,7 +2313,7 @@ function pfDrawFri(el){
 /* ---- HOD: team PFD / EOD for the chosen day, with review ---- */
 async function pfTeamBlock(box, day, noLoad){
   if(!box || !session) return;
-  if(!noLoad || !PF.D) box.innerHTML = `<div class="card pf-team"><div class="muted">Loading team PFD / EOD…</div></div>`;
+  if(!noLoad || !PF.D) box.innerHTML = `<div class="card pf-team"><div class="muted lk-ld">Loading team PFD / EOD…</div></div>`;
   try{ if(!noLoad || !PF.D) await pfEnsure(day, true); }
   catch(e){ box.innerHTML = `<div class="card pf-team"><h2>Team PFD / EOD</h2><div class="banner warn">${esc(e.message)}</div></div>`; return; }
   const us = ((PF.D && PF.D.users) || []).filter(u=>u.active && u.role==="staff");
@@ -2305,7 +2412,7 @@ const ADMIN_SECS = [
 ];
 async function hodAdmin(t){
   if(!ADMIN_SECS.some(x=>x[0]===adminSec)) adminSec = "staff";
-  t.innerHTML = `<div class="adm"><nav class="admnav">${ADMIN_SECS.map(([k,i,l,s])=>`<button data-a="${k}" class="${adminSec===k?"on":""}"><span class="ai">${i}</span><span>${esc(l)}<small>${esc(s)}</small></span></button>`).join("")}</nav><div id="admBody"><div class="muted">Loading…</div></div></div>`;
+  t.innerHTML = `<div class="adm"><nav class="admnav">${ADMIN_SECS.map(([k,i,l,s])=>`<button data-a="${k}" class="${adminSec===k?"on":""}"><span class="ai">${i}</span><span>${esc(l)}<small>${esc(s)}</small></span></button>`).join("")}</nav><div id="admBody"><div class="muted lk-ld">Loading…</div></div></div>`;
   t.querySelectorAll(".admnav button").forEach(b=>b.onclick=()=>{ adminSec = b.dataset.a; hodAdmin(t); });
   const box = t.querySelector("#admBody");
   try{
@@ -2319,7 +2426,7 @@ async function hodAdmin(t){
   }catch(e){ box.innerHTML = `<div class="card"><div class="err">${esc(e.message||e)}</div></div>`; }
 }
 async function adminStaff(t){
-  t.innerHTML = `<div class="muted">Loading…</div>`;
+  t.innerHTML = `<div class="muted lk-ld">Loading…</div>`;
   let all; try{ all = await A("hod_list_all_staff"); }catch(e){ t.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
   const again = ()=>adminStaff(t);
   t.innerHTML = `
@@ -2491,7 +2598,7 @@ async function hodFin(t){
   const today = board.date;
   finMonth ||= monthStart(today);
   finSalesFrom ||= monthStart(today); finSalesTo ||= today;
-  t.innerHTML = `<div class="muted">Loading finance…</div>`;
+  t.innerHTML = `<div class="muted lk-ld">Loading finance…</div>`;
   const from = addMonths(finMonth.slice(0,7), -5) < finSalesFrom ? addMonths(finMonth.slice(0,7), -5) : finSalesFrom;
   const to = monthEnd(finMonth) > finSalesTo ? monthEnd(finMonth) : finSalesTo;
   let fin, ld, tbl; try{ [fin, ld, tbl] = await Promise.all([A("fin_get",{p_from:from,p_to:to}), A("fin_loaded",{}).catch(e=>({error:e.message})), A("fin_get_tb",{}).catch(()=>null)]); }catch(e){ t.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
@@ -4364,8 +4471,9 @@ function remCompute(){
 async function remRefresh(force){
   if(!session) return;
   try{
-    if(force || !REM.duties || Date.now()-REM.at > 10*60e3){ const r = await rpc("duties_get",{p_staff_id:session.id,p_pin:session.pin}); REM.duties = (r && r.duties) || []; REM.at = Date.now(); }
-    if(typeof pfEnsure==="function"){ try{ await pfEnsure(); }catch(e){} }
+    await Promise.all([
+      (force || !REM.duties || Date.now()-REM.at > 10*60e3) ? rpc("duties_get",{p_staff_id:session.id,p_pin:session.pin}).then(r=>{ REM.duties = (r && r.duties) || []; REM.at = Date.now(); }) : null,
+      typeof pfEnsure==="function" ? pfEnsure().catch(()=>{}) : null ]);
   }catch(e){ return; }
   REM.items = remCompute(); remBadge();
   const snooze = +(localStorage.getItem("lekha_rem_snooze_"+session.id)||0);
@@ -4415,9 +4523,252 @@ function remStart(){
 function remStop(){ if(REM.timer) clearInterval(REM.timer); REM.timer = null; REM.items = []; const b = document.getElementById("remBtn"); if(b) b.classList.add("hidden"); }
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible" && session && REM.timer) remRefresh(false); });
 
+/* ==================== UX: speed, rate limiting, loaders, animations, context help ==================== */
+const UX = { cache:new Map(), inflight:new Map(), writes:[], recent:new Map(), busy:0, lang:(()=>{ try{ return localStorage.getItem("lekha_help_lang")||"en"; }catch(e){ return "en"; } })() };
+const UX_READS = new Set(["get_board","duties_get","fin_get_tb","wr_my_duties","fin_get","duty_staff_stats","duty_pay_stats","wr_load","tasks_get","staff_photos","staff_list","perf_period","my_profile","hod_list_all_staff","get_report","fin_loaded","duty_tracker_report","app_setting_get"]);
+const uxIsRead = fn => UX_READS.has(fn);
+function uxBar(d){
+  UX.busy = Math.max(0, UX.busy + d);
+  const b = document.getElementById("lkBar"); if(!b) return;
+  clearTimeout(UX.barT);
+  if(UX.busy > 0){ UX.barT = setTimeout(()=>b.classList.add("on"), 120); }
+  else { b.classList.remove("on"); b.classList.add("done"); setTimeout(()=>b.classList.remove("done"), 400); }
+}
+function uxClear(){ UX.cache.clear(); }
+/* every server call goes through here:
+   - identical reads share one request (no duplicates) and are reused for 20 s
+   - any save clears the read cache so the next screen is fresh
+   - a save repeated with the same data within 1.5 s (double tap) is sent only once
+   - at most 25 saves per 30 s and 6 log-ins per minute from one device (rate limit)
+   - reads retry once on a network or server hiccup */
+async function rpc(fn, args = {}){
+  const key = fn + "|" + JSON.stringify(args), now = Date.now(), read = uxIsRead(fn);
+  if(read){
+    const c = UX.cache.get(key); if(c && now - c.t < 20000) return c.v;
+    if(UX.inflight.has(key)) return UX.inflight.get(key);
+  }else{
+    const r = UX.recent.get(key); if(r && now - r.t < 1500) return r.p;
+    const lg = fn==="login" || fn==="wr_login_pin", arr = lg ? (UX.wl = (UX.wl||[]).filter(t=>now - t < 60000)) : (UX.writes = UX.writes.filter(t=>now - t < 30000));
+    if(arr.length >= (lg ? 8 : 25)) throw new Error(fn==="login" ? "Too many log-in attempts. Please wait a minute and try again." : "Too many saves in a short time. Please wait a few seconds and try again.");
+    arr.push(now);
+  }
+  uxBar(+1);
+  const run = (async ()=>{
+    try{
+      let v;
+      try{ v = await rpcNet(fn, args); }
+      catch(e){ if(!read || /PIN|locked|not allowed|only|Invalid|expired/i.test(e.message||"")) throw e; await new Promise(z=>setTimeout(z, 700)); v = await rpcNet(fn, args); }
+      if(read) UX.cache.set(key, {t:Date.now(), v}); else { uxClear(); window.dispatchEvent(new CustomEvent("lk:write", {detail:fn})); }
+      return v;
+    } finally { uxBar(-1); UX.inflight.delete(key); }
+  })();
+  if(read) UX.inflight.set(key, run); else UX.recent.set(key, {t:now, p:run});
+  return run;
+}
+/* double-tap guard: a second tap on the same button within 0.7 s is ignored */
+document.addEventListener("click", e=>{
+  const b = e.target.closest && e.target.closest("button, .btn"); if(!b) return;
+  const t = Date.now(); if(b._lkT && t - b._lkT < 700){ e.stopImmediatePropagation(); e.preventDefault(); return; } b._lkT = t;
+  b.classList.remove("lk-press"); void b.offsetWidth; b.classList.add("lk-press");
+}, true);
+
+/* animate only after a user action (log-in, tab change), not on the 60-second background refresh */
+function uxAnim(){ document.body.classList.add("lk-anim"); clearTimeout(UX.animT); UX.animT = setTimeout(()=>document.body.classList.remove("lk-anim"), 1400);
+  requestAnimationFrame(()=>requestAnimationFrame(uxCount)); }
+function uxCount(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll(".dz-tv").forEach(el=>{
+    if(el._lkDone) return; el._lkDone = 1;
+    const m = String(el.textContent).match(/^(\d+)(.*)$/); if(!m) return; const end = +m[1], tail = m[2]; if(end < 2) return;
+    const t0 = performance.now(), d = 700;
+    const step = t => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(end * e) + tail; if(k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+/* duty tick: pop + small burst; all of today's planned items done: celebration */
+document.addEventListener("click", e=>{
+  const tk = e.target.closest && e.target.closest(".skd-tk"); if(!tk) return; const row = tk.closest(".skd"); if(row && row.classList.contains("done")) return;
+  uxBurst(tk);
+});
+function uxBurst(el){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const r = el.getBoundingClientRect(), box = document.createElement("div"); box.className = "lk-burst"; box.style.left = (r.left + r.width/2) + "px"; box.style.top = (r.top + r.height/2) + "px";
+  const cols = ["#16a34a","#e0b44c","#7a1f2b","#2563eb","#f59e0b"];
+  for(let i=0;i<14;i++){ const s = document.createElement("i"), a = (i/14)*Math.PI*2, d = 26 + Math.random()*22;
+    s.style.setProperty("--x", Math.cos(a)*d + "px"); s.style.setProperty("--y", Math.sin(a)*d + "px"); s.style.background = cols[i % cols.length]; box.appendChild(s); }
+  document.body.appendChild(box); setTimeout(()=>box.remove(), 800);
+}
+function uxCelebrate(msg){
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+    const w = document.createElement("div"); w.className = "lk-confetti";
+    const cols = ["#e0b44c","#7a1f2b","#16a34a","#2563eb","#f59e0b","#db2777"];
+    for(let i=0;i<70;i++){ const s = document.createElement("i"); s.style.left = Math.random()*100 + "vw"; s.style.background = cols[i % cols.length];
+      s.style.animationDelay = (Math.random()*0.5) + "s"; s.style.setProperty("--r", (Math.random()*720 - 360) + "deg"); w.appendChild(s); }
+    document.body.appendChild(w); setTimeout(()=>w.remove(), 2600);
+  }
+  if(msg) toast(msg);
+}
+
+/* ---------- loaders ---------- */
+function uxSplash(){
+  const a = document.getElementById("app"); if(!a || a.children.length) return;
+  a.innerHTML = `<div class="lk-splash"><div class="lk-book"><span></span><span></span><span></span></div><div class="lk-sw">LEKHA</div><div class="lk-st">Opening your account book…</div></div>`;
+}
+
+/* ---------- context-aware coach: tells each person the next thing to do ---------- */
+const UXT = {
+  en:{ hi:["Good morning","Good afternoon","Good evening"], leave:"You are marked on leave today. Nothing is expected from you.",
+    pfd:"Step 1 of 3 · Plan your day", pfdS:(t)=>`Tap “Add my duties for today”, then Submit PFD. Due by ${t}.`, pfdLate:"Your plan for today is late", pfdLateS:"Submit it now so today counts.",
+    doing:"Step 2 of 3 · Tick duties as you finish them", doingS:(n)=> n ? `${n} item${n>1?"s":""} need${n>1?"":"s"} your attention now.` : "Nothing is overdue. Keep going!",
+    eod:"Step 3 of 3 · Close your day", eodS:(t)=>`Mark each planned item Done, Partly or Not done, then Submit EOD by ${t}.`,
+    done:"Day closed. Great work!", doneS:"Your plan, duties and EOD are all in. See you tomorrow.",
+    fri:"Friday · Weekly update", friS:"Submit your weekly update before 9:00 PM.",
+    planBtn:"Plan my day", dutBtn:"Show my duties", eodBtn:"Close my day", friBtn:"Weekly update", remBtn:"See what is due",
+    hod:"Today's focus", hodS:(a,b,c)=>[a?`${a} KPI${a>1?"s":""} delayed or on hold`:"", b?`${b} not started`:"", c?`${c} overdue item${c>1?"s":""} in reminders`:""].filter(Boolean).join(" · ") || "Everything is on track.",
+    hodBtn:"Review delayed", hodTeam:"Open Team today" },
+  ml:{ hi:["സുപ്രഭാതം","ശുഭ ഉച്ച","ശുഭ സായാഹ്നം"], leave:"ഇന്ന് നിങ്ങൾ ലീവിലാണ്. ഒന്നും ചെയ്യേണ്ടതില്ല.",
+    pfd:"ഘട്ടം 1 / 3 · ദിവസം പ്ലാൻ ചെയ്യുക", pfdS:(t)=>`“Add my duties for today” ടാപ്പ് ചെയ്ത് Submit PFD. ${t}-ന് മുമ്പ്.`, pfdLate:"ഇന്നത്തെ പ്ലാൻ വൈകി", pfdLateS:"ഇന്നത്തെ ദിവസം കണക്കാകാൻ ഇപ്പോൾ സബ്മിറ്റ് ചെയ്യുക.",
+    doing:"ഘട്ടം 2 / 3 · ജോലി തീരുമ്പോൾ ഡ്യൂട്ടി ടിക്ക് ചെയ്യുക", doingS:(n)=> n ? `${n} കാര്യം ഇപ്പോൾ ശ്രദ്ധിക്കണം.` : "ഒന്നും വൈകിയിട്ടില്ല. തുടരുക!",
+    eod:"ഘട്ടം 3 / 3 · ദിവസം ക്ലോസ് ചെയ്യുക", eodS:(t)=>`ഓരോ ജോലിയും Done, Partly, Not done ആക്കി ${t}-ന് മുമ്പ് Submit EOD.`,
+    done:"ദിവസം ക്ലോസ് ചെയ്തു. നന്നായി!", doneS:"പ്ലാനും ഡ്യൂട്ടികളും EOD-ഉം എല്ലാം കഴിഞ്ഞു. നാളെ കാണാം.",
+    fri:"വെള്ളിയാഴ്ച · വീക്ക്ലി അപ്ഡേറ്റ്", friS:"രാത്രി 9:00-ന് മുമ്പ് വീക്ക്ലി അപ്ഡേറ്റ് സബ്മിറ്റ് ചെയ്യുക.",
+    planBtn:"ദിവസം പ്ലാൻ ചെയ്യുക", dutBtn:"എന്റെ ഡ്യൂട്ടികൾ", eodBtn:"ദിവസം ക്ലോസ് ചെയ്യുക", friBtn:"വീക്ക്ലി അപ്ഡേറ്റ്", remBtn:"ഡ്യൂ ആയവ കാണുക",
+    hod:"ഇന്നത്തെ ശ്രദ്ധ", hodS:(a,b,c)=>[a?`${a} KPI Delayed / On hold`:"", b?`${b} Not started`:"", c?`റിമൈൻഡറിൽ ${c} Overdue`:""].filter(Boolean).join(" · ") || "എല്ലാം ശരിയായി പോകുന്നു.",
+    hodBtn:"Delayed നോക്കുക", hodTeam:"Team today തുറക്കുക" }
+};
+function uxL(){ return UXT[UX.lang] || UXT.en; }
+function uxGo(sel, pulse){ const el = document.querySelector(sel); if(!el) return; el.scrollIntoView({behavior:"smooth", block:"center"});
+  const p = pulse ? document.querySelector(pulse) : el; if(p){ p.classList.remove("lk-pulse"); void p.offsetWidth; p.classList.add("lk-pulse"); setTimeout(()=>p.classList.remove("lk-pulse"), 3200); } }
+function uxCoachHTML(){
+  if(!session) return "";
+  const L = uxL(), h = new Date().getHours(), hi = L.hi[h < 12 ? 0 : h < 17 ? 1 : 2], first = String(session.name||"").split(" ")[0];
+  const items = (typeof REM!=="undefined" && REM.items) || [], od = items.filter(x=>x.lvl==="od" || x.lvl==="soon").length;
+  let ic = "🧭", t = "", s = "", btns = [];
+  if(session.is_hod){
+    const K = (board && board.kpis) || [], dl = K.filter(k=>["Delayed","On hold"].includes(k.status)).length, ns = K.filter(k=>!k.status || k.status==="Not started").length;
+    ic = "🎯"; t = `${hi}, ${esc(first)} · ${L.hod}`; s = L.hodS(dl, ns, items.filter(x=>x.lvl==="od").length);
+    btns = (dl ? [[L.hodBtn, "hod-dl"]] : ns ? [[UX.lang==="ml" ? "Not started നോക്കുക" : "Review not started", "hod-ns"]] : []).concat([[L.hodTeam, "hod-team"]]);
+  }else{
+    let st = null; try{ if(PF.D && PF.me) st = pfStat(pfToday(), PF.me.id); }catch(e){}
+    const ex = (st && st.ex) || {}, dd = (st && st.dd) || {};
+    if(ex.off==="Leave"){ ic = "🌴"; t = `${hi}, ${esc(first)}`; s = L.leave; }
+    else if(!dd.pfd_at){ const late = ex.pfdDue && pfNow() > ex.pfdDue; ic = late ? "⏰" : "📝"; t = late ? L.pfdLate : L.pfd; s = late ? L.pfdLateS : L.pfdS((ex.pfdDue||"T10:00").slice(11)); btns = [[L.planBtn, "plan"]]; }
+    else if(dd.eod_at){ ic = "🏆"; t = L.done; s = L.doneS; if(pfDow(pfToday())===5) { t = L.fri; s = L.friS; ic = "📅"; btns = [[L.friBtn, "fri"]]; } }
+    else if(h >= 18){ ic = "🌙"; t = L.eod; s = L.eodS((ex.eodDue||"T19:30").slice(11)); btns = [[L.eodBtn, "eod"]]; }
+    else { ic = "✅"; t = L.doing; s = L.doingS(od); btns = [[L.dutBtn, "duties"]].concat(od ? [[L.remBtn, "rem"]] : []); }
+    if(!t.includes(first)) t = `${hi}, ${esc(first)} · ${t}`;
+  }
+  return `<div class="lk-coach" role="status"><div class="lk-ci">${ic}</div><div class="lk-cm"><div class="lk-ct">${t}</div><div class="lk-cs">${s}</div></div>
+    <div class="lk-cb">${btns.map(([l,a])=>`<button class="btn sm ${a==="plan"||a==="eod"||a==="hod-dl"||a==="hod-ns"?"primary":""}" data-cg="${a}">${l}</button>`).join("")}</div></div>`;
+}
+function uxCoach(){
+  document.querySelectorAll(".lk-coachbox").forEach(box=>{
+    box.innerHTML = uxCoachHTML();
+    box.querySelectorAll("[data-cg]").forEach(b=>b.onclick=()=>{
+      const a = b.dataset.cg;
+      if(a==="plan") uxGo("#pfdBlock", '[data-pf="duties"]');
+      else if(a==="eod") uxGo('[data-pf="sube"]');
+      else if(a==="fri") { const f = document.querySelector('[data-pf="fri"]'); if(f){ f.scrollIntoView({behavior:"smooth",block:"center"}); f.click(); } }
+      else if(a==="duties") uxGo("#frKpi");
+      else if(a==="rem") { const r = document.getElementById("remBtn"); if(r) r.click(); }
+      else if(a==="hod-dl" && typeof dzDetail==="function") dzDetail({f:"delayhold"});
+      else if(a==="hod-ns" && typeof dzDetail==="function") dzDetail({f:"Not started"});
+      else if(a==="hod-team"){ hodTab = "team"; renderHod(); uxAnim(); }
+    });
+  });
+}
+let uxCoachT = 0; const uxCoachSoon = ()=>{ clearTimeout(uxCoachT); uxCoachT = setTimeout(uxCoach, 600); };
+window.addEventListener("lk:write", uxCoachSoon);
+setInterval(()=>{ if(session && document.visibilityState==="visible") uxCoach(); }, 60000);
+
+/* ---------- help drawer (English / Malayalam) for the screen you are on ---------- */
+const UXH = {
+  en:{ title:"Help for this screen", tour:"Take the quick tour again", lang:"മലയാളം",
+    staff:[["Your day in 3 steps","1. Plan: tap “Add my duties for today”, then Submit PFD by 10:00 AM. 2. Do: tick each duty ☑ as you finish it (× not done, N/A not applicable). 3. Close: mark each item Done / Partly / Not done and Submit EOD by 7:30 PM."],
+      ["Numbers in duties","Some duties ask for numbers (bills pending, suppliers reconciled, cash difference). Totals are carried forward, so only change what moved."],
+      ["When something is stuck","Open “Update status / % / note” on the KPI, choose Delayed or On hold and write why. Your HOD sees it the same day."],
+      ["Where it shows","Your ticks fill the KPI %, the KRA marks on the dashboard, Team today and the HOD meeting report. Nothing has to be sent separately."],
+      ["Reminders","The 🔔 bell lists what is overdue, due today and coming up. Snooze only if you will do it within the hour."]],
+    dash:[["Dashboard","Click any number tile (Delayed, Not started…) or KRA card to see the KPIs behind it, with owner, %, duties and the latest note."],["Refresh","The dashboard refreshes itself every minute. ↻ refreshes now."]],
+    kpis:[["OKR · KRA · KPI","The full chain: 5 objectives → 7 KRAs (weights) → 44 KPIs. Each KPI shows owner, supervisor, target and how it is measured."]],
+    team:[["Team today","Who submitted PFD and EOD (on time, late, missing), what they planned and finished. Use Review to give a verdict and a note."]],
+    mine:[["My work","Your own KPIs and duties, and your plan for the day."]],
+    fin:[["Finance","Add or clear the month's P&L, indirect expenses, sales analysis and trial balance. Tick a TB import to show it in the HOD report."]],
+    ppt:[["HOD Meeting PPT","Prepare builds the slides from live data. Present to show full screen (arrow keys to move), or download PowerPoint / PDF."]],
+    admin:[["Admin","Staff, PINs, KPIs, duties, weights, slide templates and settings. Changes apply to everyone at once."]] },
+  ml:{ title:"ഈ സ്ക്രീനിനുള്ള സഹായം", tour:"ടൂർ വീണ്ടും കാണുക", lang:"English",
+    staff:[["3 ഘട്ടങ്ങളിൽ നിങ്ങളുടെ ദിവസം","1. പ്ലാൻ: “Add my duties for today” ടാപ്പ് ചെയ്ത് 10:00 AM-ന് മുമ്പ് Submit PFD. 2. ചെയ്യുക: ഓരോ ഡ്യൂട്ടിയും തീരുമ്പോൾ ☑ ടിക്ക് ചെയ്യുക (× ചെയ്തില്ല, N/A ബാധകമല്ല). 3. ക്ലോസ്: ഓരോന്നും Done / Partly / Not done ആക്കി 7:30 PM-ന് മുമ്പ് Submit EOD."],
+      ["ഡ്യൂട്ടിയിലെ നമ്പറുകൾ","ചില ഡ്യൂട്ടികൾ നമ്പർ ചോദിക്കും (പെൻഡിംഗ് ബില്ലുകൾ, റീകൺസൈൽ ചെയ്ത സപ്ലയർമാർ, ക്യാഷ് വ്യത്യാസം). ആകെ കണക്ക് നിലനിൽക്കും, മാറിയത് മാത്രം തിരുത്തുക."],
+      ["തടസ്സമുണ്ടെങ്കിൽ","KPI-യിലെ “Update status / % / note” തുറന്ന് Delayed / On hold ആക്കി കാരണം എഴുതുക. HOD അന്നുതന്നെ കാണും."],
+      ["എവിടെ കാണിക്കും","നിങ്ങളുടെ ടിക്കുകൾ KPI %, ഡാഷ്ബോർഡിലെ KRA മാർക്ക്, Team today, HOD റിപ്പോർട്ട് എന്നിവയിൽ വരും. വേറെ അയക്കേണ്ട."],
+      ["റിമൈൻഡറുകൾ","🔔 ബെല്ലിൽ Overdue, Due today, Coming up കാണാം. ഒരു മണിക്കൂറിനുള്ളിൽ ചെയ്യുമെങ്കിൽ മാത്രം Snooze."]],
+    dash:[["ഡാഷ്ബോർഡ്","ഏത് ടൈലിലും (Delayed, Not started…) KRA കാർഡിലും ക്ലിക്ക് ചെയ്താൽ അതിന്റെ KPI-കൾ ഉടമ, %, ഡ്യൂട്ടി, പുതിയ നോട്ട് സഹിതം കാണാം."],["റിഫ്രഷ്","ഓരോ മിനിറ്റിലും തനിയെ റിഫ്രഷ് ആകും. ↻ ഇപ്പോൾ റിഫ്രഷ് ചെയ്യും."]],
+    kpis:[["OKR · KRA · KPI","5 ലക്ഷ്യങ്ങൾ → 7 KRA (വെയ്റ്റ്) → 44 KPI. ഓരോ KPI-ക്കും ഉടമ, മേൽനോട്ടം, ടാർഗറ്റ്, അളക്കുന്ന രീതി."]],
+    team:[["Team today","ആരൊക്കെ PFD, EOD സബ്മിറ്റ് ചെയ്തു (സമയത്ത്, വൈകി, ഇല്ല), എന്ത് പ്ലാൻ ചെയ്തു, എന്ത് തീർത്തു. Review ഉപയോഗിച്ച് അഭിപ്രായം നൽകാം."]],
+    mine:[["My work","നിങ്ങളുടെ KPI-കളും ഡ്യൂട്ടികളും ഇന്നത്തെ പ്ലാനും."]],
+    fin:[["Finance","മാസത്തെ P&L, ഇൻഡയറക്ട് ചെലവുകൾ, സെയിൽസ് അനാലിസിസ്, ട്രയൽ ബാലൻസ് ചേർക്കുക / മാറ്റുക. HOD റിപ്പോർട്ടിൽ കാണിക്കാൻ TB ടിക്ക് ചെയ്യുക."]],
+    ppt:[["HOD Meeting PPT","Prepare ലൈവ് ഡാറ്റയിൽ നിന്ന് സ്ലൈഡുകൾ ഉണ്ടാക്കും. Present ഫുൾ സ്ക്രീൻ; PowerPoint / PDF ഡൗൺലോഡ് ചെയ്യാം."]],
+    admin:[["Admin","സ്റ്റാഫ്, PIN, KPI, ഡ്യൂട്ടികൾ, വെയ്റ്റുകൾ, സ്ലൈഡ് ടെംപ്ലേറ്റുകൾ, സെറ്റിംഗ്സ്. മാറ്റങ്ങൾ എല്ലാവർക്കും ഉടനെ ബാധകം."]] }
+};
+function uxHelpKey(){ return session && session.is_hod ? (typeof hodTab!=="undefined" ? (hodTab==="mine" ? "staff" : hodTab) : "dash") : "staff"; }
+function uxHelp(){
+  document.querySelectorAll(".lk-help").forEach(x=>x.remove());
+  const H = UXH[UX.lang] || UXH.en, list = H[uxHelpKey()] || H.staff;
+  const w = document.createElement("div"); w.className = "lk-help"; w.setAttribute("role","dialog");
+  w.innerHTML = `<div class="lk-hbg"></div><aside class="lk-hp"><div class="lk-hh"><b>❔ ${H.title}</b><span style="flex:1"></span><button class="btn sm" data-h="lang">${H.lang}</button><button class="btn sm" data-h="x" aria-label="Close">✕</button></div>
+    <div class="lk-hb">${list.map(([a,b],i)=>`<details ${i<2?"open":""}><summary>${a}</summary><p>${b}</p></details>`).join("")}</div>
+    <div class="lk-hf"><button class="btn sm primary" data-h="tour">✨ ${H.tour}</button></div></aside>`;
+  document.body.appendChild(w); requestAnimationFrame(()=>w.classList.add("on"));
+  const close = ()=>{ w.classList.remove("on"); setTimeout(()=>w.remove(), 250); document.removeEventListener("keydown", k); };
+  const k = e=>{ if(e.key==="Escape") close(); }; document.addEventListener("keydown", k);
+  w.querySelector(".lk-hbg").onclick = close; w.querySelector('[data-h="x"]').onclick = close;
+  w.querySelector('[data-h="lang"]').onclick = ()=>{ UX.lang = UX.lang==="en" ? "ml" : "en"; try{ localStorage.setItem("lekha_help_lang", UX.lang); }catch(e){} close(); setTimeout(uxHelp, 260); uxCoach(); };
+  w.querySelector('[data-h="tour"]').onclick = ()=>{ close(); setTimeout(()=>uxTour(true), 300); };
+}
+
+function uxTourSoon(){ let n = 0; const t = setInterval(()=>{ if(++n > 90 || !session){ clearInterval(t); return; }
+  if(document.querySelector(".rem-wrap,.lk-help,.modal,.dzd-wrap") || document.visibilityState!=="visible") return;
+  if(document.querySelector(".lk-coachbox .lk-coach")){ clearInterval(t); uxTour(false); } }, 1000); }
+/* ---------- first-time tour (spotlight) ---------- */
+function uxTour(force){
+  if(!session) return; const key = "lekha_tour_" + session.id;
+  try{ if(!force && localStorage.getItem(key)) return; localStorage.setItem(key, "1"); }catch(e){}
+  const ml = UX.lang==="ml";
+  const S = (session.is_hod ? [
+    [".lk-coachbox", ml?"ഇന്നത്തെ ശ്രദ്ധ":"Today's focus", ml?"ടീമിൽ ഇന്ന് എന്താണ് ശ്രദ്ധിക്കേണ്ടതെന്ന് ഇവിടെ കാണാം.":"What needs your attention in the team today, with one-tap review."],
+    [".dz-tiles", ml?"ക്ലിക്ക് ചെയ്യാവുന്ന ടൈലുകൾ":"Clickable tiles", ml?"ഏത് നമ്പറിലും ക്ലിക്ക് ചെയ്താൽ വിശദാംശങ്ങൾ.":"Click any number to see the KPIs behind it."],
+    [".tabs", ml?"ടാബുകൾ":"Tabs", ml?"Team today, Finance, HOD PPT, Admin.":"Team today, Finance, the HOD meeting PPT and Admin are here."],
+    ["#remBtn", ml?"റിമൈൻഡറുകൾ":"Reminders", ml?"ടീമിന്റെ Overdue, Due today.":"Overdue and due-today items for you and the team."],
+    ["#helpBtn", ml?"സഹായം":"Help", ml?"ഏത് സ്ക്രീനിലും സഹായം, മലയാളത്തിലും.":"Help for every screen, in English or Malayalam."]
+  ] : [
+    [".lk-coachbox", ml?"അടുത്തത് എന്ത്":"What to do next", ml?"സമയം അനുസരിച്ച് അടുത്ത ഘട്ടം ഇവിടെ കാണിക്കും.":"Lekha shows your next step here, based on the time of day."],
+    ["#frKpi", ml?"എന്റെ KPI-കളും ഡ്യൂട്ടികളും":"My KPIs & duties", ml?"ജോലി തീരുമ്പോൾ ☑ ടിക്ക് ചെയ്യുക. KPI % ഉടനെ മാറും.":"Tick ☑ each duty when it is done. Your KPI % moves at once."],
+    ["#pfdBlock", ml?"PFD / EOD":"Plan and close your day", ml?"രാവിലെ Submit PFD, വൈകുന്നേരം Submit EOD.":"Submit PFD in the morning and EOD in the evening, here."],
+    ["#remBtn", ml?"റിമൈൻഡറുകൾ":"Reminders", ml?"Overdue, Due today, Coming up.":"Overdue, due today and coming up."],
+    ["#helpBtn", ml?"സഹായം":"Help", ml?"ഏത് സമയത്തും സഹായം, മലയാളത്തിലും.":"Help any time, in English or Malayalam."]
+  ]).filter(([sel])=>{ const e = document.querySelector(sel); return e && e.offsetParent !== null; });
+  if(!S.length) return;
+  let i = 0; const w = document.createElement("div"); w.className = "lk-tour"; document.body.appendChild(w);
+  const draw = ()=>{
+    const [sel, t, s] = S[i], el = document.querySelector(sel); if(!el) return end();
+    el.scrollIntoView({block:"center"});
+    setTimeout(()=>{ const r = el.getBoundingClientRect(), pad = 8, vw = innerWidth, vh = innerHeight;
+      const top = r.bottom + 14 + 170 < vh ? r.bottom + 14 : Math.max(10, r.top - 184);
+      w.innerHTML = `<div class="lk-spot" style="left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px"></div>
+        <div class="lk-tip" style="top:${top}px;left:${Math.max(10, Math.min(vw-330, r.left))}px"><div class="lk-tn">${i+1} / ${S.length}</div><b>${t}</b><p>${s}</p>
+        <div class="lk-tb"><button class="btn sm" data-t="skip">${ml?"ഒഴിവാക്കുക":"Skip"}</button><span style="flex:1"></span>${i?`<button class="btn sm" data-t="back">‹</button>`:""}<button class="btn sm primary" data-t="next">${i===S.length-1?(ml?"തീർന്നു":"Done"):(ml?"അടുത്തത് ›":"Next ›")}</button></div></div>`;
+      w.querySelector('[data-t="skip"]').onclick = end; const bk = w.querySelector('[data-t="back"]'); if(bk) bk.onclick = ()=>{ i--; draw(); };
+      w.querySelector('[data-t="next"]').onclick = ()=>{ if(++i >= S.length) end(); else draw(); }; }, 260);
+  };
+  const end = ()=>{ w.remove(); document.removeEventListener("keydown", kk); window.scrollTo({top:0, behavior:"smooth"}); };
+  const kk = e=>{ if(e.key==="Escape") end(); }; document.addEventListener("keydown", kk);
+  draw();
+}
+
 /* ---------- PIN change & boot ---------- */
 document.getElementById("logoutBtn").onclick = ()=>{ clearSession(); session=null; showLogin(); };
 document.getElementById("themeBtn").onclick = ()=>openThemeModal();
+document.getElementById("helpBtn").onclick = ()=>uxHelp();
 document.getElementById("remBtn").onclick = ()=>{ remOpen(); remRefresh(true).then(()=>{ if(document.querySelector(".rem-wrap")) remOpen(); }); };
 document.getElementById("pinBtn").onclick = async ()=>{
   const n = prompt("New PIN (4–8 digits):"); if(!n) return;
@@ -4442,6 +4793,7 @@ if("serviceWorker" in navigator && location.protocol==="https:") navigator.servi
   if(tok) return showReport(tok);
   try{ applyTheme(localStorage.getItem(themeKey((loadSession()||{}).id) ) || localStorage.getItem(themeKey()) || "maroon"); }catch(e){}
   session = loadSession();
+  if(session) uxSplash();
   session ? loadBoard() : showLogin();
 })();
 
@@ -4487,7 +4839,7 @@ if("serviceWorker" in navigator && location.protocol==="https:") navigator.servi
 </script>
 <script>
 (function(){
-  var APP_VERSION = "2026.12.23-10", BASE = "", KEY = "mwcUpdLater";
+  var APP_VERSION = "2026.12.23-11", BASE = "", KEY = "mwcUpdLater";
   function show(info){
     if(document.getElementById("updPop")) return;
     var notes = (info.notes||[]).slice(0,5).map(function(x){ return "<li>"+String(x).replace(/[<>&]/g,"")+"</li>"; }).join("");

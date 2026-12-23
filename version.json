@@ -1,10 +1,11 @@
 {
-  "v": "2026.12.23-10",
+  "v": "2026.12.23-11",
   "date": "23 Dec 2026",
   "notes": [
-    "Plan for the day: choosing a KPI adds your own duties under it",
-    "EOD Done now ticks the duties in My KPIs & duties, the KPI % and the dashboard",
-    "Pages fill the full screen on laptops",
-    "HOD slides: team cards fit without overlap"
+    "Faster: Lekha now loads its data in parallel and never asks the server twice for the same thing",
+    "New: a “What to do now” guide at the top tells you your next step",
+    "New: ❔ Help on every screen, in English and Malayalam, plus a short first-time tour",
+    "Smooth animations, animated loaders, and a small celebration when you finish your work",
+    "Safer saves: double taps are ignored and rapid repeated saves are limited"
   ]
 }
