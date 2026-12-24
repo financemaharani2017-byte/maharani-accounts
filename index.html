@@ -2412,7 +2412,8 @@ const ADMIN_SECS = [
   ["duties","✅","Team duties","Routine duties as KPI work"],
   ["entries","📝","Daily entries","Correct or delete entries"],
   ["templates","🎬","Report templates","Slide design & fonts"],
-  ["settings","⚙️","Settings","Theme, refresh, PIN"]
+  ["settings","⚙️","Settings","Theme, refresh, PIN"],
+  ["export","📦","Export to CSV","All data as one zip for other software"]
 ];
 async function hodAdmin(t){
   if(!ADMIN_SECS.some(x=>x[0]===adminSec)) adminSec = "staff";
@@ -2426,8 +2427,68 @@ async function hodAdmin(t){
     else if(adminSec==="entries") adminEntries(box);
     else if(adminSec==="templates"){ if(typeof adminDeckTemplates==="function") await adminDeckTemplates(box);
       else box.innerHTML = `<div class="card"><h2>Report templates</h2><div class="muted">Slide templates will appear here.</div></div>`; }
+    else if(adminSec==="export") adminExport(box);
     else adminSettings(box);
   }catch(e){ box.innerHTML = `<div class="card"><div class="err">${esc(e.message||e)}</div></div>`; }
+}
+/* ---------- Export to CSV: one zip, one CSV per kind of data (raw rows, UTF-8, IST) ---------- */
+const EXP_FILES = ["staff","okr","kra","kpi","kpi_updates","duties","duty_ticks","daily","daily_users","day_review","daybook","weekly","weekly_meeting","tasks","fin_month","fin_expenses","fin_expense_heads","fin_ledgers","fin_sales","fin_salesrep","fin_tb","settings","reports"];
+const LK_VER = "2026.12.24-1";
+const EXP_COLS = {"staff": "id,name,designation,role,is_hod,active,sort_order,responsibilities", "okr": "id,name,key_results,sort_order", "kra": "id,name,weight,parent_okr_id,managers_own_work", "kpi": "id,parent_kra_id,kra_name,name,frequency,weight,target,measured_by,owner_staff_ids,supervisor_staff_ids,assignee_names,status,pct,target_date,note,updated_at,updated_by,sort_order", "kpi_updates": "id,kpi_id,staff_id,work_date,status,pct,note,created_at", "duties": "id,name,name_local,assigned_staff_id,section,category,frequency,due_time,due_day,ref,linked_kpi_id,is_payment,number_fields,supervisor_staff_ids,active,sort_order,created_at", "duty_ticks": "duty_id,staff_id,period_date,status,done,numbers_entered,note,done_at,done_by_staff_id,paid_on,amount", "daily": "staff_id,daily_user_id,date,plan,eod,attendance,extra,issues,all_data,pfd_sent_at,eod_sent_at,hod_review", "daily_users": "daily_user_id,staff_id,login,name,title,role,active,sort_order", "day_review": "date,note,reviewed_at,reviewed_by", "daybook": "date,branch,closed_at,done_by,entered_at", "weekly": "staff_id,daily_user_id,week_start,content,saved_at,submitted_at,review,reviewed_at,reviewed_by", "weekly_meeting": "week_start,content,updated_at,updated_by", "tasks": "id,title,details,assigned_staff_id,given_date,due_date,done_at,done_note,status,created_by,created_at", "fin_month": "month,sales,purchases,opening_stock,closing_stock,direct_expenses,other_income,note,updated_at,updated_by", "fin_expenses": "month,head_id,head_name,budget,actual", "fin_expense_heads": "id,name,sort,active", "fin_ledgers": "month,grp,ledger,parent,debit,credit", "fin_sales": "sale_date,section,sales,cost,bills", "fin_salesrep": "group_by,period_from,period_to,label,qty,sales,purch,margin,disc,stock_qty,sell_through,days_cover,stock_value,branch,sort,imported_at,imported_by", "fin_tb": "id,as_on,kind,period_from,cols,rows,file_name,uploaded_by,in_report,uploaded_at", "settings": "key,value,source,updated_at,updated_by", "reports": "id,as_of,submitted_at,submitted_by,hod_note,snapshot"};
+const EXP_IDT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+function expCell(v){
+  if(v===null || v===undefined) return "";
+  if(typeof v==="object") v = JSON.stringify(v);
+  else if(typeof v==="string" && EXP_IDT.test(v)){ const d = new Date(v); if(!isNaN(d)){ const t = new Date(d.getTime() + 330*60e3).toISOString(); v = t.slice(0,10)+" "+t.slice(11,16); } }
+  v = String(v);
+  return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v;
+}
+function expCSV(rows, base){
+  const cols = base ? base.split(",") : []; rows.forEach(r=>Object.keys(r).forEach(k=>{ if(!cols.includes(k)) cols.push(k); }));
+  return "\ufeff" + [cols.join(",")].concat(rows.map(r=>cols.map(c=>expCell(r[c])).join(","))).join("\r\n") + "\r\n";
+}
+const EXP_CRC = (()=>{ const t = new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+function expCrc(b){ let c = 0xFFFFFFFF; for(let i=0;i<b.length;i++) c = EXP_CRC[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+function expZip(files){ // stored (no compression) zip, UTF-8 names
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const now = new Date(), dt = ((now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1)) & 0xFFFF, dd = (((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate()) & 0xFFFF;
+  for(const [name, text] of files){
+    const nb = enc.encode(name), data = enc.encode(text), crc = expCrc(data);
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true);
+    h.setUint16(10,dt,true); h.setUint16(12,dd,true); h.setUint32(14,crc,true); h.setUint32(18,data.length,true); h.setUint32(22,data.length,true); h.setUint16(26,nb.length,true); h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer), nb, data);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(10,0,true);
+    c.setUint16(12,dt,true); c.setUint16(14,dd,true); c.setUint32(16,crc,true); c.setUint32(20,data.length,true); c.setUint32(24,data.length,true); c.setUint16(28,nb.length,true); c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer), nb); off += 30 + nb.length + data.length;
+  }
+  const csz = cen.reduce((a,b)=>a+b.length,0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,csz,true); e.setUint32(16,off,true);
+  return new Blob(parts.concat(cen, [new Uint8Array(e.buffer)]), {type:"application/zip"});
+}
+async function expBuild(){
+  const d = await A("export_all"); if(!d || d.error) throw new Error((d && d.error) || "Export failed");
+  const files = [], counts = [];
+  EXP_FILES.concat(Object.keys(d).filter(k=>!EXP_FILES.includes(k))).forEach(k=>{ const rows = d[k] || []; files.push([k+".csv", expCSV(rows, EXP_COLS[k])]); counts.push([k, rows.length]); });
+  const t = typeof pfNow==="function" ? pfNow() : new Date().toISOString();
+  files.push(["README.txt", `Lekha export\r\nMade: ${String(t).slice(0,16).replace("T"," ")} IST by ${session.name}\r\nApp version: ${LK_VER}\r\n\r\nOne CSV per kind of data, UTF-8, first row = column names.\r\nDates YYYY-MM-DD, date-times YYYY-MM-DD HH:MM (IST). Numbers plain (no Rs or commas).\r\nPeople are linked by staff_id (staff.csv). daily.csv and weekly.csv also carry daily_user_id (daily_users.csv maps it to staff_id).\r\nLists of ids inside one cell are separated by ;\r\nJSON columns (plan, eod, content, value, numbers_entered, snapshot, rows) are exported as they are.\r\nNot included: PINs, password hashes, phone notification data, session tokens, API keys.\r\n\r\nRows per file:\r\n${counts.map(([k,n])=>k+".csv: "+n).join("\r\n")}\r\n`]);
+  return {blob: expZip(files), counts};
+}
+function adminExport(t){
+  t.innerHTML = `<div class="card"><h2>📦 Export to CSV</h2>
+    <div class="small muted" style="margin-bottom:10px;line-height:1.6">Downloads <b>everything</b> in Lekha as one zip, with one CSV per kind of data, for Ganith / GBS TEX or Excel. Raw rows (no totals), all dates, UTF-8 (Malayalam stays readable), dates as YYYY-MM-DD and times in IST. Every row carries the staff ID. PINs, passwords and phone notification data are <b>not</b> included.</div>
+    <div class="row"><button class="btn primary" id="expGo">⬇️ Export all data (zip)</button></div>
+    <div id="expOut" class="small" style="margin-top:10px"></div></div>`;
+  t.querySelector("#expGo").onclick = async ()=>{
+    const b = t.querySelector("#expGo"), o = t.querySelector("#expOut"); b.disabled = true; o.innerHTML = `<span class="muted lk-ld">Preparing the export…</span>`;
+    try{
+      const {blob, counts} = await expBuild();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `Lekha-export-${pfToday()}.zip`; document.body.appendChild(a); a.click();
+      setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      o.innerHTML = `✅ Downloaded <b>${esc(a.download)}</b> (${counts.length} files).<div class="muted" style="margin-top:6px;columns:2;max-width:460px">${counts.map(([k,n])=>`${esc(k)}.csv: ${n}`).join("<br>")}</div>`;
+      toast("Export ready");
+    }catch(e){ o.innerHTML = `<span class="err">${esc(e.message||e)}</span>`; }
+    b.disabled = false;
+  };
 }
 async function adminStaff(t){
   t.innerHTML = `<div class="muted lk-ld">Loading…</div>`;
@@ -4934,7 +4995,7 @@ if("serviceWorker" in navigator && window.isSecureContext && location.protocol!=
 </script>
 <script>
 (function(){
-  var APP_VERSION = "2026.12.23-14", BASE = "", KEY = "mwcUpdLater";
+  var APP_VERSION = "2026.12.24-1", BASE = "", KEY = "mwcUpdLater";
   function show(info){
     if(document.getElementById("updPop")) return;
     var notes = (info.notes||[]).slice(0,5).map(function(x){ return "<li>"+String(x).replace(/[<>&]/g,"")+"</li>"; }).join("");
