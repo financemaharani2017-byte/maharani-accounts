@@ -311,6 +311,8 @@ body[data-theme=midnight] img[src^="data:image/png"]{filter:none}
 @media(max-width:640px){.skc-tm{grid-template-columns:1fr}}
 .skc-src{color:var(--muted)}.skc-du,.skc-up{margin-top:8px}.skc-du>summary,.skc-up>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent,var(--maroon));padding:4px 0}
 .skc-up .kpi{margin:6px 0 0}
+.skc-up .kpi .grid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.skc-up .kpi .grid>*{min-width:0}.skc-up .kpi .grid input,.skc-up .kpi .grid select{width:100%;min-width:0}
+.skc-up .kpi .grid .note,.skc-up .kpi .grid>div:last-child{grid-column:1/-1}.skc-up .kpi .k-save{width:100%}
 .skd{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border:1px solid var(--line);border-radius:10px;margin:5px 0;background:var(--card)}
 .skd.done{background:color-mix(in srgb,var(--s-done) 8%,var(--card));border-color:color-mix(in srgb,var(--s-done) 35%,var(--line))}.skd.no{border-color:color-mix(in srgb,var(--s-delay) 45%,var(--line))}.skd.na{opacity:.65}.skd.od{border-color:var(--s-delay)}
 .skd-tk{width:26px;height:26px;flex:none;border-radius:8px;border:2px solid var(--muted);background:var(--card);cursor:pointer;font-weight:800;color:#fff;display:grid;place-items:center;padding:0;transition:transform .1s}
@@ -1924,7 +1926,7 @@ function skDraw(el, body){
       <div class="skc-tm"><div><span>🎯 Target</span>${esc(k.target||"Not set")}</div><div><span>📏 Measured by</span>${esc(k.measured_by||"Not set")}</div></div>
       ${dzBar(p)}
       <div class="skc-src small">${+k.duty_total>0?`Auto from duties: <b>${k.duty_done}/${k.duty_total}</b> done this period${kpiOwn(k).resp.length>1?" (whole team)":""}`:`Manual %. ${pill(k.status)}`}</div>
-      ${du.length?`<details class="skc-du" ${dt<=10?"open":""}><summary>My duties for this KPI · <b>${dn}/${dt}</b> done</summary>${du.map(duRow).join("")}</details>`:'<div class="small muted" style="margin-top:6px">No routine duties linked. Update the % below.</div>'}
+      ${du.length?`<details class="skc-du" ${dt<=10?"open":""}><summary>My duties for this KPI · ${dt?`<b>${dn}/${dt}</b> done`:`<b>${dn}</b> done (as needed)`}</summary>${du.map(duRow).join("")}</details>`:'<div class="small muted" style="margin-top:6px">No routine duties linked. Update the % below.</div>'}
       <details class="skc-up"><summary>Update status / % / note</summary>${kpiCard(k)}</details></div>`; };
   body.innerHTML = `<div class="sk-sum">${dzRing(avg, 92, 10, `<b>${dzPct(avg)}</b><small>my KPIs</small>`)}
       <div class="sk-sumt"><div><b>${kpis.length}</b> KPIs</div><div>Duties done this period: <b>${doneN}/${now.length}</b></div>${dzBar(now.length?doneN*100/now.length:0)}<div class="small muted">Tick your duties. Your KPI % updates at once and shows on the dashboard and in the HOD report.</div></div></div>
@@ -2455,7 +2457,7 @@ async function hodAdmin(t){
 }
 /* ---------- Export to CSV: one zip, one CSV per kind of data (raw rows, UTF-8, IST) ---------- */
 const EXP_FILES = ["staff","okr","kra","kpi","kpi_updates","duties","duty_ticks","daily","daily_users","day_review","daybook","weekly","weekly_meeting","tasks","fin_month","fin_expenses","fin_expense_heads","fin_ledgers","fin_sales","fin_salesrep","fin_tb","fin_budget","settings","reports"];
-const LK_VER = "2026.12.24-2";
+const LK_VER = "2026.12.24-3";
 const EXP_COLS = {"staff": "id,name,designation,role,is_hod,active,sort_order,responsibilities", "okr": "id,name,key_results,sort_order", "kra": "id,name,weight,parent_okr_id,managers_own_work", "kpi": "id,parent_kra_id,kra_name,name,frequency,weight,target,measured_by,owner_staff_ids,supervisor_staff_ids,assignee_names,status,pct,target_date,note,updated_at,updated_by,sort_order", "kpi_updates": "id,kpi_id,staff_id,work_date,status,pct,note,created_at", "duties": "id,name,name_local,assigned_staff_id,section,category,frequency,due_time,due_day,ref,linked_kpi_id,is_payment,number_fields,supervisor_staff_ids,active,sort_order,created_at", "duty_ticks": "duty_id,staff_id,period_date,status,done,numbers_entered,note,done_at,done_by_staff_id,paid_on,amount", "daily": "staff_id,daily_user_id,date,plan,eod,attendance,extra,issues,all_data,pfd_sent_at,eod_sent_at,hod_review", "daily_users": "daily_user_id,staff_id,login,name,title,role,active,sort_order", "day_review": "date,note,reviewed_at,reviewed_by", "daybook": "date,branch,closed_at,done_by,entered_at", "weekly": "staff_id,daily_user_id,week_start,content,saved_at,submitted_at,review,reviewed_at,reviewed_by", "weekly_meeting": "week_start,content,updated_at,updated_by", "tasks": "id,title,details,assigned_staff_id,given_date,due_date,done_at,done_note,status,created_by,created_at", "fin_month": "month,sales,purchases,opening_stock,closing_stock,direct_expenses,other_income,note,updated_at,updated_by", "fin_expenses": "month,head_id,head_name,budget,actual", "fin_expense_heads": "id,name,sort,active", "fin_ledgers": "month,grp,ledger,parent,debit,credit", "fin_sales": "sale_date,section,sales,cost,bills", "fin_salesrep": "group_by,period_from,period_to,label,qty,sales,purch,margin,disc,stock_qty,sell_through,days_cover,stock_value,branch,sort,imported_at,imported_by", "fin_tb": "id,as_on,kind,period_from,cols,rows,file_name,uploaded_by,in_report,uploaded_at", "fin_budget": "fy,month,section,grp,ledger,amount,sort,updated_at,updated_by", "settings": "key,value,source,updated_at,updated_by", "reports": "id,as_of,submitted_at,submitted_by,hod_note,snapshot"};
 const EXP_IDT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 function expCell(v){
@@ -5157,7 +5159,7 @@ if("serviceWorker" in navigator && window.isSecureContext && location.protocol!=
 </script>
 <script>
 (function(){
-  var APP_VERSION = "2026.12.24-2", BASE = "", KEY = "mwcUpdLater";
+  var APP_VERSION = "2026.12.24-3", BASE = "", KEY = "mwcUpdLater";
   function show(info){
     if(document.getElementById("updPop")) return;
     var notes = (info.notes||[]).slice(0,5).map(function(x){ return "<li>"+String(x).replace(/[<>&]/g,"")+"</li>"; }).join("");

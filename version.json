@@ -1,9 +1,10 @@
 {
- "v": "2026.12.24-2",
+ "v": "2026.12.24-3",
  "date": "24 Dec 2026",
  "notes": [
+  "Fix: the Save button in “Update status / % / note” on KPI cards was hidden behind the next card on wide screens. It now sits inside the card.",
+  "KPIs with only “as needed” duties show “2 done (as needed)” instead of “2/0”.",
   "Finance → 5 · Budget vs actual: import the yearly budget Excel and see budget, actual and variance for the month or year to date, group by group and ledger by ledger.",
-  "Team today: PFD, EOD and duty ticks now count as “updated”, with what each person did.",
-  "Admin → 📦 Export to CSV: one zip with every kind of data (staff, OKR/KRA/KPI, duties, duty ticks, PFD/EOD, weekly, tasks, finance, settings) for Ganith / GBS TEX."
+  "Team today: PFD, EOD and duty ticks now count as “updated”, with what each person did."
  ]
 }
