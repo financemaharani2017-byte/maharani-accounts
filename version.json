@@ -1,9 +1,9 @@
 {
- "v": "2026.12.24-1",
+ "v": "2026.12.24-2",
  "date": "24 Dec 2026",
  "notes": [
-  "Admin → 📦 Export to CSV: one zip with every kind of data (staff, OKR/KRA/KPI, duties, duty ticks, PFD/EOD, weekly, tasks, finance, settings) for Ganith / GBS TEX.",
-  "Managers now get every team payment reminder (rent, electricity, water, credit card, GST/TDS/PF) 2 days before, the day before, on the day and when overdue, on the phone and in the Reminders popup.",
-  "Phone notifications: turn on 🔔 phone reminders to get alerts 2 days, 1 day and on the day of every due date, plus PFD and EOD reminders."
+  "Finance → 5 · Budget vs actual: import the yearly budget Excel and see budget, actual and variance for the month or year to date, group by group and ledger by ledger.",
+  "Team today: PFD, EOD and duty ticks now count as “updated”, with what each person did.",
+  "Admin → 📦 Export to CSV: one zip with every kind of data (staff, OKR/KRA/KPI, duties, duty ticks, PFD/EOD, weekly, tasks, finance, settings) for Ganith / GBS TEX."
  ]
 }

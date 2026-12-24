@@ -566,6 +566,9 @@ body.lk-anim .dz-bar i{animation:lkW 1s cubic-bezier(.2,.7,.2,1) both}
 .toast{animation:lkToast .32s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 12px 30px rgba(0,0,0,.18);border-radius:12px!important;font-weight:600}
 @keyframes lkToast{from{opacity:0;transform:translate(-50%,16px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 .lk-pulse{animation:lkPulse 1s ease 3!important;position:relative;z-index:2}
+table.bva tr.bva-s td{background:var(--soft,#f4f4f6);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#666)}
+table.bva tr.bva-t td{border-top:2px solid var(--line,#ddd);font-weight:700}table.bva tr.bva-g td:first-child{font-weight:600}table.bva tr.bva-l td{font-size:13px;color:var(--muted,#555)}
+.seg{display:inline-flex;border:1px solid var(--line,#ddd);border-radius:999px;overflow:hidden}.seg button{border:0;background:none;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.seg button.on{background:var(--brand,#0b6b4f);color:#fff}
 .rem-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.rem-acts .btn{padding:4px 10px;font-size:12px;min-height:0}
 @keyframes lkPulse{0%{box-shadow:0 0 0 0 rgba(224,180,76,.85)}70%{box-shadow:0 0 0 14px rgba(224,180,76,0)}100%{box-shadow:0 0 0 0 rgba(224,180,76,0)}}
 
@@ -1344,7 +1347,7 @@ async function loadBoard(){
   if(document.body.classList.contains("is-login")){ app.innerHTML = ""; uxSplash(); }
   // get_board, profile/photos and the PFD sign-in run at the same time (was one after another)
   const pfWarm = (typeof pfCall==="function") ? pfCall("wr_load",{p_from:pfAdd(pfToday(),-21), p_to:pfToday()}).catch(()=>{}) : null;
-  try{ [board] = await Promise.all([rpc("get_board",{p_staff_id:session.id,p_pin:session.pin}), loadProfile()]); board._sid = session.id; }
+  try{ [board] = await Promise.all([rpc("get_board",{p_staff_id:session.id,p_pin:session.pin}), loadProfile()]); board._sid = session.id; if(session.is_hod) await teamActLoad(board.date); }
   catch(e){ clearSession(); session=null; return showLogin(e.message); }
   renderWho();
   ["pinBtn","logoutBtn","themeBtn","helpBtn"].forEach(id=>document.getElementById(id).classList.remove("hidden")); document.body.classList.remove("is-login");
@@ -1572,11 +1575,26 @@ function renderHod(){
   if(hodTab==="dash"){ const cb = document.createElement("div"); cb.className = "lk-coachbox"; t.prepend(cb); uxCoach(); }
 }
 function teamToday(){
+  const act = (board && board._act && board._act.date===board.date) ? board._act.rows : [];
+  const hm = x => x ? new Date(x).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit"}) : "";
   return board.staff.map(s=>{
     const ups = board.updates.filter(u=>u.staff_id===s.id);
     const kp = board.kpis.filter(k=>(k.assignees||[]).includes(s.name));
-    return {...s, ups, kp, st: stats(kp)};
+    const a = act.find(x=>x.staff_id===s.id) || {}, ticks = a.ticks || [];
+    // "updated" = any routine entry that day: PFD, EOD, a duty tick, or a KPI status / work note
+    const how = [];
+    if(a.attendance==="leave") how.push("On leave");
+    if(a.pfd_at) how.push("PFD " + hm(a.pfd_at));
+    if(a.eod_at) how.push("EOD " + hm(a.eod_at));
+    if(ticks.length) how.push(ticks.length + " dut" + (ticks.length>1?"ies":"y") + " ticked");
+    if(ups.length) how.push(ups.length + " KPI update" + (ups.length>1?"s":""));
+    const done = !!(a.pfd_at || a.eod_at || ticks.length || ups.length);
+    return {...s, ups, kp, st: stats(kp), act:a, ticks, how, done};
   });
+}
+async function teamActLoad(date){
+  if(!session || !session.is_hod || !board) return;
+  try{ const r = await rpc("team_day",{p_staff_id:session.id,p_pin:session.pin,p_date:date||board.date}); if(Array.isArray(r)) board._act = {date:date||board.date, rows:r}; }catch(e){}
 }
 /* ==== DASH: dashboard, OKR · KRA · KPI sheet, admin KPI editor, staff KPI block ==== */
 let dzG = 0;
@@ -1590,7 +1608,7 @@ const dzPct = p => p==null ? "–" : Math.round(p)+"%";
 const okrOf = id => (board.okrs||[]).find(o=>o.id===id);
 const kraOf = no => (board.kras||[]).find(k=>+k.no===+no);
 const dzDuty = L => L.reduce((a,k)=>({t:a.t+(+k.duty_total||0), d:a.d+(+k.duty_done||0)}), {t:0,d:0});
-async function dzRefreshBoard(){ const b = await rpc("get_board",{p_staff_id:session.id,p_pin:session.pin}); if(b && !b.error) board = b; }
+async function dzRefreshBoard(){ const b = await rpc("get_board",{p_staff_id:session.id,p_pin:session.pin}); if(b && !b.error){ const act = board && board._act; board = b; board._sid = session.id; if(act && act.date===b.date) board._act = act; } }
 /* KPIs grouped OKR -> KRA, in board order */
 function dzTree(kpis){
   const kr = byKra(kpis).map(g=>{ const m = kraOf(g.no) || {}; return {...g, okr: m.okr || (g.items[0]||{}).okr || null, W: +((board.kra_weights||{})[g.no] ?? m.weight ?? 0), own: !!m.own}; });
@@ -1621,7 +1639,7 @@ function dzDetail(o){
     if(kra){ const g = (board.kras||[]).find(x=>x.no===kra) || {name:(ks.find(k=>k.kra_no===kra)||{}).kra};
       const list = ks.filter(k=>k.kra_no===kra); title = `KRA ${kra}: ${g.name||""}`; html = kpiRows(list); }
     else if(f==="team"){ title = "Team updated today";
-      html = `<div class="tscroll"><table class="dzd-t"><tr><th>Staff</th><th>Updated today?</th><th>KPIs</th><th>Today's notes</th></tr>${team.map(m=>`<tr><td><b>${esc(m.name)}</b><div class="small muted">${esc(m.designation||"")}</div></td><td>${m.ups.length?'<span class="pill" style="background:var(--s-done);color:#fff">Yes</span>':'<span class="pill" style="background:var(--s-delay);color:#fff">Not yet</span>'}</td><td>${m.kp.length}</td><td class="small">${m.ups.map(u=>`<div>${u.kpi_id?"<b>"+esc(u.kpi_id)+"</b> ":""}${esc(u.note||u.status||"")}</div>`).join("")||"–"}</td></tr>`).join("")}</table></div>`; }
+      html = `<div class="tscroll"><table class="dzd-t"><tr><th>Staff</th><th>Updated today?</th><th>KPIs</th><th>Today's notes</th></tr>${team.map(m=>`<tr><td><b>${esc(m.name)}</b><div class="small muted">${esc(m.designation||"")}</div></td><td>${m.done?'<span class="pill" style="background:var(--s-done);color:#fff">Yes</span>':'<span class="pill" style="background:var(--s-delay);color:#fff">Not yet</span>'}</td><td>${m.kp.length}</td><td class="small">${m.how.length?`<div class="muted">${esc(m.how.join(" · "))}</div>`:""}${m.ups.map(u=>`<div>${u.kpi_id?"<b>"+esc(u.kpi_id)+"</b> ":""}${esc(u.note||u.status||"")}</div>`).join("")||(m.how.length?"":"–")}</td></tr>`).join("")}</table></div>`; }
     else if(f==="duties"){ title = "Routine duties this period (lowest first)";
       const list = ks.filter(k=>k.duty_total).sort((a,b)=>(a.duty_done/a.duty_total)-(b.duty_done/b.duty_total)); html = kpiRows(list); }
     else { const list = f==="all" ? ks : f==="delayhold" ? ks.filter(k=>["Delayed","On hold"].includes(k.status)) : ks.filter(k=>(k.status||"Not started")===f);
@@ -1637,7 +1655,7 @@ function dzDetail(o){
   draw(); document.body.appendChild(w);
 }
 function hodDash(t){
-  const S = stats(board.kpis), team = teamToday(), updated = team.filter(m=>m.ups.length).length;
+  const S = stats(board.kpis), team = teamToday(), updated = team.filter(m=>m.done).length;
   const attention = board.kpis.filter(k=>["Delayed","On hold"].includes(k.status));
   const kw = board.kra_weights || {}, SC = scoreCard(board.kpis, kw), [gName, gCol] = gradeOf(SC.total), du = dzDuty(board.kpis);
   const tile = (l, v, col, ic, sub, f) => `<div class="dz-tile dz-click" role="button" tabindex="0" data-f="${f||""}" title="Click to see the details" style="--tc:${col}"><div class="dz-ti">${ic}</div><div><div class="dz-tv">${v}</div><div class="dz-tl">${l}</div>${sub?`<div class="dz-ts">${sub}</div>`:""}</div></div>`;
@@ -1957,21 +1975,25 @@ function skForm(x, row, mark){
     mark(x, "Done", {note: f.querySelector(".pNote").value, more}); };
 }
 function hodTeam(t){
+  if(!board._act || board._act.date!==board.date){ t.innerHTML = `<div class="muted lk-ld">Loading…</div>`; teamActLoad(board.date).then(()=>{ if(!board._act) board._act = {date:board.date, rows:[]}; hodTeam(t); }); return; }
   const team = teamToday();
   t.innerHTML = `<div class="pf-teambox"></div><div class="card"><h2>Team updates — ${fmtD(board.date)}</h2>
     <div class="row" style="margin-bottom:10px"><label class="small">Show date <input type="date" id="dt" value="${board.date}" style="width:auto"></label></div>
     <table><tr><th>Member</th><th>Updated?</th><th>KPIs</th><th style="width:22%">KPI status</th><th>Today's entries</th></tr>
     ${team.map(m=>`<tr><td><b>${esc(m.name)}</b><div class="small muted">${esc([m.designation,m.role].filter(Boolean).join(" · "))}</div></td>
-      <td>${m.ups.length?'<span class="ok">✓ Yes</span>':'<span style="color:var(--s-delay)">✗ Not yet</span>'}</td>
+      <td>${m.done?`<span class="ok">✓ Yes</span><div class="small muted">${esc(m.how.join(" · "))}</div>`:m.act.attendance==="leave"?'<span class="muted">🌴 On leave</span>':'<span style="color:var(--s-delay)">✗ Not yet</span>'}</td>
       <td>${m.kp.length}</td><td>${m.kp.length?stackBar(m.st.c,m.st.total):""}</td>
-      <td class="small">${m.ups.map(u=>`<div><b>${u.kpi_id?esc(u.kpi_id):"Work"}</b>${u.status?" · "+esc(u.status):""}${u.pct!=null?" · "+u.pct+"%":""} — ${esc(u.note||"")}</div>`).join("")||'<span class="muted">—</span>'}</td></tr>`).join("")}
+      <td class="small">${(m.ups.map(u=>`<div><b>${u.kpi_id?esc(u.kpi_id):"Work"}</b>${u.status?" · "+esc(u.status):""}${u.pct!=null?" · "+u.pct+"%":""} — ${esc(u.note||"")}</div>`).join("")
+        + m.ticks.slice(0,6).map(x=>`<div>${x.status==="Done"?"✅":x.status==="Not applicable"?"➖":"✗"} ${esc(x.title)}${x.status!=="Done"?" · "+esc(x.status):""}</div>`).join("")
+        + (m.ticks.length>6?`<div class="muted">+${m.ticks.length-6} more ticks</div>`:"")
+        + (m.act.pfd_at && !m.ticks.length && !m.ups.length?`<div class="muted">PFD: ${m.act.planned||0} items planned</div>`:""))||'<span class="muted">—</span>'}</td></tr>`).join("")}
     </table></div>
     <div class="card"><h2>Reset a team member's PIN</h2><div class="row">
       <select id="rpWho" style="width:auto">${board.staff.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select>
       <input type="text" id="rpPin" placeholder="New PIN (4–8 digits)" style="width:200px" inputmode="numeric">
       <button class="btn" id="rpBtn">Reset PIN</button></div></div>`;
   t.querySelector("#dt").onchange = async e=>{
-    try{ board = await rpc("get_board",{p_staff_id:session.id,p_pin:session.pin,p_date:e.target.value}); hodTeam(t); }catch(err){ toast(err.message); }
+    try{ board = await rpc("get_board",{p_staff_id:session.id,p_pin:session.pin,p_date:e.target.value}); board._sid = session.id; await teamActLoad(board.date); hodTeam(t); }catch(err){ toast(err.message); }
   };
   t.querySelector("#rpBtn").onclick = async ()=>{
     try{ await rpc("hod_reset_pin",{p_staff_id:session.id,p_pin:session.pin,p_target:+t.querySelector("#rpWho").value,p_new_pin:t.querySelector("#rpPin").value.trim()}); toast("PIN reset"); t.querySelector("#rpPin").value=""; }
@@ -2357,7 +2379,7 @@ async function pfTeamBlock(box, day, noLoad){
 }
 /* ==================== end PFD / EOD ==================== */
 function hodSubmit(t){
-  const S = stats(board.kpis), team = teamToday(), updated = team.filter(m=>m.ups.length);
+  const S = stats(board.kpis), team = teamToday(), updated = team.filter(m=>m.done);
   const missing = team.filter(m=>!m.ups.length).map(m=>m.name);
   t.innerHTML = `<div class="card"><h2>Submit current & overall status to management</h2>
     <div class="banner ${missing.length?"warn":"good"}">${missing.length?`Not updated today: <b>${esc(missing.join(", "))}</b>. You can still submit.`:"All team members have updated today."}</div>
@@ -2432,9 +2454,9 @@ async function hodAdmin(t){
   }catch(e){ box.innerHTML = `<div class="card"><div class="err">${esc(e.message||e)}</div></div>`; }
 }
 /* ---------- Export to CSV: one zip, one CSV per kind of data (raw rows, UTF-8, IST) ---------- */
-const EXP_FILES = ["staff","okr","kra","kpi","kpi_updates","duties","duty_ticks","daily","daily_users","day_review","daybook","weekly","weekly_meeting","tasks","fin_month","fin_expenses","fin_expense_heads","fin_ledgers","fin_sales","fin_salesrep","fin_tb","settings","reports"];
-const LK_VER = "2026.12.24-1";
-const EXP_COLS = {"staff": "id,name,designation,role,is_hod,active,sort_order,responsibilities", "okr": "id,name,key_results,sort_order", "kra": "id,name,weight,parent_okr_id,managers_own_work", "kpi": "id,parent_kra_id,kra_name,name,frequency,weight,target,measured_by,owner_staff_ids,supervisor_staff_ids,assignee_names,status,pct,target_date,note,updated_at,updated_by,sort_order", "kpi_updates": "id,kpi_id,staff_id,work_date,status,pct,note,created_at", "duties": "id,name,name_local,assigned_staff_id,section,category,frequency,due_time,due_day,ref,linked_kpi_id,is_payment,number_fields,supervisor_staff_ids,active,sort_order,created_at", "duty_ticks": "duty_id,staff_id,period_date,status,done,numbers_entered,note,done_at,done_by_staff_id,paid_on,amount", "daily": "staff_id,daily_user_id,date,plan,eod,attendance,extra,issues,all_data,pfd_sent_at,eod_sent_at,hod_review", "daily_users": "daily_user_id,staff_id,login,name,title,role,active,sort_order", "day_review": "date,note,reviewed_at,reviewed_by", "daybook": "date,branch,closed_at,done_by,entered_at", "weekly": "staff_id,daily_user_id,week_start,content,saved_at,submitted_at,review,reviewed_at,reviewed_by", "weekly_meeting": "week_start,content,updated_at,updated_by", "tasks": "id,title,details,assigned_staff_id,given_date,due_date,done_at,done_note,status,created_by,created_at", "fin_month": "month,sales,purchases,opening_stock,closing_stock,direct_expenses,other_income,note,updated_at,updated_by", "fin_expenses": "month,head_id,head_name,budget,actual", "fin_expense_heads": "id,name,sort,active", "fin_ledgers": "month,grp,ledger,parent,debit,credit", "fin_sales": "sale_date,section,sales,cost,bills", "fin_salesrep": "group_by,period_from,period_to,label,qty,sales,purch,margin,disc,stock_qty,sell_through,days_cover,stock_value,branch,sort,imported_at,imported_by", "fin_tb": "id,as_on,kind,period_from,cols,rows,file_name,uploaded_by,in_report,uploaded_at", "settings": "key,value,source,updated_at,updated_by", "reports": "id,as_of,submitted_at,submitted_by,hod_note,snapshot"};
+const EXP_FILES = ["staff","okr","kra","kpi","kpi_updates","duties","duty_ticks","daily","daily_users","day_review","daybook","weekly","weekly_meeting","tasks","fin_month","fin_expenses","fin_expense_heads","fin_ledgers","fin_sales","fin_salesrep","fin_tb","fin_budget","settings","reports"];
+const LK_VER = "2026.12.24-2";
+const EXP_COLS = {"staff": "id,name,designation,role,is_hod,active,sort_order,responsibilities", "okr": "id,name,key_results,sort_order", "kra": "id,name,weight,parent_okr_id,managers_own_work", "kpi": "id,parent_kra_id,kra_name,name,frequency,weight,target,measured_by,owner_staff_ids,supervisor_staff_ids,assignee_names,status,pct,target_date,note,updated_at,updated_by,sort_order", "kpi_updates": "id,kpi_id,staff_id,work_date,status,pct,note,created_at", "duties": "id,name,name_local,assigned_staff_id,section,category,frequency,due_time,due_day,ref,linked_kpi_id,is_payment,number_fields,supervisor_staff_ids,active,sort_order,created_at", "duty_ticks": "duty_id,staff_id,period_date,status,done,numbers_entered,note,done_at,done_by_staff_id,paid_on,amount", "daily": "staff_id,daily_user_id,date,plan,eod,attendance,extra,issues,all_data,pfd_sent_at,eod_sent_at,hod_review", "daily_users": "daily_user_id,staff_id,login,name,title,role,active,sort_order", "day_review": "date,note,reviewed_at,reviewed_by", "daybook": "date,branch,closed_at,done_by,entered_at", "weekly": "staff_id,daily_user_id,week_start,content,saved_at,submitted_at,review,reviewed_at,reviewed_by", "weekly_meeting": "week_start,content,updated_at,updated_by", "tasks": "id,title,details,assigned_staff_id,given_date,due_date,done_at,done_note,status,created_by,created_at", "fin_month": "month,sales,purchases,opening_stock,closing_stock,direct_expenses,other_income,note,updated_at,updated_by", "fin_expenses": "month,head_id,head_name,budget,actual", "fin_expense_heads": "id,name,sort,active", "fin_ledgers": "month,grp,ledger,parent,debit,credit", "fin_sales": "sale_date,section,sales,cost,bills", "fin_salesrep": "group_by,period_from,period_to,label,qty,sales,purch,margin,disc,stock_qty,sell_through,days_cover,stock_value,branch,sort,imported_at,imported_by", "fin_tb": "id,as_on,kind,period_from,cols,rows,file_name,uploaded_by,in_report,uploaded_at", "fin_budget": "fy,month,section,grp,ledger,amount,sort,updated_at,updated_by", "settings": "key,value,source,updated_at,updated_by", "reports": "id,as_of,submitted_at,submitted_by,hod_note,snapshot"};
 const EXP_IDT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 function expCell(v){
   if(v===null || v===undefined) return "";
@@ -2675,7 +2697,7 @@ async function hodFin(t){
   const trend = [...Array(6)].map((_,i)=>addMonths(finMonth.slice(0,7), i-5)).map(ms=>{ const mm = fin.months.find(x=>x.month===ms); const e = expTotals(fin, ms); return {ms, pl: plCalc(mm, e.actual), e}; });
   const smax = Math.max(1, ...sl.days.map(d=>d.sales));
   t.innerHTML = `
-  <div class="fin-nav"><button data-sec="overview">Overview</button><button data-sec="pl">1 · P&amp;L</button><button data-sec="exp">2 · Indirect expenses</button><button data-sec="sales">3 · Sales analysis</button><button data-sec="tb">4 · Trial balance</button></div>
+  <div class="fin-nav"><button data-sec="overview">Overview</button><button data-sec="pl">1 · P&amp;L</button><button data-sec="exp">2 · Indirect expenses</button><button data-sec="sales">3 · Sales analysis</button><button data-sec="tb">4 · Trial balance</button><button data-sec="bva">5 · Budget vs actual</button></div>
   <div class="row fin-mrow" style="margin-bottom:12px"><label class="small">P&amp;L month <input type="month" id="fMonth" value="${finMonth.slice(0,7)}" style="width:auto"></label>
     <span class="sub">Figures are visible to admins only.</span></div>
   <div class="fsec" data-sec="overview">
@@ -2766,7 +2788,8 @@ async function hodFin(t){
       <div class="row" style="margin-top:10px"><button class="btn sm" id="sDel">Delete sales data for ${fmtD(finSalesFrom)} – ${fmtD(finSalesTo)}</button></div>`:'<div class="muted">No sales analysis uploaded for these dates.</div>'}
   </div>
   </div>
-  <div class="fsec" data-sec="tb"><div id="finTb"></div></div>`;
+  <div class="fsec" data-sec="tb"><div id="finTb"></div></div>
+  <div class="fsec" data-sec="bva"><div id="finBva"></div></div>`;
 
   const reload = ()=>hodFin(t);
   finWire(t, ld, reload);
@@ -3039,6 +3062,7 @@ function finShow(t, sec){
   t.querySelectorAll(".fsec").forEach(d=>d.classList.toggle("hidden", d.dataset.sec!==sec));
   const mr = t.querySelector(".fin-mrow"); if(mr) mr.classList.toggle("hidden", sec==="tb");
   const tb = t.querySelector("#finTb"); if(sec==="tb" && tb && !tb.dataset.on){ tb.dataset.on = "1"; hodTb(tb); }
+  const bv = t.querySelector("#finBva"); if(sec==="bva" && bv && !bv.dataset.on){ bv.dataset.on = "1"; bvaRender(bv); }
 }
 function finWire(t, ld, reload){
   t.querySelectorAll(".fin-nav button").forEach(b=>b.onclick = ()=>finShow(t, b.dataset.sec));
@@ -3060,6 +3084,140 @@ function finWire(t, ld, reload){
   t.querySelectorAll(".fdSd").forEach(b=>b.onclick = async ()=>{ const x = ld.sales[+b.dataset.i];
     if(await finAsk(`Remove day-wise sales for ${mLabel(x.month)}?`, `This deletes <b>${x.rows}</b> day-wise sales rows (<b>${x.days}</b> days, ${fmtD(x.first)} – ${fmtD(x.last)}), sales <b>${inr(x.sales)}</b>.<br>Sales analysis reports are not touched.`, "Remove"))
       run("fin_delete_sales", {p_from:x.month, p_to:monthEnd(x.month)}, `Day-wise sales for ${mLabel(x.month)} removed`); });
+}
+
+
+/* ==================== Budget vs actual (yearly budget, ledger-wise, month-wise) ==================== */
+const BVA_M = ["Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar"];
+const bvaNorm = x => String(x==null?"":x).toLowerCase().replace(/\s+/g," ").trim();
+const fyStartOf = ms => { const y = +ms.slice(0,4), m = +ms.slice(5,7); return `${m>=4?y:y-1}-04-01`; };
+const fyLabel = st => `${st.slice(0,4)}-${String(+st.slice(0,4)+1).slice(2)}`;
+let bvaMode = "month";
+async function readBook(file){
+  await xlsxLoad();
+  const wb = xlsxLib.read(await file.arrayBuffer(), {type:"array"});
+  return wb.SheetNames.map(nm=>({name:nm, rows: xlsxLib.utils.sheet_to_json(wb.Sheets[nm], {header:1, raw:true, defval:""})}));
+}
+// Reads the budget sheet: a header row with Apr ... Mar, then SALES / DIRECT EXPENSES / INDIRECT INCOME / INDIRECT EXPENSES blocks, "▸ Group" rows and ledger rows.
+function bvaParse(rows, fallbackFyStart){
+  let fy = null;
+  for(const r of rows.slice(0,4)){ const m = String(r.join(" ")).match(/(20\d\d)\s*[–-]\s*(\d{2,4})/); if(m){ fy = m[1]; break; } }
+  const fyStart = fy ? `${fy}-04-01` : fallbackFyStart;
+  const hi = rows.findIndex(r=>r.some(c=>String(c).trim()==="Apr") && r.some(c=>String(c).trim()==="Mar"));
+  if(hi<0) throw new Error("Could not find the month header row (Apr … Mar)");
+  const H = rows[hi].map(c=>String(c).trim()), cols = BVA_M.map(m=>H.indexOf(m));
+  if(cols.some(c=>c<0)) throw new Error("Missing month columns: " + BVA_M.filter((m,i)=>cols[i]<0).join(", "));
+  const months = BVA_M.map((m,i)=>addMonths(fyStart.slice(0,7), i));
+  const num = v => (v===""||v==null||isNaN(+v)) ? null : Math.round(+v*100)/100;
+  const out = [], totals = {}; let sec = null, grp = "", sort = 0;
+  for(const r of rows.slice(hi+1)){
+    const raw = String(r[0]??"").trim(); if(!raw) continue;
+    const lab = raw.replace(/^▸\s*/,"").trim(), L = lab.toLowerCase();
+    if(/^sales$/i.test(lab)){ sec = "sales"; continue; }
+    if(/^direct expenses/i.test(lab)){ sec = "direct"; grp = ""; continue; }
+    if(/^indirect income/i.test(lab)){ sec = "income"; grp = ""; continue; }
+    if(/^indirect expenses/i.test(lab)){ sec = "indirect"; grp = ""; continue; }
+    const vals = cols.map(c=>num(r[c]));
+    if(/^total direct/i.test(lab)){ totals.direct = vals; continue; }
+    if(/^total indirect income/i.test(lab)){ totals.income = vals; continue; }
+    if(/^total indirect exp/i.test(lab)){ totals.indirect = vals; continue; }
+    if(/^▸/.test(raw)){ grp = lab; continue; }
+    const isDisc = sec==="sales" && /^discounts?\b/i.test(lab);
+    if(!isDisc && (/^(net profit|gross profit|product gross profit|gp after|gp %|gp% )/i.test(lab) || /%\s*(\(|of sales|after)|target:/i.test(lab) || /^(gross profit %|net profit %)/i.test(lab))) continue;
+    let section = sec, ledger = lab;
+    if(sec==="sales"){ if(/discount/i.test(L)){ section = "discount"; ledger = "Discounts"; } else if(/cost of goods/i.test(L)){ section = "cogs"; ledger = "Cost of goods sold"; } else if(/sales/i.test(L)) { section = "sales"; ledger = "Sales"; } else continue; }
+    if(!section || vals.every(v=>v==null)) continue;
+    sort++; vals.forEach((v,i)=>out.push({month:months[i], section, grp: section==="indirect"?grp:"", ledger, amount:v, sort}));
+  }
+  const sum = (sc, i) => out.filter(x=>x.section===sc && x.month===months[i]).reduce((a,x)=>a+(x.amount||0),0);
+  const checks = ["direct","income","indirect"].filter(k=>totals[k]).map(k=>({k, ok: months.every((_,i)=>Math.abs(sum(k,i)-(totals[k][i]||0)) < 2), sheet: totals[k].reduce((a,v)=>a+(v||0),0), read: months.reduce((a,_,i)=>a+sum(k,i),0)}));
+  return {fy: fyLabel(fyStart), fyStart, months, rows: out, checks, lines: sort};
+}
+async function bvaImport(file, box){
+  const o = box.querySelector("#bvaOut"); o.innerHTML = `<span class="muted lk-ld">Reading ${esc(file.name)}…</span>`;
+  try{
+    const book = await readBook(file);
+    const sh = book.find(b=>/^summary$/i.test(b.name.trim())) || book.find(b=>b.rows.some(r=>r.some(c=>String(c).trim()==="Apr") && r.some(c=>String(c).trim()==="Mar") && r.some(c=>String(c).trim()==="Jan")));
+    if(!sh) throw new Error("No sheet with Apr … Mar month columns was found");
+    const P = bvaParse(sh.rows, fyStartOf(finMonth));
+    const secTot = k => P.rows.filter(x=>x.section===k).reduce((a,x)=>a+(x.amount||0),0);
+    const LB = {sales:"Sales",cogs:"Cost of goods sold",discount:"Discounts",direct:"Direct expenses",income:"Indirect income",indirect:"Indirect expenses"};
+    o.innerHTML = `<div class="kpi" style="margin-top:10px"><h3>Check before saving: FY ${esc(P.fy)} from sheet “${esc(sh.name)}”</h3>
+      <div class="small muted">${P.lines} lines × 12 months (${mLabel(P.months[0])} – ${mLabel(P.months[11])}).</div>
+      <table style="max-width:560px;margin-top:8px"><tr><th>Section</th><th class="num">Year budget</th></tr>${Object.keys(LB).map(k=>`<tr><td>${LB[k]}</td><td class="num">${inr(secTot(k))}</td></tr>`).join("")}</table>
+      ${P.checks.map(c=>`<div class="small" style="margin-top:4px">${c.ok?"✅":"⚠️"} ${LB[c.k]}: lines add up to ${inr(c.read)}; sheet total ${inr(c.sheet)}${c.ok?"":" — please check the sheet"}</div>`).join("")}
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="bvaSave">Save budget for FY ${esc(P.fy)}</button><button class="btn" id="bvaCancel">Cancel</button></div>
+      <div class="sub" style="margin-top:6px">Saving replaces any earlier budget for FY ${esc(P.fy)}. Each indirect expense group's monthly total also becomes that head's budget in “2 · Indirect expenses”; actuals are not touched.</div></div>`;
+    o.querySelector("#bvaCancel").onclick = ()=>{ o.innerHTML = ""; };
+    o.querySelector("#bvaSave").onclick = async ()=>{ try{ const r = await A("fin_budget_save",{p_fy:P.fy, p_rows:P.rows}); if(r && r.error) throw new Error(r.error); toast(`Budget saved: ${P.lines} lines`); box.dataset.on = ""; bvaRender(box); }catch(e){ toast(e.message); } };
+  }catch(e){ o.innerHTML = `<div class="err">${esc(e.message||e)}</div>`; }
+}
+async function bvaRender(box){
+  const fyS = fyStartOf(finMonth), to = monthEnd(finMonth);
+  box.innerHTML = `<div class="muted lk-ld">Loading budget…</div>`;
+  let B, F; try{ [B, F] = await Promise.all([A("fin_budget_get",{p_from:fyS, p_to:addMonths(fyS.slice(0,7),11)}), A("fin_get",{p_from:fyS, p_to:to})]); }catch(e){ box.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  const rows = (B.rows||[]), fy = fyLabel(fyS);
+  const head = `<div class="card"><h2>Budget vs actual · FY ${esc(fy)}</h2>
+    <div class="row" style="margin-bottom:6px"><button class="btn primary sm" id="bvaUp">⬆ Import yearly budget (Excel)</button><input type="file" id="bvaFile" accept=".xlsx,.xls" class="hidden">
+    ${rows.length?`<div class="seg"><button data-m="month" class="${bvaMode==="month"?"on":""}">${esc(mLabel(finMonth))}</button><button data-m="ytd" class="${bvaMode==="ytd"?"on":""}">Year to date (Apr – ${esc(mLabel(finMonth).split(" ")[0])})</button></div>`:""}
+    <span class="sub">Change the month at the top to see another month.</span></div>
+    ${(B.years||[]).length?`<div class="sub">Budgets saved: ${(B.years||[]).map(y=>`FY ${esc(y.fy)} (${y.lines} lines, by ${esc(y.updated_by||"")})`).join(" · ")} <button class="btn sm ghost" id="bvaClr">Remove FY ${esc(fy)} budget</button></div>`:""}
+    <div id="bvaOut"></div></div>`;
+  if(!rows.length){ box.innerHTML = head + `<div class="card"><div class="muted">No budget for FY ${esc(fy)} yet. Import the yearly budget Excel (the sheet with Apr … Mar columns, e.g. “SUMMARY”).</div></div>`; bvaWire(box, fy); return; }
+  const per = bvaMode==="ytd" ? [...Array(12)].map((_,i)=>addMonths(fyS.slice(0,7), i)).filter(m=>m<=finMonth) : [finMonth];
+  const plM = per.filter(m=>F.months.some(x=>x.month===m));
+  const exM = per.filter(m=>F.expenses.some(e=>e.month===m && e.actual!=null));
+  const bud = (sec, filt, ms) => rows.filter(r=>r.section===sec && ms.includes(r.month) && (!filt || filt(r))).reduce((a,r)=>a+n(r.amount),0);
+  const pm = k => { const xs = plM.map(m=>F.months.find(y=>y.month===m)); if(!xs.length) return null;
+    if(k!=="cogs" && xs.every(x=>x[k]==null || x[k]==="")) return null;   // not entered: leave blank, don't show 0
+    return xs.reduce((a,x)=>a + (k==="cogs" ? n(x.opening_stock)+n(x.purchases)-n(x.closing_stock) : n(x[k])),0); };
+  const headAct = (g, ms) => { const h = F.heads.find(x=>bvaNorm(x.name)===bvaNorm(g)); if(!h) return null; const es = F.expenses.filter(e=>e.head_id===h.id && ms.includes(e.month) && e.actual!=null); return es.length ? es.reduce((a,e)=>a+n(e.actual),0) : (exM.length?0:null); };
+  const ledAct = (g, l, ms) => { const ls = (F.ledgers||[]).filter(x=>!x.parent && ms.includes(x.month) && bvaNorm(x.ledger)===bvaNorm(l)); return ls.length ? ls.reduce((a,x)=>a+n(x.debit)-n(x.credit),0) : null; };
+  // expense: over budget is bad; income/sales: under budget is bad
+  const line = (label, b, a, kind, cls="", extra="") => { const v = a==null ? null : a-b, bad = v==null ? null : (kind==="inc" ? v<0 : v>0);
+    return `<tr class="${cls}" ${extra}><td>${label}</td><td class="num">${inr(b)}</td><td class="num">${a==null?"–":inr(a)}</td><td class="num ${v==null?"":bad?"bad":"good"}">${v==null?"–":(v>0?"+":"")+inr(v)}</td><td class="num ${v==null?"":bad?"bad":"good"}">${v==null||!b?"–":pc(v*100/Math.abs(b))}</td><td>${v==null?"":bad?(kind==="inc"?"⚠️ Below":"⚠️ Over"):(kind==="inc"?"✅ Above":"✅ Within")}</td></tr>`; };
+  const bS = bud("sales",null,plM.length?plM:per), bC = bud("cogs",null,plM.length?plM:per), bD = bud("discount",null,plM.length?plM:per), bDir = bud("direct",null,plM.length?plM:per), bInc = bud("income",null,plM.length?plM:per);
+  const aS = pm("sales"), aC = pm("cogs"), aDir = pm("direct_expenses"), aInc = pm("other_income");
+  const grps = [...new Set(rows.filter(r=>r.section==="indirect").map(r=>r.grp))];
+  const exMs = exM.length ? exM : per;
+  const G = grps.map(g=>({g, b: bud("indirect", r=>r.grp===g, exMs), a: exM.length ? headAct(g, exM) : null, leds: [...new Set(rows.filter(r=>r.section==="indirect" && r.grp===g).map(r=>r.ledger))]}));
+  const bInd = G.reduce((a,x)=>a+x.b,0), aInd = exM.length ? G.reduce((a,x)=>a+n(x.a),0) : null;
+  const bGP = bS - bC - bD - bDir, aGP = aS==null ? null : aS - aC - aDir;
+  const bNP = bGP + bInc - bInd, aNP = (aGP==null || aInd==null) ? null : aGP + n(aInc) - aInd;
+  const over = G.filter(x=>x.a!=null && x.a>x.b).sort((p,q)=>(q.a-q.b)-(p.a-p.b));
+  const tag = ms => ms.length ? ms.map(m=>mLabel(m).split(" ")[0]).join(", ") : "no actuals yet";
+  box.innerHTML = head + `
+  <div class="tiles">
+    <div class="tile"><div class="l">Sales vs budget</div><div class="v ${aS==null?"":aS<bS?"bad":"good"}" style="font-size:20px">${aS==null?"–":pc(aS*100/(bS||1))}</div><div class="sub">${aS==null?"No P&amp;L yet":inr(aS)+" of "+inr(bS)}</div></div>
+    <div class="tile"><div class="l">Indirect expenses vs budget</div><div class="v ${aInd==null?"":aInd>bInd?"bad":"good"}" style="font-size:20px">${aInd==null?"–":pc(aInd*100/(bInd||1))}</div><div class="sub">${aInd==null?"No expenses yet":inr(aInd)+" of "+inr(bInd)}</div></div>
+    <div class="tile"><div class="l">Net profit vs budget</div><div class="v ${aNP==null?"":aNP<bNP?"bad":"good"}" style="font-size:20px">${aNP==null?"–":inr(aNP)}</div><div class="sub">Budget ${inr(bNP)}</div></div>
+    <div class="tile"><div class="l">Groups over budget</div><div class="v ${!exM.length?"":over.length?"bad":"good"}" style="font-size:20px">${exM.length?over.length:"–"}</div><div class="sub">${over[0]?esc(over[0].g)+" +"+inr(over[0].a-over[0].b):exM.length?"All within budget":""}</div></div>
+  </div>
+  <div class="card"><h2>Budget vs actual — ${bvaMode==="ytd"?"year to date":esc(mLabel(finMonth))}</h2>
+    <div style="overflow:auto"><table class="bva"><tr><th>Particulars</th><th class="num">Budget</th><th class="num">Actual</th><th class="num">Variance</th><th class="num">Var %</th><th></th></tr>
+    <tr class="bva-s"><td colspan="6">Trading (P&amp;L months: ${esc(tag(plM))})</td></tr>
+    ${line("Sales (excl. GST)", bS, aS, "inc")}
+    ${line("Cost of goods sold", bC, aC, "exp")}
+    ${line("Discounts", bD, null, "exp")}
+    ${line("Direct expenses", bDir, aDir, "exp")}
+    ${line("<b>Gross profit</b>", bGP, aGP, "inc", "bva-t")}
+    ${line("Indirect income", bInc, aInc, "inc")}
+    <tr class="bva-s"><td colspan="6">Indirect expenses (months with actuals: ${esc(tag(exM))}) · tap a group for ledgers</td></tr>
+    ${G.map((x,i)=>line(`▸ ${esc(x.g)}`, x.b, x.a, "exp", "bva-g", `data-g="${i}" style="cursor:pointer"`) + x.leds.map(l=>line(`<span style="padding-left:18px">${esc(l)}</span>`, bud("indirect", r=>r.grp===x.g && r.ledger===l, exMs), exM.length?ledAct(x.g, l, exM):null, "exp", "bva-l hidden", `data-g="${i}"`)).join("")).join("")}
+    ${line("<b>Total indirect expenses</b>", bInd, aInd, "exp", "bva-t")}
+    ${line("<b>Net profit</b>", bNP, aNP, "inc", "bva-t")}
+    </table></div>
+    <div class="sub" style="margin-top:8px;line-height:1.6">Variance = actual − budget. Green is good (sales/income above budget, costs within budget), red needs attention. Actuals come from “1 · P&amp;L” and the Tally indirect expense import in “2 · Indirect expenses”; a dash means that actual is not in Lekha yet. Discounts have no separate actual in Lekha, so actual gross profit is sales − cost of goods − direct expenses as entered in the P&amp;L.${bvaMode==="ytd"?" Year to date compares only the months that have actuals.":""}</div>
+  </div>
+  ${over.length?`<div class="card"><h2>Biggest overspends</h2><table><tr><th>Group</th><th class="num">Budget</th><th class="num">Actual</th><th class="num">Over by</th></tr>${over.slice(0,8).map(x=>`<tr><td>${esc(x.g)}</td><td class="num">${inr(x.b)}</td><td class="num">${inr(x.a)}</td><td class="num bad">+${inr(x.a-x.b)}</td></tr>`).join("")}</table></div>`:""}`;
+  box.querySelectorAll("tr.bva-g").forEach(r=>r.onclick=()=>box.querySelectorAll(`tr.bva-l[data-g="${r.dataset.g}"]`).forEach(x=>x.classList.toggle("hidden")));
+  bvaWire(box, fy);
+}
+function bvaWire(box, fy){
+  const up = box.querySelector("#bvaUp"), f = box.querySelector("#bvaFile");
+  up.onclick = ()=>f.click(); f.onchange = ()=>{ if(f.files[0]) bvaImport(f.files[0], box); f.value = ""; };
+  box.querySelectorAll(".seg [data-m]").forEach(b=>b.onclick=()=>{ bvaMode = b.dataset.m; bvaRender(box); });
+  const c = box.querySelector("#bvaClr"); if(c) c.onclick = async ()=>{ if(!confirm(`Remove the FY ${fy} budget? Actuals stay.`)) return; try{ await A("fin_budget_clear",{p_fy:fy}); toast("Budget removed"); bvaRender(box); }catch(e){ toast(e.message); } };
 }
 
 /* Indirect expense analysis */
@@ -3343,15 +3501,19 @@ function mapCols(header, want){
   return out;
 }
 let xlsxLib = null;
+async function xlsxLoad(){
+  if(!xlsxLib){
+    await new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload=res; sc.onerror=()=>rej(new Error("Could not load the Excel reader. Save the file as CSV and upload that.")); document.head.appendChild(sc); });
+    xlsxLib = window.XLSX;
+  }
+  return xlsxLib;
+}
 async function readSheet(file){
   if(/\.csv$/i.test(file.name)){
     const txt = await file.text();
     return txt.split(/\r?\n/).filter(l=>l.trim()).map(l=>{ const out=[]; let cur="", q=false; for(const ch of l){ if(ch==='"'){q=!q;} else if(ch===','&&!q){out.push(cur);cur="";} else cur+=ch; } out.push(cur); return out; });
   }
-  if(!xlsxLib){
-    await new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload=res; sc.onerror=()=>rej(new Error("Could not load the Excel reader. Save the file as CSV and upload that.")); document.head.appendChild(sc); });
-    xlsxLib = window.XLSX;
-  }
+  await xlsxLoad();
   const wb = xlsxLib.read(await file.arrayBuffer(), {type:"array"});
   return xlsxLib.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:true, defval:""});
 }
@@ -4679,7 +4841,7 @@ function remTomorrow(){ const d = new Date(); d.setDate(d.getDate()+1); d.setHou
 
 /* ==================== UX: speed, rate limiting, loaders, animations, context help ==================== */
 const UX = { cache:new Map(), inflight:new Map(), writes:[], recent:new Map(), busy:0, lang:(()=>{ try{ return localStorage.getItem("lekha_help_lang")||"en"; }catch(e){ return "en"; } })() };
-const UX_READS = new Set(["get_board","duties_get","fin_get_tb","wr_my_duties","fin_get","duty_staff_stats","duty_pay_stats","wr_load","tasks_get","staff_photos","staff_list","perf_period","my_profile","hod_list_all_staff","get_report","fin_loaded","duty_tracker_report","app_setting_get"]);
+const UX_READS = new Set(["get_board","team_day","fin_budget_get","duties_get","fin_get_tb","wr_my_duties","fin_get","duty_staff_stats","duty_pay_stats","wr_load","tasks_get","staff_photos","staff_list","perf_period","my_profile","hod_list_all_staff","get_report","fin_loaded","duty_tracker_report","app_setting_get"]);
 const uxIsRead = fn => UX_READS.has(fn);
 function uxBar(d){
   UX.busy = Math.max(0, UX.busy + d);
@@ -4995,7 +5157,7 @@ if("serviceWorker" in navigator && window.isSecureContext && location.protocol!=
 </script>
 <script>
 (function(){
-  var APP_VERSION = "2026.12.24-1", BASE = "", KEY = "mwcUpdLater";
+  var APP_VERSION = "2026.12.24-2", BASE = "", KEY = "mwcUpdLater";
   function show(info){
     if(document.getElementById("updPop")) return;
     var notes = (info.notes||[]).slice(0,5).map(function(x){ return "<li>"+String(x).replace(/[<>&]/g,"")+"</li>"; }).join("");
